@@ -60,6 +60,7 @@ const S = {
   noWords: ["Nessuna parola composta disponibile per questo kanji.", "No compound words available for this kanji.", "Aucun mot composé disponible pour ce kanji.", "No hay palabras compuestas para este kanji.", "Für dieses Kanji sind keine zusammengesetzten Wörter verfügbar."],
   moreWords: ["Mostra altre parole", "Show more words", "Afficher plus de mots", "Mostrar más palabras", "Weitere Wörter anzeigen"],
   addMine: ["☆ Aggiungi ai miei kanji", "☆ Add to my kanji", "☆ Ajouter à mes kanji", "☆ Añadir a mis kanji", "☆ Zu meinen Kanji hinzufügen"],
+  outMine: ["Tolto dai miei kanji", "Removed from my kanji", "Retiré de mes kanji", "Quitado de mis kanji", "Aus meinen Kanji entfernt"],
   inMine: ["★ Nei miei kanji", "★ In my kanji", "★ Dans mes kanji", "★ En mis kanji", "★ In meinen Kanji"],
   unlock: ["Sblocca tutti i kanji · 3,99 €", "Unlock all kanji · €3.99", "Débloquer tous les kanji · 3,99 €", "Desbloquear todos los kanji · 3,99 €", "Alle Kanji freischalten · 3,99 €"],
   favWord: ["Aggiungi ai vocaboli preferiti", "Add to favorite words", "Ajouter aux mots favoris", "Añadir a palabras favoritas", "Zu Lieblingswörtern hinzufügen"],
@@ -211,10 +212,28 @@ const enTag = () => `<span class="en">${esc(t("inEnglish"))}</span>`;
 /* ---------------- scheda kanji ---------------- */
 let mdWords = 60;
 function card(k) {
-  const m = km(k).a;
-  return `<div class="kc" data-c="${esc(k.c)}">${mine.has(k.c) ? '<span class="st">★</span>' : ""}<div class="lv">${k.l || "&nbsp;"}</div><div class="ch">${esc(k.c)}</div><div class="mn">${esc(m[0] || "")}</div></div>`;
+  const m = km(k).a, on = mine.has(k.c);
+  const star = FULL ? `<button type="button" class="st${on ? " on" : ""}" aria-pressed="${on}" title="${esc(on ? t("inMine") : t("addMine"))}">${on ? "★" : "☆"}</button>` : "";
+  return `<div class="kc${on ? " mine" : ""}" data-c="${esc(k.c)}">${star}<div class="lv">${k.l || "&nbsp;"}</div><div class="ch">${esc(k.c)}</div><div class="mn">${esc(m[0] || "")}</div></div>`;
 }
-function bindCards(root) { root.querySelectorAll(".kc").forEach(el => el.onclick = () => { mdWords = 60; openKanji(el.dataset.c); }); }
+function syncCards(c) { // aggiorna la stellina di tutte le schede di quel kanji
+  const on = mine.has(c);
+  document.querySelectorAll(".kc").forEach(el => {
+    if (el.dataset.c !== c) return;
+    el.classList.toggle("mine", on);
+    const b = el.querySelector(".st"); if (!b) return;
+    b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
+    b.setAttribute("aria-pressed", on); b.title = on ? t("inMine") : t("addMine");
+  });
+}
+function toggleMine(c) { mine.has(c) ? mine.delete(c) : mine.add(c); saveMine(); syncCards(c); }
+function bindCards(root) {
+  root.querySelectorAll(".kc").forEach(el => {
+    el.onclick = () => { mdWords = 60; openKanji(el.dataset.c); };
+    const b = el.querySelector(".st");
+    if (b) b.onclick = e => { e.stopPropagation(); const c = el.dataset.c; toggleMine(c); toast(c + " · " + (mine.has(c) ? t("inMine") : t("outMine"))); refreshAfterMine(); };
+  });
+}
 function readingList(arr) { return arr && arr.length ? arr.map(r => `<span class="rd">${esc(r)} <small>${esc(H2R(r))}</small></span>`).join("") : "—"; }
 const PART_MAP = { "亻": "人", "氵": "水", "扌": "手", "艹": "艸", "阝": "阜" };
 function compositionHtml(k) {
@@ -264,7 +283,7 @@ function openKanji(c) {
     ${FULL ? "" : `<a href="#prezzo" class="btn small" id="unlockBtn">${t("unlock")}</a>`}`;
   const md = $("#md");
   md.querySelector(".x").onclick = closeMd;
-  const mb = $("#mineBtn"); if (mb) mb.onclick = () => { isMine ? mine.delete(c) : mine.add(c); saveMine(); openKanji(c); refreshAfterMine(); };
+  const mb = $("#mineBtn"); if (mb) mb.onclick = () => { toggleMine(c); openKanji(c); refreshAfterMine(); };
   const more = $("#moreW"); if (more) more.onclick = () => { mdWords += 60; openKanji(c); };
   md.querySelectorAll(".part[data-c]").forEach(b => b.onclick = () => { mdWords = 60; openKanji(b.dataset.c); $("#ov").scrollTop = 0; });
   md.querySelectorAll(".fw").forEach(b => b.onclick = () => { const id = b.dataset.w; favW.has(id) ? favW.delete(id) : favW.add(id); saveFavW(); b.classList.toggle("on"); b.textContent = favW.has(id) ? "★" : "☆"; });
@@ -593,7 +612,7 @@ function drawCard() {
   $("#fcNext").onclick = () => { fc.i = (fc.i + 1) % n; fc.open = {}; drawCard(); };
   $("#fcShuf").onclick = () => { fc.order = shuffle(fc.order.slice()); fc.i = 0; fc.open = {}; drawCard(); };
   $("#fcStar").onclick = () => {
-    if (fcType === "k") { mine.has(id) ? mine.delete(id) : mine.add(id); saveMine(); }
+    if (fcType === "k") { toggleMine(id); }
     else { favW.has(id) ? favW.delete(id) : favW.add(id); saveFavW(); }
     drawCard();
   };
