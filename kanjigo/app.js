@@ -595,23 +595,23 @@ function drawCard() {
     const k = byChar[id], mm = km(k);
     front = `<div class="qk">${esc(k.c)}</div>`;
     answers = [[t("meaning"), esc(mm.a.join(", ")) + (mm.en ? enTag() : "")], [t("readings"), `ON: ${esc((k.o || []).join("、") || "—")}<br>KUN: ${esc((k.k || []).join("、") || "—")}`]];
-    star = `<button class="btn small ${mine.has(id) ? "" : "ghost"}" id="fcStar">${mine.has(id) ? t("inMine") : t("addMine")}</button>`;
+    star = `<button type="button" class="fst${mine.has(id) ? " on" : ""}" id="fcStar" title="${esc(mine.has(id) ? t("inMine") : t("addMine"))}">${mine.has(id) ? "★" : "☆"}</button>`;
   } else {
     const v = D.V.find(x => wid(x) === id), s = vmShow(v);
     front = `<div class="qk">${esc(v[0])}</div>${v[3] ? `<span class="tag">${esc(v[3])}</span>` : ""}`;
     answers = [[t("reading"), esc(v[1]) + " · " + esc(v[2])], [t("meaning"), esc(s.m) + (s.en ? enTag() : "")]];
-    star = `<button class="btn small ${favW.has(id) ? "" : "ghost"}" id="fcStar">${favW.has(id) ? "★" : "☆"} ${t("fcFav")}</button>`;
+    star = `<button type="button" class="fst${favW.has(id) ? " on" : ""}" id="fcStar" title="${esc(t("fcFav"))}">${favW.has(id) ? "★" : "☆"}</button>`;
   }
   const allOpen = answers.every((_, i) => fc.open[i]);
   box.innerHTML = `<p class="count">${t("card", { i: fc.i + 1, n })} · ${t("tapReveal")}</p>
-    <div class="flash">${front}${answers.map(([h, v], i) => `<div class="ans${fc.open[i] ? " open" : ""}" data-a="${i}"><h4>${esc(h)}</h4><div>${fc.open[i] ? v : `<span class="note">${t("hidden")}</span>`}</div></div>`).join("")}<div style="margin-top:10px">${star}</div></div>
-    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="fcPrev">${t("prev")}</button><button class="btn ghost" id="fcAll">${allOpen ? t("hideAll") : t("revealAll")}</button><button class="btn ghost" id="fcShuf">${t("shuffle")}</button><button class="btn" id="fcNext">${t("nextC")}</button></div>`;
+    <div class="flash">${star}${front}${answers.map(([h, v], i) => `<div class="ans${fc.open[i] ? " open" : ""}" data-a="${i}"><h4>${esc(h)}</h4><div>${fc.open[i] ? v : `<span class="note">${t("hidden")}</span>`}</div></div>`).join("")}<button class="btn small" id="fcAll" style="margin-top:12px">${allOpen ? t("hideAll") : t("revealAll")}</button></div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="fcPrev">${t("prev")}</button><button class="btn ghost" id="fcShuf">${t("shuffle")}</button><button class="btn" id="fcNext">${t("nextC")}</button></div>`;
   box.querySelectorAll(".ans").forEach(el => el.onclick = () => { fc.open[el.dataset.a] = !fc.open[el.dataset.a]; drawCard(); });
   $("#fcAll").onclick = () => { answers.forEach((_, i) => fc.open[i] = !allOpen); drawCard(); };
   $("#fcPrev").onclick = () => { fc.i = (fc.i - 1 + n) % n; fc.open = {}; drawCard(); };
   $("#fcNext").onclick = () => { fc.i = (fc.i + 1) % n; fc.open = {}; drawCard(); };
   $("#fcShuf").onclick = () => { fc.order = shuffle(fc.order.slice()); fc.i = 0; fc.open = {}; drawCard(); };
-  $("#fcStar").onclick = () => {
+  $("#fcStar").onclick = e => { e.stopPropagation();
     if (fcType === "k") { toggleMine(id); }
     else { favW.has(id) ? favW.delete(id) : favW.add(id); saveFavW(); }
     drawCard();

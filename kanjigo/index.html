@@ -83,7 +83,7 @@ h2{font-size:26px;margin:30px 0 12px}
 .opt{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;font-size:17px;cursor:pointer;text-align:center}
 .opt.ok{border-color:var(--ok);background:#e8f7ee}
 .opt.ko{border-color:var(--red);background:#fde8e8}
-.flash{background:#fff;border:1px solid var(--line);border-radius:24px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:20px;text-align:center}
+.flash{position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:20px;text-align:center}
 footer{margin:40px 0 0;padding:22px 0 40px;border-top:1px solid var(--line);font-size:12px;color:var(--grey)}
 /* app v2 */
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
@@ -123,6 +123,7 @@ footer{margin:40px 0 0;padding:22px 0 40px;border-top:1px solid var(--line);font
 .stores{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 0;font-size:14px;color:var(--grey)}.stores>span:first-child{width:100%}
 .store{display:inline-flex;align-items:center;gap:8px;background:#1c1b1a;color:#fff!important;text-decoration:none;border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px}
 .store.soon{background:transparent;color:var(--grey)!important;border:1px dashed #c9bcae;font-weight:600}
+.flash .fst{position:absolute;top:10px;right:12px;width:44px;height:44px;border:0;background:none;font-size:28px;line-height:44px;color:#c9c2b8;cursor:pointer;border-radius:50%;padding:0}.flash .fst:hover{background:#fff3d1;color:#e0a100}.flash .fst.on{color:#e0a100}
 </style>
   <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -205,7 +206,7 @@ footer{margin:40px 0 0;padding:22px 0 40px;border-top:1px solid var(--line);font
   <p>Questo lavoro usa KANJIDIC2 e JMdict dell'<a href="https://www.edrdg.org/" target="_blank" rel="noopener">Electronic Dictionary Research and Development Group (EDRDG)</a>, usati in conformità con la <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">licenza del Gruppo</a> (CC BY-SA 4.0), tramite <a href="https://github.com/scriptin/jmdict-simplified" target="_blank" rel="noopener">jmdict-simplified</a>, e vocaboli da Open JLPT. Le traduzioni italiane sono adattate da KanjiGo e distribuite con la stessa licenza (CC BY-SA 4.0). Alcune traduzioni sono in revisione. Composizione grafica dei kanji: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> (CC BY-SA 3.0).</p>
 </div></footer>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>
 /* ======== CONFIG ======== */
 const CONFIG = {
