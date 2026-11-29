@@ -60,6 +60,8 @@ const S = {
   noWords: ["Nessuna parola composta disponibile per questo kanji.", "No compound words available for this kanji.", "Aucun mot composé disponible pour ce kanji.", "No hay palabras compuestas para este kanji.", "Für dieses Kanji sind keine zusammengesetzten Wörter verfügbar."],
   moreWords: ["Mostra altre parole", "Show more words", "Afficher plus de mots", "Mostrar más palabras", "Weitere Wörter anzeigen"],
   addMine: ["☆ Aggiungi ai miei kanji", "☆ Add to my kanji", "☆ Ajouter à mes kanji", "☆ Añadir a mis kanji", "☆ Zu meinen Kanji hinzufügen"],
+  selAll: ["★ Seleziona tutti", "★ Select all", "★ Tout sélectionner", "★ Seleccionar todos", "★ Alle auswählen"],
+  unselAll: ["☆ Deseleziona tutti", "☆ Deselect all", "☆ Tout désélectionner", "☆ Deseleccionar todos", "☆ Alle abwählen"],
   outMine: ["Tolto dai miei kanji", "Removed from my kanji", "Retiré de mes kanji", "Quitado de mis kanji", "Aus meinen Kanji entfernt"],
   inMine: ["★ Nei miei kanji", "★ In my kanji", "★ Dans mes kanji", "★ En mis kanji", "★ In meinen Kanji"],
   unlock: ["Sblocca tutti i kanji · 3,99 €", "Unlock all kanji · €3.99", "Débloquer tous les kanji · 3,99 €", "Desbloquear todos los kanji · 3,99 €", "Alle Kanji freischalten · 3,99 €"],
@@ -216,17 +218,30 @@ function card(k) {
   const star = FULL ? `<button type="button" class="st${on ? " on" : ""}" aria-pressed="${on}" title="${esc(on ? t("inMine") : t("addMine"))}">${on ? "★" : "☆"}</button>` : "";
   return `<div class="kc${on ? " mine" : ""}" data-c="${esc(k.c)}">${star}<div class="lv">${k.l || "&nbsp;"}</div><div class="ch">${esc(k.c)}</div><div class="mn">${esc(m[0] || "")}</div></div>`;
 }
-function syncCards(c) { // aggiorna la stellina di tutte le schede di quel kanji
-  const on = mine.has(c);
+function syncCards(c) { // aggiorna la stellina delle schede (di quel kanji, o di tutte se c manca)
   document.querySelectorAll(".kc").forEach(el => {
-    if (el.dataset.c !== c) return;
+    if (c && el.dataset.c !== c) return;
+    const on = mine.has(el.dataset.c);
     el.classList.toggle("mine", on);
     const b = el.querySelector(".st"); if (!b) return;
     b.classList.toggle("on", on); b.textContent = on ? "★" : "☆";
     b.setAttribute("aria-pressed", on); b.title = on ? t("inMine") : t("addMine");
   });
 }
-function toggleMine(c) { mine.has(c) ? mine.delete(c) : mine.add(c); saveMine(); syncCards(c); }
+function toggleMine(c) { mine.has(c) ? mine.delete(c) : mine.add(c); saveMine(); syncCards(c); updateLvAll(); }
+function updateLvAll() {
+  const b = $("#lvAll"); if (!b) return;
+  b.classList.toggle("hide", !FULL || !lvList.length);
+  const all = lvList.length > 0 && lvList.every(k => mine.has(k.c));
+  b.textContent = all ? t("unselAll") : t("selAll");
+  b.classList.toggle("ghost", !all);
+  b.onclick = () => {
+    lvList.forEach(k => all ? mine.delete(k.c) : mine.add(k.c)); saveMine();
+    syncCards();
+    toast(all ? t("outMine") + " (" + lvList.length + ")" : t("inMine") + " (" + lvList.length + ")");
+    updateLvAll(); refreshAfterMine();
+  };
+}
 function bindCards(root) {
   root.querySelectorAll(".kc").forEach(el => {
     el.onclick = () => { mdWords = 60; openKanji(el.dataset.c); };
@@ -306,7 +321,7 @@ function appShell() {
   <div class="toolbar"><div class="tabs" id="tabs">${TABS.map(([id, k]) => `<button class="tab${id === cur ? " on" : ""}" data-t="${id}">${t(k)}</button>`).join("")}</div>
   <button class="tab small" id="helpBtn">${t("help")}</button><label class="lang">${t("language")} <select id="langSel">${LANGS.map(l => `<option value="${l}"${l === LANG ? " selected" : ""}>${LNAME[l]}</option>`).join("")}</select></label></div>
   <section id="t-cerca"><input id="q" class="search" placeholder="${esc(t("searchPh"))}" autocomplete="off"><p id="qCount" class="count"></p><div id="qGrid" class="grid"></div></section>
-  <section id="t-livelli" class="hide"><div class="lvls" id="lvBtns"></div><p id="lvCount" class="count"></p><div id="lvGrid" class="grid"></div><button id="lvMore" class="btn ghost more hide">${t("showMore")}</button><p class="note">${t("disclaimer")}</p></section>
+  <section id="t-livelli" class="hide"><div class="lvls" id="lvBtns"></div><div class="row" style="justify-content:space-between"><p id="lvCount" class="count" style="margin:0"></p><button id="lvAll" class="btn small ghost hide"></button></div><div id="lvGrid" class="grid"></div><button id="lvMore" class="btn ghost more hide">${t("showMore")}</button><p class="note">${t("disclaimer")}</p></section>
   <section id="t-quiz" class="hide"></section>
   <section id="t-flash" class="hide"></section>
   <section id="t-mine" class="hide"></section>`;
@@ -360,6 +375,7 @@ function showLevel(l) {
   lvList = l === "Altri" ? D.K.filter(k => !k.l) : D.K.filter(k => k.l === l);
   lvShown = 0; $("#lvGrid").innerHTML = ""; moreLevel();
   $("#lvCount").textContent = l === "Altri" ? t("lvOthers", { n: lvList.length }) : t("lvCount", { n: lvList.length, l });
+  updateLvAll();
 }
 function moreLevel() {
   const part = lvList.slice(lvShown, lvShown + 120); lvShown += part.length;
