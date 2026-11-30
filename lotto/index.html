@@ -49,6 +49,7 @@ textarea{min-height:110px;resize:vertical}
 .stat .k{font-size:13px;color:var(--grey)}.stat .v{font-size:22px;font-weight:800}
 .sm-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .amts{display:flex;gap:8px;margin:10px 0}
+table.tight{font-size:14px}table.tight td,table.tight th{padding:7px 3px}
 footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </style>
 </head>
@@ -103,6 +104,22 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 <!-- AMBI E TERNI -->
 <section class="sec" id="s-ambi">
   <div class="card">
+    <h2>🔮 Le giocate di oggi</h2>
+    <div class="muted" id="gioProx"></div>
+    <div class="chips" id="gioChips" style="margin-top:8px"></div>
+    <div id="gioOut"></div>
+  </div>
+  <div class="card">
+    <h2>✅ Com'è andata</h2>
+    <div class="muted">Le stesse giocate, controllate da sole dopo ogni estrazione.</div>
+    <div id="verOut"></div>
+  </div>
+  <div class="card">
+    <h2>📈 Il punteggio dal 2001</h2>
+    <div class="muted">Se queste giocate si fossero fatte a ogni estrazione, su tutte le ruote, dal 2001 a oggi.</div>
+    <div id="puntiOut"></div>
+  </div>
+  <div class="card">
     <h2>Ambi, terni, quaterne e cinquine</h2>
     <div class="chips" id="ambiChips"></div>
     <div class="chips" id="sorteChips"></div>
@@ -151,7 +168,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <button data-s="estr" class="on"><b>🎱</b>Estrazione</button>
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
-  <button data-s="ambi"><b>🔗</b>Sorti</button>
+  <button data-s="ambi"><b>🔮</b>Giocate</button>
   <button data-s="num"><b>🔢</b>Numero</button>
   <button data-s="sogni"><b>🌙</b>Sogni</button>
 </nav>
@@ -162,7 +179,7 @@ let D=null;
 const $=id=>document.getElementById(id);
 const ball=(n,sm)=>`<span class="ball${sm?' sm':''}">${n}</span>`;
 const fmtData=s=>{const [y,m,d]=s.split('/');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
-const st={sorte:'A',gioc:'NA',rit:'NA',freq:'NA',ambi:'NA',win:'f100',prev:1};
+const st={gr:'NA',sorte:'A',gioc:'NA',rit:'NA',freq:'NA',ambi:'NA',win:'f100',prev:1};
 
 function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="chip${k===cur?' on':''}" data-k="${k}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};
@@ -201,6 +218,23 @@ function renderFreq(){chips($('freqChips'),ruoteChips(),st.freq,k=>{st.freq=k;re
 const fd=x=>x.slice(8)+'/'+x.slice(5,7)+'/'+x.slice(0,4);
 const head=(t,sub)=>`<h2 style="font-size:16px;margin-top:16px">${t} ${sub?`<span class="muted">${sub}</span>`:''}</h2>`;
 const prob=k=>`<div class="muted">Probabilità a estrazione su una ruota: <b>1 su ${num(PROB[k])}</b></div>`;
+
+const MET={R:['🐢','Ritardatari','i 5 numeri più in ritardo'],F:['🔥','Frequenti','i 5 numeri usciti più spesso nelle ultime 100'],C:['🎲','A caso','5 numeri scelti a caso, per confronto']};
+const VINC=['nessun numero','Estratto','Ambo','Terno','Quaterna','Cinquina'];
+const C=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r};
+const PK=k=>C(5,k)*C(85,5-k)/C(90,5);
+function renderGiocate(){const G=D.giocate;const r=st.gr;
+  chips($('gioChips'),ruoteChips(),r,k=>{st.gr=k;renderGiocate()});
+  $('gioProx').innerHTML='Per la prossima estrazione: <b>'+fmtData(G.prossima.data)+'</b> (calendario normale)';
+  const g=G.prossima.g[r];
+  $('gioOut').innerHTML=Object.keys(MET).map(m=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${MET[m][0]} ${MET[m][1]}</b><span class="balls">${g[m].map(n=>ball(n,1)).join('')}</span></div><div class="muted">${MET[m][2]} su ${D.nomi[r]}</div></div>`).join('')+
+  `<div class="muted" style="margin-top:8px">Giocando 5 numeri su una ruota: almeno l'ambo 1 volta su ${Math.round(1/(PK(2)+PK(3)+PK(4)+PK(5)))}, almeno il terno 1 su ${num(Math.round(1/(PK(3)+PK(4)+PK(5))))}. Sono statistiche, non previsioni: nessuno può sapere i numeri in anticipo.</div>`;
+  const ver=G.verifiche.filter(v=>v.r[r]);
+  $('verOut').innerHTML=ver.map((v,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${fmtData(v.data)}</b><span class="balls">${D.ultime.find(u=>u.data===v.data)?.r[r]?.map(n=>ball(n,1)).join('')||''}</span></div>`+
+    Object.keys(MET).map(m=>{const [nums,h]=v.r[r][m];const uscita=new Set(D.ultime.find(u=>u.data===v.data)?.r[r]||[]);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap"><span>${MET[m][0]} ${MET[m][1]}</span><span>${nums.map(n=>`<span class="ball sm" style="${uscita.has(n)?'':'opacity:.35'}">${n}</span>`).join(' ')} ${h>=2?'✅ <b>'+VINC[h]+'</b>':h==1?'· estratto':'❌'}</span></div>`}).join('')+`</div>`).slice(0,6).join('')||'<div class="muted">Nessuna estrazione ancora.</div>';
+  const P=G.punti,N=G.prove;const att=k=>{let p=0;for(let j=k;j<=5;j++)p+=PK(j);return N*p};const cnt=(m,k)=>P[m].slice(k).reduce((a,b)=>a+b,0);
+  $('puntiOut').innerHTML=`<div style="overflow-x:auto"><table class="tight"><thead><tr><th>Vincita</th>${Object.keys(MET).map(m=>`<th class="r" title="${MET[m][1]}">${MET[m][0]}</th>`).join('')}<th class="r">Atteso</th></tr></thead><tbody>${[1,2,3,4,5].map(k=>`<tr><td>${VINC[k]}</td>${Object.keys(MET).map(m=>`<td class="r"><b>${num(cnt(m,k))}</b></td>`).join('')}<td class="r">${num(Math.round(att(k)))}</td></tr>`).join('')}</tbody></table></div><div class="muted" style="margin-top:6px">🐢 Ritardatari · 🔥 Frequenti · 🎲 A caso · Atteso = quante volte capita per puro caso. Su ${num(N)} giocate per tipo; si conta "almeno" quella vincita. Come vedi, le tre strategie vanno tutte come il caso.</div>`;}
+
 function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});
   chips($('sorteChips'),[['A','Ambi'],['T','Terni'],['Q','Quaterne'],['C','Cinquine']],st.sorte,k=>{st.sorte=k;renderAmbi()});
   const s=D.stat[st.ambi];const nome=D.nomi[st.ambi];let h='';
@@ -240,7 +274,7 @@ function renderSogno(){const txt=$('sogno').value;const f=trovaNumeri(txt);const
 function renderSmorfiaList(){$('smorfiaList').innerHTML=Object.entries(window.SMORFIA).map(([n,[s]])=>`<div class="sm-item">${ball(n,1)}<span>${s}</span></div>`).join('')}
 
 // ---- Navigazione ----
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));window.scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));document.querySelectorAll('#s-'+b.dataset.s+' .chips').forEach(el=>{const on=el.querySelector('.chip.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-40});window.scrollTo(0,0)};
 $('numIn').oninput=renderNum;$('sognoBtn').onclick=renderSogno;
 
 // ---- Caffè con PayPal (stesso collegamento della pagina KanjiGo) ----
@@ -261,7 +295,7 @@ async function init(){
   try{D=window.LOTTO_DATA||await (await fetch('data/lotto.json?v='+Date.now())).json();}
   catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
   $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+D.totaleEstrazioni+' estrazioni dal 2001';
-  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderSmorfiaList();loadPayPal();}
+  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();}
 init();
 </script>
 </body>
