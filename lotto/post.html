@@ -11,12 +11,13 @@ textarea{width:100%;max-width:540px;height:220px;font:14px Arial}
 #stato{font-weight:700}
 </style></head><body>
 <h2>Immagini per Facebook</h2>
-<div><a href="?tipo=mattina"><button>Mattina: giocate</button></a><a href="?tipo=sera"><button>Sera: risultati</button></a></div>
+<div><a href="?tipo=mattina"><button>Mattina: giocate</button></a><a href="?tipo=sera"><button>Sera: risultati</button></a><a href="?tipo=notizia&titolo=Esempio%20di%20notizia&n=1,20,90&w=italia|festa|paura"><button>Notizia (esempio)</button></a></div>
 <p id="stato">Carico i dati…</p>
 <canvas id="c" width="1080" height="1350"></canvas>
 <button id="scarica">Scarica immagine</button>
 <p>Testo del post:</p>
 <textarea id="testo"></textarea>
+<script src="smorfia.js"></script>
 <script>
 const URL_SITO='https://zeuslab58100-sys.github.io/aledevelop/lotto/';
 const tipo=new URLSearchParams(location.search).get('tipo')||'mattina';
@@ -27,7 +28,7 @@ const SORTI=['Estratto','Ambo','Terno','Quaterna','Cinquina'];
 const c=document.getElementById('c'),x=c.getContext('2d');
 function bg(){const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0a4a2d');g.addColorStop(1,'#14281e');x.fillStyle=g;x.fillRect(0,0,1080,1350)}
 function t(s,X,Y,size,col,w=700,al='center'){x.font=w+' '+size+'px Montserrat';x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y)}
-function ball(X,Y,n,fill,txt,r=27){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,24,txt,900)}
+function ball(X,Y,n,fill,txt,r=27){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,Math.round(r*0.9),txt,900)}
 function rr(X,Y,W,H,R,f){x.beginPath();x.roundRect(X,Y,W,H,R);x.fillStyle=f;x.fill()}
 function footer(y){t("Dati dell'archivio ufficiale dal 2001. Ogni numero ha sempre 5 possibilità su 90.",540,y,23,'#dcefe1',600);
  t('Statistiche, non previsioni. 18+ Il gioco può causare dipendenza.',540,y+34,22,'#ffbebe',600);
@@ -39,6 +40,33 @@ async function main(){
  const d=await (await fetch('data/lotto.json?v='+Date.now())).json();
  const R=d.ruote,N=d.nomi,G=d.giocate;bg();
  t('LOTTO STATISTICHE',540,58,40,'#ffd600',900);
+ if(tipo==='notizia'){
+  const P=new URLSearchParams(location.search),tit=P.get('titolo')||'',ns=(P.get('n')||'').split(',').map(Number).filter(n=>n>=1&&n<=90),ws=(P.get('w')||'').split('|');
+  const oggi=new Date(),data=oggi.getFullYear()+'/'+String(oggi.getMonth()+1).padStart(2,'0')+'/'+String(oggi.getDate()).padStart(2,'0');
+  nomeFile='lotto_notizia_'+data.replaceAll('/','-')+'.png';
+  let best=null,bestV=-1;for(const r of R.slice(0,10)){const v=ns.reduce((a,n)=>a+d.stat[r].rit[n-1],0)/ns.length;if(v>bestV){bestV=v;best=r}}
+  t('I numeri della notizia',540,118,62,'#fff',900);t('secondo la Smorfia napoletana',540,175,32,'#dcefe1',600);
+  // titolo a capo
+  x.font='800 40px Montserrat';const parole=tit.split(' ');let righe=[],cur='';for(const w of parole){const p=(cur+' '+w).trim();if(x.measureText(p).width>940&&cur){righe.push(cur);cur=w}else cur=p}righe.push(cur);righe=righe.slice(0,3);
+  rr(40,215,1000,40+righe.length*52,22,'#173a29');righe.forEach((r,i)=>t(r,540,258+i*52,40,'#ffd600',800));
+  let y=215+40+righe.length*52+90;
+  ns.forEach((n,i)=>{const cy=y+i*130;rr(40,cy-55,1000,110,22,'#173a29');ball(125,cy,n,'#ffd600','#222',44);x.font='900 30px Montserrat';
+   t(window.SMORFIA[n]?window.SMORFIA[n][0]:'',200,cy-16,38,'#fff',800,'left');t(ws[i]?('dalla parola «'+ws[i]+'»'):'',200,cy+26,26,'#cfe',600,'left')});
+  y+=ns.length*130-20;
+  rr(40,y,1000,120,22,'#ffd600');t('🎯 Ruota della tradizione: Napoli',540,y+38,32,'#222',800);t('📊 Ruota dove sono più in ritardo: '+N[best],540,y+84,30,'#222',700);
+  footer(1200);
+  document.getElementById('testo').value=`🔮 I numeri della notizia: ${tit}
+
+Secondo la Smorfia napoletana:
+${ns.map((n,i)=>`${n} – ${window.SMORFIA[n][0]}${ws[i]?' («'+ws[i]+'»)':''}`).join('\n')}
+
+🎯 Ruota della tradizione: Napoli
+📊 Ruota dove questi numeri sono più in ritardo: ${N[best]}
+
+Prova la Smorfia con i tuoi sogni, gratis: ${URL_SITO}
+Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
+  document.getElementById('stato').textContent='Notizia: '+tit;return;
+ }
  if(tipo==='mattina'){
   const data=G.prossima.data;nomeFile='lotto_mattina_'+data.replaceAll('/','-')+'.png';
   t('Le giocate di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
