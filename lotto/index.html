@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotto Stat – statistiche del Lotto e Smorfia</title>
+<meta name="description" content="Statistiche del Lotto: ultima estrazione, ritardatari, frequenze, ambi e terni, e la Smorfia napoletana dei sogni. Aggiornato dopo ogni estrazione.">
+<meta name="theme-color" content="#0f5132">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#1d2421;--grey:#66706b;--line:#e1e6e2;--green:#0f5132;--green2:#198754;--gold:#f2b705;--red:#c0392b;--chip:#eef3ef}
+@media (prefers-color-scheme:dark){:root{--bg:#121614;--card:#1b211e;--ink:#eef2ef;--grey:#a3ada8;--line:#2c3430;--chip:#24302a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:22px;display:flex;align-items:center;gap:8px}
+header .sub{font-size:14px;opacity:.85;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:19px;margin:4px 0 10px}
+.muted{color:var(--grey);font-size:14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--green2);color:#fff;border-color:var(--green2)}
+.balls{display:flex;gap:6px;flex-wrap:wrap}
+.ball{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:var(--gold);color:#1d2421;font-size:16px}
+.ball.sm{width:30px;height:30px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--grey);font-weight:600}
+td.r,th.r{text-align:right}
+.bar{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--green2)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;background:none;border:0;color:var(--grey);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer}
+nav button b{font-size:21px;line-height:1}
+nav button.on{color:var(--green2);font-weight:700}
+.sec{display:none}.sec.on{display:block}
+textarea,input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-block;background:var(--green2);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.note{background:#fff7e0;border:1px solid #f1d39a;color:#5a4500;border-radius:12px;padding:10px 12px;font-size:14px}
+@media (prefers-color-scheme:dark){.note{background:#2e2710;border-color:#5f4d1c;color:#f3dfa3}}
+.drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.drow .w{width:92px;font-weight:600;font-size:15px}
+.big{font-size:30px;font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--chip);border-radius:12px;padding:10px}
+.stat .k{font-size:13px;color:var(--grey)}.stat .v{font-size:22px;font-weight:800}
+.sm-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.amts{display:flex;gap:8px;margin:10px 0}
+footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍀 Lotto Stat</h1>
+  <div class="sub" id="upd">Caricamento dati…</div>
+</header>
+<main>
+
+<!-- ULTIMA ESTRAZIONE -->
+<section class="sec on" id="s-estr">
+  <div class="card">
+    <h2>Ultima estrazione</h2>
+    <div class="muted" id="estrData"></div>
+    <div id="estrList"></div>
+  </div>
+  <div class="card">
+    <h2>Estrazioni precedenti</h2>
+    <div class="chips" id="prevChips"></div>
+    <div id="prevList"></div>
+  </div>
+</section>
+
+<!-- RITARDATARI -->
+<section class="sec" id="s-rit">
+  <div class="card" id="giocCard">
+    <h2>🎯 Le giocate dei ritardatari</h2>
+    <div class="chips" id="giocChips"></div>
+    <div class="muted" style="margin-bottom:6px">I numeri più in ritardo sulla ruota, raggruppati per estratto, ambo, terno, quaterna e cinquina, con la probabilità vera di uscita.</div>
+    <div id="giocOut"></div>
+  </div>
+  <div class="card">
+    <h2>Ritardatari</h2>
+    <div class="chips" id="ritChips"></div>
+    <div class="muted">Da quante estrazioni ogni numero non esce, e il ritardo più lungo mai registrato dal 2001.</div>
+    <table><thead><tr><th>Numero</th><th class="r">Ritardo</th><th class="r">Record</th><th></th></tr></thead><tbody id="ritBody"></tbody></table>
+  </div>
+</section>
+
+<!-- FREQUENZE -->
+<section class="sec" id="s-freq">
+  <div class="card">
+    <h2>Numeri più e meno frequenti</h2>
+    <div class="chips" id="freqChips"></div>
+    <div class="chips" id="freqWin"></div>
+    <h2 style="font-size:16px">🔥 Usciti più spesso</h2><div id="freqTop"></div>
+    <h2 style="font-size:16px;margin-top:14px">❄️ Usciti meno spesso</h2><div id="freqLow"></div>
+  </div>
+</section>
+
+<!-- AMBI E TERNI -->
+<section class="sec" id="s-ambi">
+  <div class="card">
+    <h2>Ambi e terni</h2>
+    <div class="chips" id="ambiChips"></div>
+    <h2 style="font-size:16px">Ambi usciti più spesso <span class="muted">(ultime 1000 estrazioni)</span></h2>
+    <table><thead><tr><th>Ambo</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody id="ambiFreq"></tbody></table>
+    <h2 style="font-size:16px;margin-top:16px">Ambi più in ritardo <span class="muted">(dal 2001)</span></h2>
+    <table><thead><tr><th>Ambo</th><th class="r">Ritardo</th></tr></thead><tbody id="ambiRit"></tbody></table>
+    <h2 style="font-size:16px;margin-top:16px">Terni usciti più spesso <span class="muted">(ultime 1000)</span></h2>
+    <table><thead><tr><th>Terno</th><th class="r">Volte</th></tr></thead><tbody id="terni"></tbody></table>
+  </div>
+</section>
+
+<!-- SCHEDA NUMERO -->
+<section class="sec" id="s-num">
+  <div class="card">
+    <h2>Scheda di un numero</h2>
+    <input id="numIn" type="number" min="1" max="90" inputmode="numeric" placeholder="Scrivi un numero da 1 a 90">
+    <div id="numOut" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- SOGNI -->
+<section class="sec" id="s-sogni">
+  <div class="card">
+    <h2>🌙 La Smorfia dei sogni</h2>
+    <div class="muted" style="margin-bottom:8px">Racconta il tuo sogno con parole semplici. Ti diciamo i numeri della Smorfia napoletana.</div>
+    <textarea id="sogno" placeholder="Es.: Ho sognato mia nonna che cucinava il pesce in giardino"></textarea>
+    <div style="margin-top:10px"><button class="btn" id="sognoBtn">Trova i numeri</button></div>
+    <div id="sognoOut" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>Tutta la Smorfia (1–90)</h2>
+    <div id="smorfiaList"></div>
+  </div>
+</section>
+
+<!-- CAFFE -->
+<div class="card" id="caffe">
+  <h2>☕ Ti piace Lotto Stat?</h2>
+  <div class="muted">L'app è gratis e senza pubblicità. Se vuoi, offrimi un caffè!</div>
+  <div class="amts" id="amts"></div>
+  <div id="paypal"></div>
+  <div class="muted" id="ppMsg"></div>
+</div>
+
+<div class="note">ℹ️ Ogni estrazione è indipendente: le statistiche descrivono il passato e <b>non prevedono</b> i numeri futuri. La Smorfia è una tradizione popolare, solo per divertimento.<br>Il gioco è vietato ai minori e può causare dipendenza patologica. Gioca responsabilmente.</div>
+<footer>Dati: archivio ufficiale delle estrazioni del Lotto (Brightstar Lottery). Lotto Stat non è collegato al Lotto né ad ADM.<br>© AleDevelop</footer>
+</main>
+
+<nav id="nav">
+  <button data-s="estr" class="on"><b>🎱</b>Estrazione</button>
+  <button data-s="rit"><b>⏳</b>Ritardi</button>
+  <button data-s="freq"><b>📊</b>Frequenze</button>
+  <button data-s="ambi"><b>🔗</b>Ambi</button>
+  <button data-s="num"><b>🔢</b>Numero</button>
+  <button data-s="sogni"><b>🌙</b>Sogni</button>
+</nav>
+
+<script src="smorfia.js"></script>
+<script>
+let D=null;
+const $=id=>document.getElementById(id);
+const ball=(n,sm)=>`<span class="ball${sm?' sm':''}">${n}</span>`;
+const fmtData=s=>{const [y,m,d]=s.split('/');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const st={gioc:'NA',rit:'NA',freq:'NA',ambi:'NA',win:'f100',prev:1};
+
+function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="chip${k===cur?' on':''}" data-k="${k}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};
+  const on=el.querySelector('.chip.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-40;}
+const ruoteChips=extra=>[...(extra||[]),...D.ruote.map(r=>[r,D.nomi[r]])];
+
+function renderEstr(){const u=D.ultime[0];$('estrData').textContent=fmtData(u.data);
+  $('estrList').innerHTML=D.ruote.filter(r=>u.r[r]).map(r=>`<div class="drow"><span class="w">${D.nomi[r]}</span><span class="balls">${u.r[r].map(n=>ball(n,1)).join('')}</span></div>`).join('');
+  chips($('prevChips'),D.ultime.slice(1).map((x,i)=>[String(i+1),x.data.slice(8)+'/'+x.data.slice(5,7)]),String(st.prev),k=>{st.prev=+k;renderEstr()});
+  const p=D.ultime[st.prev];$('prevList').innerHTML=`<div class="muted">${fmtData(p.data)}</div>`+D.ruote.filter(r=>p.r[r]).map(r=>`<div class="drow"><span class="w">${D.nomi[r]}</span><span class="balls">${p.r[r].map(n=>ball(n,1)).join('')}</span></div>`).join('');}
+
+
+const PROB=[18,400.5,11748,511038,43949268];
+const SORTE=['Estratto','Ambo','Terno','Quaterna','Cinquina'];
+const pct=x=>x>=0.1?Math.round(x*100)+'%':x>=0.001?(x*100).toFixed(1).replace('.',',')+'%':x>=0.00001?(x*100).toFixed(3).replace('.',',')+'%':'quasi 0%';
+const num=x=>x.toLocaleString('it-IT',{maximumFractionDigits:1});
+function renderGioc(){chips($('giocChips'),ruoteChips(),st.gioc,k=>{st.gioc=k;renderGioc()});
+  const s=D.stat[st.gioc];const top=[...Array(90).keys()].sort((a,b)=>s.rit[b]-s.rit[a]||a-b).slice(0,5).map(i=>i+1);const h=s.storia;
+  $('giocOut').innerHTML=SORTE.map((nome,k)=>{const p=1/PROB[k];const p10=1-Math.pow(1-p,10),p50=1-Math.pow(1-p,50);const att=h.prove*p;
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${nome}</b><span class="balls">${top.slice(0,k+1).map(n=>ball(n,1)).join('')}</span></div>
+    <div style="margin-top:4px">Probabilità: <b>1 su ${num(PROB[k])}</b> a estrazione · ${pct(p10)} in 10 estrazioni · ${pct(p50)} in 50</div>
+    <div class="muted">Dal 2001, giocando ogni volta ${k?'i '+(k+1)+' numeri più':'il numero più'} in ritardo: uscit${k?'o':'o'} <b>${h.vinte[k]} volte</b> su ${num(h.prove)} estrazioni (per puro caso ci si aspettava circa ${att>=1?Math.round(att).toLocaleString('it-IT'):att.toFixed(1).replace('.',',')}).</div></div>`}).join('')+
+  `<div class="note" style="margin-top:10px">Le probabilità sono uguali per qualsiasi gruppo di numeri, in ritardo o no. Come vedi dalla storia, giocare i ritardatari dà gli stessi risultati del caso.</div>`;}
+
+function renderRit(){chips($('ritChips'),ruoteChips([['TT','Tutte']]),st.rit,k=>{st.rit=k;renderRit()});
+  const s=st.rit==='TT'?D.tutte:D.stat[st.rit];
+  const idx=[...Array(90).keys()].sort((a,b)=>s.rit[b]-s.rit[a]);
+  $('ritBody').innerHTML=idx.map(i=>{const p=Math.round(100*s.rit[i]/Math.max(1,s.maxRit[i]));return `<tr><td>${ball(i+1,1)}</td><td class="r"><b>${s.rit[i]}</b></td><td class="r">${s.maxRit[i]}</td><td style="width:30%"><div class="bar"><i style="width:${p}%"></i></div></td></tr>`}).join('');}
+
+function renderFreq(){chips($('freqChips'),ruoteChips(),st.freq,k=>{st.freq=k;renderFreq()});
+  chips($('freqWin'),[['f100','Ultime 100'],['f500','Ultime 500'],['f1000','Ultime 1000']],st.win,k=>{st.win=k;renderFreq()});
+  const f=D.stat[st.freq][st.win];const idx=[...Array(90).keys()].sort((a,b)=>f[b]-f[a]);const mx=f[idx[0]];
+  const row=i=>`<div class="drow"><span>${ball(i+1,1)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(100*f[i]/mx)}%"></i></div><b style="width:60px;text-align:right">${f[i]} volte</b></div>`;
+  $('freqTop').innerHTML=idx.slice(0,10).map(row).join('');$('freqLow').innerHTML=idx.slice(-10).reverse().map(row).join('');}
+
+function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});const s=D.stat[st.ambi];
+  $('ambiFreq').innerHTML=s.ambiFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td><td class="r">${a[3]}</td></tr>`).join('');
+  $('ambiRit').innerHTML=s.ambiRit.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td></tr>`).join('');
+  $('terni').innerHTML=s.terniFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td></tr>`).join('');}
+
+function renderNum(){const n=parseInt($('numIn').value,10);if(!(n>=1&&n<=90)){$('numOut').innerHTML='';return}const i=n-1;const sm=window.SMORFIA[n];
+  $('numOut').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="ball" style="width:56px;height:56px;font-size:24px">${n}</span><div><b>${sm[0]}</b><div class="muted">Smorfia napoletana</div></div></div>
+  <div class="grid2" style="margin-bottom:10px"><div class="stat"><div class="k">Ritardo su tutte le ruote</div><div class="v">${D.tutte.rit[i]}</div></div><div class="stat"><div class="k">Record su tutte</div><div class="v">${D.tutte.maxRit[i]}</div></div></div>
+  <table><thead><tr><th>Ruota</th><th class="r">Ritardo</th><th class="r">Record</th><th class="r">Uscite (100)</th></tr></thead><tbody>${D.ruote.map(r=>{const s=D.stat[r];return `<tr><td>${D.nomi[r]}</td><td class="r"><b>${s.rit[i]}</b></td><td class="r">${s.maxRit[i]}</td><td class="r">${s.f100[i]}</td></tr>`}).join('')}</tbody></table>`;}
+
+// ---- Smorfia ----
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function trovaNumeri(testo){const t=' '+norm(testo)+' ';const toks=t.trim().split(' ');const found=[];const add=(n,w,pos)=>{if(!found.some(f=>f.n===n))found.push({n,w,pos})};
+  for(const [n,[sig,keys]] of Object.entries(window.SMORFIA)){for(const k of keys){if(k.includes(' ')){const p=t.indexOf(' '+k+' ');if(p>=0)add(+n,k,p)}}}
+  toks.forEach((tok,ti)=>{if(tok.length<3)return;const pos=t.indexOf(' '+tok+' ');let hit=false;
+    for(const [n,[sig,keys]] of Object.entries(window.SMORFIA)){if(keys.includes(tok)){add(+n,tok,pos);hit=true}}
+    if(!hit&&tok.length>=4){for(const [n,[sig,keys]] of Object.entries(window.SMORFIA)){for(const k of keys){if(k.includes(' ')||k.length<4)continue;const stem=k.slice(0,-1);if(tok.startsWith(stem)&&Math.abs(tok.length-k.length)<=2){add(+n,tok,pos)}}}}});
+  return found.sort((a,b)=>a.pos-b.pos);}
+function renderSogno(){const txt=$('sogno').value;const f=trovaNumeri(txt);const out=$('sognoOut');
+  if(!txt.trim()){out.innerHTML='';return}
+  if(!f.length){out.innerHTML='<div class="note">Non ho trovato parole della Smorfia in questo sogno. Prova a scriverlo con parole più semplici (persone, animali, oggetti, luoghi), oppure cerca nella lista qui sotto.</div>';return}
+  const nums=f.map(x=>x.n);let best=null,bestV=-1;for(const r of D.ruote.slice(0,10)){const v=nums.reduce((s,n)=>s+D.stat[r].rit[n-1],0)/nums.length;if(v>bestV){bestV=v;best=r}}
+  out.innerHTML=`<h2 style="font-size:16px">I numeri del tuo sogno</h2>`+f.map(x=>`<div class="sm-item">${ball(x.n)}<div><b>${window.SMORFIA[x.n][0]}</b><div class="muted">dalla parola «${x.w}»</div></div></div>`).join('')+
+  `<div class="card" style="margin:12px 0 6px;background:var(--chip)"><div><b>🎯 Ruota della tradizione:</b> Napoli</div><div style="margin-top:4px"><b>📊 Ruota dove questi numeri sono più in ritardo:</b> ${D.nomi[best]} <span class="muted">(ritardo medio ${Math.round(bestV)})</span></div></div>
+  <div class="muted">Interpretazione secondo la tradizione popolare, solo per divertimento.</div>
+  <div style="margin-top:10px"><a href="#caffe" class="btn" style="text-decoration:none">☕ Ti è piaciuto? Offrimi un caffè</a></div>`;}
+function renderSmorfiaList(){$('smorfiaList').innerHTML=Object.entries(window.SMORFIA).map(([n,[s]])=>`<div class="sm-item">${ball(n,1)}<span>${s}</span></div>`).join('')}
+
+// ---- Navigazione ----
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));window.scrollTo(0,0)};
+$('numIn').oninput=renderNum;$('sognoBtn').onclick=renderSogno;
+
+// ---- Caffè con PayPal (stesso collegamento della pagina KanjiGo) ----
+let amount='2.00';
+function renderAmts(){$('amts').innerHTML=['1.00','2.00','5.00'].map(a=>`<button class="chip${a===amount?' on':''}" data-a="${a}">${parseInt(a)} €</button>`).join('');}
+$('amts').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;amount=b.dataset.a;renderAmts()};
+async function loadPayPal(){renderAmts();
+  try{const html=await (await fetch('../kanjigo/index.html',{cache:'no-store'})).text();
+    const m=html.match(/<script[^>]+src=["']([^"']*paypal\.com\/sdk\/js[^"']*)["']/i);if(!m)throw 0;
+    await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=m[1].replace(/&amp;/g,'&');s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+    paypal.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
+      createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:amount},description:'Un caffè per Lotto Stat'}]}),
+      onApprove:(d,a)=>a.order.capture().then(()=>{$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
+      onError:()=>{$('ppMsg').textContent='Pagamento non riuscito, riprova più tardi.'}}).render('#paypal');
+  }catch(e){$('ppMsg').textContent='Il pulsante PayPal comparirà sulla versione pubblicata.'}}
+
+async function init(){
+  try{D=window.LOTTO_DATA||await (await fetch('data/lotto.json?v='+Date.now())).json();}
+  catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
+  $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+D.totaleEstrazioni+' estrazioni dal 2001';
+  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderSmorfiaList();loadPayPal();}
+init();
+</script>
+</body>
+</html>
