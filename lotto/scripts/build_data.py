@@ -105,6 +105,36 @@ def backtest(seq, warm=200):
     return {"prove": tests, "vinte": hits[1:]}
 
 
+def sorti_alte(seq, dates):
+    """Terni, quaterne e cinquine su tutto lo storico di una ruota."""
+    N = len(seq)
+    res = {}
+    # terni: quante volte e ultima uscita
+    tc, tl = collections.Counter(), {}
+    for i, nums in enumerate(seq):
+        for t in itertools.combinations(sorted(nums), 3):
+            tc[t] += 1
+            tl[t] = i
+    top = sorted(tc.items(), key=lambda x: (-x[1], -tl[x[0]]))[:15]
+    res["terniTop"] = [[t[0], t[1], t[2], c, N - 1 - tl[t]] for t, c in top]
+    res["terniDiversi"] = len(tc)
+    res["terniRipetuti"] = sum(1 for c in tc.values() if c >= 2)
+    # quaterne: quelle uscite piu' di una volta, con le date
+    qd = collections.defaultdict(list)
+    for i, nums in enumerate(seq):
+        for q in itertools.combinations(sorted(nums), 4):
+            qd[q].append(i)
+    rip = [(q, v) for q, v in qd.items() if len(v) >= 2]
+    rip.sort(key=lambda x: -x[1][-1])
+    res["quaterneRip"] = [[*q, len(v), [dates[j] for j in v]] for q, v in rip[:15]]
+    res["quaterneRipTot"] = len(rip)
+    res["quaterneDiverse"] = len(qd)
+    # cinquine: quante si sono ripetute identiche
+    cc = collections.Counter(tuple(sorted(n)) for n in seq)
+    res["cinquineRip"] = sum(1 for c in cc.values() if c >= 2)
+    return res
+
+
 def main():
     draws = parse(load_text())
     out = {
@@ -117,6 +147,7 @@ def main():
         seq = [v[r] for d, v in draws if r in v]
         out["stat"][r] = stats_for(seq)
         out["stat"][r]["storia"] = backtest(seq)
+        out["stat"][r].update(sorti_alte(seq, [d for d, v in draws if r in v]))
     # "Tutte le ruote": un numero esce se compare su almeno una delle 10 ruote (esclusa Nazionale)
     seq_all = [sorted({n for r in RUOTE[:10] if r in v for n in v[r]}) for d, v in draws]
     N = len(seq_all)
