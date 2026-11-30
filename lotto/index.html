@@ -241,8 +241,8 @@ $('amts').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;amount=b.da
 async function loadPayPal(){renderAmts();
   try{const html=await (await fetch('../kanjigo/index.html',{cache:'no-store'})).text();
     const m=html.match(/paypalClientId\s*:\s*["']([^"']+)["']/);if(!m)throw 0;
-    await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(m[1])+'&currency=EUR&components=buttons&disable-funding=paylater';s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
-    paypal.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
+    await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(m[1])+'&currency=EUR&locale=it_IT';s.setAttribute('data-namespace','ppsdk');s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+    ppsdk.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
       createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:amount},description:'Un caffè per Lotto Stat'}]}),
       onApprove:(d,a)=>a.order.capture().then(()=>{$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
       onError:()=>{$('ppMsg').textContent='Pagamento non riuscito, riprova più tardi.'}}).render('#paypal');
