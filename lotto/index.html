@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lotto Stat – statistiche del Lotto e Smorfia</title>
-<meta name="description" content="Statistiche del Lotto: ultima estrazione, ritardatari, frequenze, ambi e terni, e la Smorfia napoletana dei sogni. Aggiornato dopo ogni estrazione.">
+<meta name="description" content="Statistiche del Lotto: ultima estrazione, ritardatari, frequenze, ambi, terni, quaterne e cinquine, e la Smorfia napoletana dei sogni. Aggiornato dopo ogni estrazione.">
 <meta name="theme-color" content="#0f5132">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#1d2421;--grey:#66706b;--line:#e1e6e2;--green:#0f5132;--green2:#198754;--gold:#f2b705;--red:#c0392b;--chip:#eef3ef}
@@ -103,14 +103,10 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 <!-- AMBI E TERNI -->
 <section class="sec" id="s-ambi">
   <div class="card">
-    <h2>Ambi e terni</h2>
+    <h2>Ambi, terni, quaterne e cinquine</h2>
     <div class="chips" id="ambiChips"></div>
-    <h2 style="font-size:16px">Ambi usciti più spesso <span class="muted">(ultime 1000 estrazioni)</span></h2>
-    <table><thead><tr><th>Ambo</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody id="ambiFreq"></tbody></table>
-    <h2 style="font-size:16px;margin-top:16px">Ambi più in ritardo <span class="muted">(dal 2001)</span></h2>
-    <table><thead><tr><th>Ambo</th><th class="r">Ritardo</th></tr></thead><tbody id="ambiRit"></tbody></table>
-    <h2 style="font-size:16px;margin-top:16px">Terni usciti più spesso <span class="muted">(ultime 1000)</span></h2>
-    <table><thead><tr><th>Terno</th><th class="r">Volte</th></tr></thead><tbody id="terni"></tbody></table>
+    <div class="chips" id="sorteChips"></div>
+    <div id="sorteOut"></div>
   </div>
 </section>
 
@@ -155,7 +151,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <button data-s="estr" class="on"><b>🎱</b>Estrazione</button>
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
-  <button data-s="ambi"><b>🔗</b>Ambi</button>
+  <button data-s="ambi"><b>🔗</b>Sorti</button>
   <button data-s="num"><b>🔢</b>Numero</button>
   <button data-s="sogni"><b>🌙</b>Sogni</button>
 </nav>
@@ -166,7 +162,7 @@ let D=null;
 const $=id=>document.getElementById(id);
 const ball=(n,sm)=>`<span class="ball${sm?' sm':''}">${n}</span>`;
 const fmtData=s=>{const [y,m,d]=s.split('/');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
-const st={gioc:'NA',rit:'NA',freq:'NA',ambi:'NA',win:'f100',prev:1};
+const st={sorte:'A',gioc:'NA',rit:'NA',freq:'NA',ambi:'NA',win:'f100',prev:1};
 
 function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="chip${k===cur?' on':''}" data-k="${k}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};
@@ -202,10 +198,23 @@ function renderFreq(){chips($('freqChips'),ruoteChips(),st.freq,k=>{st.freq=k;re
   const row=i=>`<div class="drow"><span>${ball(i+1,1)}</span><div class="bar" style="flex:1"><i style="width:${Math.round(100*f[i]/mx)}%"></i></div><b style="width:60px;text-align:right">${f[i]} volte</b></div>`;
   $('freqTop').innerHTML=idx.slice(0,10).map(row).join('');$('freqLow').innerHTML=idx.slice(-10).reverse().map(row).join('');}
 
-function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});const s=D.stat[st.ambi];
-  $('ambiFreq').innerHTML=s.ambiFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td><td class="r">${a[3]}</td></tr>`).join('');
-  $('ambiRit').innerHTML=s.ambiRit.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td></tr>`).join('');
-  $('terni').innerHTML=s.terniFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td></tr>`).join('');}
+const fd=x=>x.slice(8)+'/'+x.slice(5,7)+'/'+x.slice(0,4);
+const head=(t,sub)=>`<h2 style="font-size:16px;margin-top:16px">${t} ${sub?`<span class="muted">${sub}</span>`:''}</h2>`;
+const prob=k=>`<div class="muted">Probabilità a estrazione su una ruota: <b>1 su ${num(PROB[k])}</b></div>`;
+function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});
+  chips($('sorteChips'),[['A','Ambi'],['T','Terni'],['Q','Quaterne'],['C','Cinquine']],st.sorte,k=>{st.sorte=k;renderAmbi()});
+  const s=D.stat[st.ambi];const nome=D.nomi[st.ambi];let h='';
+  if(st.sorte==='A'){h=prob(1)+head('Ambi usciti più spesso','(ultime 1000 estrazioni)')+`<table><thead><tr><th>Ambo</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.ambiFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td><td class="r">${a[3]}</td></tr>`).join('')}</tbody></table>`
+    +head('Ambi più in ritardo','(dal 2001)')+`<table><thead><tr><th>Ambo</th><th class="r">Ritardo</th></tr></thead><tbody>${s.ambiRit.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td></tr>`).join('')}</tbody></table>`;}
+  if(st.sorte==='T'){h=prob(2)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono usciti <b>${num(s.terniDiversi)}</b> terni diversi sui 117.480 possibili; solo <b>${num(s.terniRipetuti)}</b> sono usciti più di una volta.</div>`
+    +head('Terni usciti più spesso','(dal 2001)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.terniTop.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td><td class="r">${a[4]}</td></tr>`).join('')}</tbody></table>`
+    +head('Terni usciti più spesso','(ultime 1000)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th></tr></thead><tbody>${s.terniFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td></tr>`).join('')}</tbody></table>`;}
+  if(st.sorte==='Q'){h=prob(3)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono uscite ${num(s.quaterneDiverse)} quaterne diverse sulle 2.555.190 possibili. Solo <b>${s.quaterneRipTot}</b> sono uscite due volte, nessuna tre volte.</div>`
+    +head('Quaterne uscite due volte','(le più recenti)')+`<table><thead><tr><th>Quaterna</th><th class="r">Date</th></tr></thead><tbody>${s.quaterneRip.map(a=>`<tr><td><span class="balls">${a.slice(0,4).map(n=>ball(n,1)).join('')}</span></td><td class="r" style="font-size:13px;white-space:nowrap">${a[5].map(fd).join('<br>')}</td></tr>`).join('')}</tbody></table>`;}
+  if(st.sorte==='C'){const u=D.ultime[0].r[st.ambi];h=prob(4)+`<div class="note" style="margin-top:10px">Ogni estrazione su una ruota è una cinquina. Su ${nome}, in ${num(s.n)} estrazioni dal 2001, <b>${s.cinquineRip?s.cinquineRip+' cinquine si sono ripetute':'nessuna cinquina è mai uscita due volte'}</b>.</div>`
+    +head('Ultima cinquina uscita','')+(u?`<div class="balls">${u.map(n=>ball(n)).join('')}</div>`:'')
+    +head('Cinquina dei ritardatari','(i 5 numeri più in ritardo)')+`<div class="balls">${[...Array(90).keys()].sort((a,b)=>s.rit[b]-s.rit[a]||a-b).slice(0,5).map(i=>ball(i+1)).join('')}</div><div class="muted" style="margin-top:6px">Stessa probabilità di qualsiasi altra cinquina: 1 su 43.949.268.</div>`;}
+  $('sorteOut').innerHTML=h;}
 
 function renderNum(){const n=parseInt($('numIn').value,10);if(!(n>=1&&n<=90)){$('numOut').innerHTML='';return}const i=n-1;const sm=window.SMORFIA[n];
   $('numOut').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="ball" style="width:56px;height:56px;font-size:24px">${n}</span><div><b>${sm[0]}</b><div class="muted">Smorfia napoletana</div></div></div>
