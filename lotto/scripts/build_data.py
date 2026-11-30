@@ -135,6 +135,58 @@ def sorti_alte(seq, dates):
     return res
 
 
+GIORNI_ESTR = (1, 3, 4, 5)  # martedi, giovedi, venerdi, sabato (0 = lunedi)
+
+
+def prossima_data(ultima):
+    d = datetime.date(*map(int, ultima.split("/")))
+    while True:
+        d += datetime.timedelta(days=1)
+        if d.weekday() in GIORNI_ESTR:
+            return d.strftime("%Y/%m/%d")
+
+
+def scelte(seq_prima, data, ruota):
+    """Le 3 giocate (5 numeri ciascuna) usando SOLO le estrazioni precedenti."""
+    import random
+    N = len(seq_prima)
+    last = [-1] * 91
+    for i, nums in enumerate(seq_prima):
+        for n in nums:
+            last[n] = i
+    rit = sorted(range(1, 91), key=lambda n: (-(N - 1 - last[n]), n))[:5]
+    f = collections.Counter(n for nums in seq_prima[-100:] for n in nums)
+    fre = sorted(range(1, 91), key=lambda n: (-f[n], n))[:5]
+    caso = sorted(random.Random(data + ruota).sample(range(1, 91), 5))
+    return {"R": rit, "F": fre, "C": caso}
+
+
+def giocate(draws, ultime=12, warm=200):
+    out = {"verifiche": [], "punti": {m: [0] * 6 for m in "RFC"}, "prove": 0}
+    seqs = {r: [] for r in RUOTE}
+    for idx, (d, v) in enumerate(draws):
+        rec = {"data": d, "r": {}}
+        for r in RUOTE:
+            if r not in v:
+                continue
+            if len(seqs[r]) >= warm:
+                g = scelte(seqs[r], d, r)
+                uscita = set(v[r])
+                for m, nums in g.items():
+                    hit = sum(1 for n in nums if n in uscita)
+                    out["punti"][m][hit] += 1
+                    if idx >= len(draws) - ultime:
+                        rec["r"].setdefault(r, {})[m] = [nums, hit]
+                out["prove"] += 1
+            seqs[r].append(v[r])
+        if idx >= len(draws) - ultime:
+            out["verifiche"].append(rec)
+    out["verifiche"].reverse()
+    nd = prossima_data(draws[-1][0])
+    out["prossima"] = {"data": nd, "g": {r: scelte(seqs[r], nd, r) for r in RUOTE if seqs[r]}}
+    return out
+
+
 def main():
     draws = parse(load_text())
     out = {
@@ -148,6 +200,7 @@ def main():
         out["stat"][r] = stats_for(seq)
         out["stat"][r]["storia"] = backtest(seq)
         out["stat"][r].update(sorti_alte(seq, [d for d, v in draws if r in v]))
+    out["giocate"] = giocate(draws)
     # "Tutte le ruote": un numero esce se compare su almeno una delle 10 ruote (esclusa Nazionale)
     seq_all = [sorted({n for r in RUOTE[:10] if r in v for n in v[r]}) for d, v in draws]
     N = len(seq_all)
