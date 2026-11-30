@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lotto Statistiche – immagini post</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:Montserrat,Arial,sans-serif;background:#0d3b2a;color:#fff;margin:0;padding:16px}
+canvas{width:100%;max-width:540px;display:block;margin:12px 0;border-radius:12px}
+button{font:700 16px Montserrat,Arial;padding:10px 16px;margin:4px;border-radius:10px;border:0;background:#ffd600;cursor:pointer}
+textarea{width:100%;max-width:540px;height:220px;font:14px Arial}
+#stato{font-weight:700}
+</style></head><body>
+<h2>Immagini per Facebook</h2>
+<div><a href="?tipo=mattina"><button>Mattina: giocate</button></a><a href="?tipo=sera"><button>Sera: risultati</button></a></div>
+<p id="stato">Carico i dati…</p>
+<canvas id="c" width="1080" height="1350"></canvas>
+<button id="scarica">Scarica immagine</button>
+<p>Testo del post:</p>
+<textarea id="testo"></textarea>
+<script>
+const URL_SITO='https://zeuslab58100-sys.github.io/aledevelop/lotto/';
+const tipo=new URLSearchParams(location.search).get('tipo')||'mattina';
+const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+function fmt(s){const [y,m,d]=s.split('/').map(Number);const dt=new Date(y,m-1,d);return GIORNI[dt.getDay()]+' '+d+' '+MESI[m-1]+' '+y}
+const SORTI=['Estratto','Ambo','Terno','Quaterna','Cinquina'];
+const c=document.getElementById('c'),x=c.getContext('2d');
+function bg(){const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0a4a2d');g.addColorStop(1,'#14281e');x.fillStyle=g;x.fillRect(0,0,1080,1350)}
+function t(s,X,Y,size,col,w=700,al='center'){x.font=w+' '+size+'px Montserrat';x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y)}
+function ball(X,Y,n,fill,txt,r=27){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,24,txt,900)}
+function rr(X,Y,W,H,R,f){x.beginPath();x.roundRect(X,Y,W,H,R);x.fillStyle=f;x.fill()}
+function footer(y){t("Dati dell'archivio ufficiale dal 2001. Ogni numero ha sempre 5 possibilità su 90.",540,y,23,'#dcefe1',600);
+ t('Statistiche, non previsioni. 18+ Il gioco può causare dipendenza.',540,y+34,22,'#ffbebe',600);
+ t('zeuslab58100-sys.github.io/aledevelop/lotto',540,y+74,28,'#ffd600',700)}
+let nomeFile='lotto.png';
+const ru=n=>n+(n===1?' ruota':' ruote');
+async function main(){
+ await document.fonts.load('900 40px Montserrat');await document.fonts.load('700 20px Montserrat');await document.fonts.load('600 20px Montserrat');
+ const d=await (await fetch('data/lotto.json?v='+Date.now())).json();
+ const R=d.ruote,N=d.nomi,G=d.giocate;bg();
+ t('LOTTO STATISTICHE',540,58,40,'#ffd600',900);
+ if(tipo==='mattina'){
+  const data=G.prossima.data;nomeFile='lotto_mattina_'+data.replaceAll('/','-')+'.png';
+  t('Le giocate di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
+  t('I 5 numeri più in ritardo per ogni ruota, in ordine',540,232,26,'#ffd600',700);
+  t('Estratto = 1° · Ambo = 1°+2° · Terno = primi 3 · Quaterna = primi 4 · Cinquina = tutti',540,268,21,'#cfe',600);
+  R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
+   G.prossima.g[r].R.forEach((n,j)=>{const X=420+j*120;ball(X,cy,n,'#ffd600','#222')});
+  });
+  footer(1200);
+  const na=G.prossima.g.NA.R;
+  document.getElementById('testo').value=`📊 Le giocate di oggi – ${fmt(data)}
+
+Per ogni ruota i 5 numeri più in ritardo, in ordine:
+🎯 Estratto: il 1° · Ambo: 1° e 2° · Terno: i primi 3 · Quaterna: i primi 4 · Cinquina: tutti e 5.
+Esempio Napoli: ${na.join(' ')}
+
+Stasera dopo l'estrazione pubblichiamo com'è andata, ruota per ruota.
+Tutte le statistiche e la Smorfia dei sogni, gratis: ${URL_SITO}
+
+Sono statistiche, non previsioni: ogni numero ha sempre la stessa probabilità. 18+ Gioca responsabilmente.`;
+  document.getElementById('stato').textContent='Giocate per: '+data;
+  document.getElementById('stato').dataset.data=data;
+ } else {
+  const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
+  t("Com'è andata",540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
+  t('Le nostre 5 giocate (ritardatari): verde = uscito',540,232,26,'#ffd600',700);
+  const vinte=[0,0,0,0,0];
+  R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
+   const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);
+   nums.forEach((n,j)=>ball(300+j*66,cy,n,es.has(n)?'#3ddc84':'#55665d',es.has(n)?'#062':'#dde',26));
+   let k=0;while(k<5&&es.has(nums[k]))k++;for(let j=0;j<k;j++)vinte[j]++;
+   const h=nums.filter(n=>es.has(n)).length;
+   t(k?('✅ '+SORTI[k-1]):'❌',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
+   t(h+' su 5 usciti',1020,cy,22,'#cfe',600,'right');
+  });
+  t(`Vinte oggi: estratto su ${ru(vinte[0])} · ambo su ${ru(vinte[1])} · terno su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
+  footer(1240);
+  const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=0;while(k<5&&es.has(nums[k]))k++;
+   return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+SORTI[k-1]:'❌'}`}).join('\n');
+  document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
+
+Numeri usciti e risultato delle giocate di stamattina (ritardatari):
+${righe}
+
+Estratto preso su ${ru(vinte[0])} su 11, ambo su ${ru(vinte[1])}, terno su ${ru(vinte[2])}.
+Lo diciamo sempre: sono statistiche, non previsioni. Tutto lo storico su ${URL_SITO}
+18+ Gioca responsabilmente.`;
+  document.getElementById('stato').textContent='Risultati di: '+data;
+  document.getElementById('stato').dataset.data=data;
+ }
+}
+document.getElementById('scarica').onclick=()=>c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nomeFile;a.click()},'image/png');
+main().catch(e=>document.getElementById('stato').textContent='Errore: '+e);
+</script></body></html>
