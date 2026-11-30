@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lotto Stat – statistiche del Lotto e Smorfia</title>
+<title>Lotto Statistiche – statistiche del Lotto e Smorfia</title>
 <meta name="description" content="Statistiche del Lotto: ultima estrazione, ritardatari, frequenze, ambi, terni, quaterne e cinquine, e la Smorfia napoletana dei sogni. Aggiornato dopo ogni estrazione.">
 <meta name="theme-color" content="#0f5132">
 <style>
@@ -55,7 +55,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </head>
 <body>
 <header>
-  <h1>🍀 Lotto Stat</h1>
+  <h1>📊 Lotto Statistiche</h1>
   <div class="sub" id="upd">Caricamento dati…</div>
 </header>
 <main>
@@ -153,7 +153,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 
 <!-- CAFFE -->
 <div class="card" id="caffe">
-  <h2>☕ Ti piace Lotto Stat?</h2>
+  <h2>☕ Ti piace Lotto Statistiche?</h2>
   <div class="muted">L'app è gratis e senza pubblicità. Se vuoi, offrimi un caffè!</div>
   <div class="amts" id="amts"></div>
   <div id="paypal"></div>
@@ -161,7 +161,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </div>
 
 <div class="note">ℹ️ Ogni estrazione è indipendente: le statistiche descrivono il passato e <b>non prevedono</b> i numeri futuri. La Smorfia è una tradizione popolare, solo per divertimento.<br>Il gioco è vietato ai minori e può causare dipendenza patologica. Gioca responsabilmente.</div>
-<footer>Dati: archivio ufficiale delle estrazioni del Lotto (Brightstar Lottery). Lotto Stat non è collegato al Lotto né ad ADM.<br>© AleDevelop</footer>
+<footer>Dati: archivio ufficiale delle estrazioni del Lotto (Brightstar Lottery). Lotto Statistiche non è collegato al Lotto né ad ADM.<br>© AleDevelop</footer>
 </main>
 
 <nav id="nav">
@@ -286,7 +286,7 @@ async function loadPayPal(){renderAmts();
     const m=html.match(/paypalClientId\s*:\s*["']([^"']+)["']/);if(!m)throw 0;
     await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(m[1])+'&currency=EUR&locale=it_IT';s.setAttribute('data-namespace','ppsdk');s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
     ppsdk.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
-      createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:amount},description:'Un caffè per Lotto Stat'}]}),
+      createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:amount},description:'Un caffè per Lotto Statistiche'}]}),
       onApprove:(d,a)=>a.order.capture().then(()=>{$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
       onError:()=>{$('ppMsg').textContent='Pagamento non riuscito, riprova più tardi.'}}).render('#paypal');
   }catch(e){$('ppMsg').textContent='Il pulsante PayPal non è disponibile in questo momento.'}}
