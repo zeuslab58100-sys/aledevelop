@@ -263,7 +263,7 @@ function trovaNumeri(testo){const t=' '+norm(testo)+' ';const toks=t.trim().spli
     for(const [n,[sig,keys]] of Object.entries(window.SMORFIA)){if(keys.includes(tok)){add(+n,tok,pos);hit=true}}
     if(!hit&&tok.length>=4){for(const [n,[sig,keys]] of Object.entries(window.SMORFIA)){for(const k of keys){if(k.includes(' ')||k.length<4)continue;const stem=k.slice(0,-1);if(tok.startsWith(stem)&&Math.abs(tok.length-k.length)<=2){add(+n,tok,pos)}}}}});
   return found.sort((a,b)=>a.pos-b.pos);}
-function renderSogno(){const txt=$('sogno').value;const f=trovaNumeri(txt);const out=$('sognoOut');
+function renderSogno(){const txt=$('sogno').value;try{if(txt.trim()&&window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'lotto-sogno',title:'Lotto: sogno interpretato',event:true})}catch(_){}const f=trovaNumeri(txt);const out=$('sognoOut');
   if(!txt.trim()){out.innerHTML='';return}
   if(!f.length){out.innerHTML='<div class="note">Non ho trovato parole della Smorfia in questo sogno. Prova a scriverlo con parole più semplici (persone, animali, oggetti, luoghi), oppure cerca nella lista qui sotto.</div>';return}
   const nums=f.map(x=>x.n);let best=null,bestV=-1;for(const r of D.ruote.slice(0,10)){const v=nums.reduce((s,n)=>s+D.stat[r].rit[n-1],0)/nums.length;if(v>bestV){bestV=v;best=r}}
@@ -274,7 +274,7 @@ function renderSogno(){const txt=$('sogno').value;const f=trovaNumeri(txt);const
 function renderSmorfiaList(){$('smorfiaList').innerHTML=Object.entries(window.SMORFIA).map(([n,[s]])=>`<div class="sm-item">${ball(n,1)}<span>${s}</span></div>`).join('')}
 
 // ---- Navigazione ----
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));document.querySelectorAll('#s-'+b.dataset.s+' .chips').forEach(el=>{const on=el.querySelector('.chip.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-40});window.scrollTo(0,0)};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'lotto-pagina-'+b.dataset.s,title:'Lotto: pagina '+b.innerText.trim(),event:true})}catch(_){}document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));document.querySelectorAll('#s-'+b.dataset.s+' .chips').forEach(el=>{const on=el.querySelector('.chip.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-40});window.scrollTo(0,0)};
 $('numIn').oninput=renderNum;$('sognoBtn').onclick=renderSogno;
 
 // ---- Caffè con PayPal (stesso collegamento della pagina KanjiGo) ----
@@ -287,7 +287,7 @@ async function loadPayPal(){renderAmts();
     await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(m[1])+'&currency=EUR&locale=it_IT';s.setAttribute('data-namespace','ppsdk');s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
     ppsdk.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
       createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:amount},description:'Un caffè per Lotto Statistiche'}]}),
-      onApprove:(d,a)=>a.order.capture().then(()=>{$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
+      onApprove:(d,a)=>a.order.capture().then(()=>{try{window.goatcounter.count({path:'lotto-caffe',title:'Lotto: caffe offerto',event:true})}catch(_){}$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
       onError:()=>{$('ppMsg').textContent='Pagamento non riuscito, riprova più tardi.'}}).render('#paypal');
   }catch(e){$('ppMsg').textContent='Il pulsante PayPal non è disponibile in questo momento.'}}
 
@@ -298,5 +298,6 @@ async function init(){
   renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();}
 init();
 </script>
+<script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
