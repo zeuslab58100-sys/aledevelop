@@ -62,6 +62,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 
 <!-- ULTIMA ESTRAZIONE -->
 <section class="sec on" id="s-estr">
+  <div class="notizia"></div>
   <div class="card">
     <h2>Ultima estrazione</h2>
     <div class="muted" id="estrData"></div>
@@ -138,6 +139,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 
 <!-- SOGNI -->
 <section class="sec" id="s-sogni">
+  <div class="notizia"></div>
   <div class="card">
     <h2>🌙 La Smorfia dei sogni</h2>
     <div class="muted" style="margin-bottom:8px">Racconta il tuo sogno con parole semplici. Ti diciamo i numeri della Smorfia napoletana.</div>
@@ -295,7 +297,12 @@ async function init(){
   try{D=window.LOTTO_DATA||await (await fetch('data/lotto.json?v='+Date.now())).json();}
   catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
   $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+D.totaleEstrazioni+' estrazioni dal 2001';
-  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();}
+  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();renderNotizia();}
+async function renderNotizia(){try{const N=await (await fetch('data/notizia.json?v='+Date.now())).json();if(!N||!N.n||!N.n.length)return;
+  const [y,m,g]=N.data.split('/').map(Number);if((Date.now()-new Date(y,m-1,g))/864e5>3)return;
+  let best=null,bv=-1;for(const r of D.ruote.slice(0,10)){const v=N.n.reduce((a,n)=>a+D.stat[r].rit[n-1],0)/N.n.length;if(v>bv){bv=v;best=r}}
+  const h=`<div class="card" style="border:2px solid #ffd600"><h2>🔮 I numeri della notizia</h2><div class="muted" style="margin-bottom:8px">${fmtData(N.data)} · <b>${N.titolo}</b></div>`+N.n.map((n,i)=>`<div class="sm-item">${ball(n)}<div><b>${window.SMORFIA[n][0]}</b><div class="muted">${N.w&&N.w[i]?'dalla parola «'+N.w[i]+'»':''}</div></div></div>`).join('')+`<div style="margin-top:8px"><b>🎯 Ruota della tradizione:</b> Napoli<br><b>📊 Ruota dove sono più in ritardo:</b> ${D.nomi[best]}</div><div class="muted" style="margin-top:6px">Smorfia napoletana, tradizione popolare: non sono previsioni. Si gioca fino alla chiusura delle giocate del giorno di estrazione.</div></div>`;
+  document.querySelectorAll('.notizia').forEach(e=>e.innerHTML=h);}catch(_){}}
 init();
 </script>
 <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
