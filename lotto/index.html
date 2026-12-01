@@ -222,7 +222,7 @@ const fd=x=>x.slice(8)+'/'+x.slice(5,7)+'/'+x.slice(0,4);
 const head=(t,sub)=>`<h2 style="font-size:16px;margin-top:16px">${t} ${sub?`<span class="muted">${sub}</span>`:''}</h2>`;
 const prob=k=>`<div class="muted">Probabilità a estrazione su una ruota: <b>1 su ${num(PROB[k])}</b></div>`;
 
-const MET={R:['🐢','Ritardatari','i 5 numeri più in ritardo'],F:['🔥','Frequenti','i 5 numeri usciti più spesso nelle ultime 100'],C:['🎲','A caso','5 numeri scelti a caso, per confronto']};
+const MET={R:['🐢','Ritardatari','i 5 numeri più in ritardo'],F:['🔥','Frequenti','i 5 numeri usciti più spesso nelle ultime 100']};
 const VINC=['nessun numero','Estratto','Ambo','Terno','Quaterna','Cinquina'];
 const C=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r};
 const PK=k=>C(5,k)*C(85,5-k)/C(90,5);
@@ -236,7 +236,7 @@ function renderGiocate(){const G=D.giocate;const r=st.gr;
   $('verOut').innerHTML=ver.map((v,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${fmtData(v.data)}</b><span class="balls">${D.ultime.find(u=>u.data===v.data)?.r[r]?.map(n=>ball(n,1)).join('')||''}</span></div>`+
     Object.keys(MET).map(m=>{const [nums,h]=v.r[r][m];const uscita=new Set(D.ultime.find(u=>u.data===v.data)?.r[r]||[]);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap"><span>${MET[m][0]} ${MET[m][1]}</span><span>${nums.map(n=>`<span class="ball sm" style="${uscita.has(n)?'':'opacity:.35'}">${n}</span>`).join(' ')} ${h>=2?'✅ <b>'+VINC[h]+'</b>':h==1?'· estratto':'❌'}</span></div>`}).join('')+`</div>`).slice(0,6).join('')||'<div class="muted">Nessuna estrazione ancora.</div>';
   const P=G.punti,N=G.prove;const att=k=>{let p=0;for(let j=k;j<=5;j++)p+=PK(j);return N*p};const cnt=(m,k)=>P[m].slice(k).reduce((a,b)=>a+b,0);
-  $('puntiOut').innerHTML=`<div style="overflow-x:auto"><table class="tight"><thead><tr><th>Vincita</th>${Object.keys(MET).map(m=>`<th class="r" title="${MET[m][1]}">${MET[m][0]}</th>`).join('')}<th class="r">Atteso</th></tr></thead><tbody>${[1,2,3,4,5].map(k=>`<tr><td>${VINC[k]}</td>${Object.keys(MET).map(m=>`<td class="r"><b>${num(cnt(m,k))}</b></td>`).join('')}<td class="r">${num(Math.round(att(k)))}</td></tr>`).join('')}</tbody></table></div><div class="muted" style="margin-top:6px">🐢 Ritardatari · 🔥 Frequenti · 🎲 A caso · Atteso = quante volte capita per puro caso. Su ${num(N)} giocate per tipo; si conta "almeno" quella vincita. Come vedi, le tre strategie vanno tutte come il caso.</div>`;}
+  $('puntiOut').innerHTML=`<div style="overflow-x:auto"><table class="tight"><thead><tr><th>Vincita</th>${Object.keys(MET).map(m=>`<th class="r" title="${MET[m][1]}">${MET[m][0]}</th>`).join('')}<th class="r">Atteso</th></tr></thead><tbody>${[1,2,3,4,5].map(k=>`<tr><td>${VINC[k]}</td>${Object.keys(MET).map(m=>`<td class="r"><b>${num(cnt(m,k))}</b></td>`).join('')}<td class="r">${num(Math.round(att(k)))}</td></tr>`).join('')}</tbody></table></div><div class="muted" style="margin-top:6px">🐢 Ritardatari · 🔥 Frequenti · Atteso = quante volte capita per puro caso, giocando numeri qualsiasi. Su ${num(N)} giocate per tipo; si conta "almeno" quella vincita. Come vedi, ritardatari e frequenti vanno come il caso.</div>`;}
 
 function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});
   chips($('sorteChips'),[['A','Ambi'],['T','Terni'],['Q','Quaterne'],['C','Cinquine']],st.sorte,k=>{st.sorte=k;renderAmbi()});
