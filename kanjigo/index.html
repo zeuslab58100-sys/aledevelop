@@ -260,6 +260,25 @@ async function initLanding(){
         COUPON = d.code;
         const pr = d.price.replace(".", ",");
         $("#cpMsg").innerHTML = `Codice applicato: sconto del <b>${d.pct}%</b>. Paghi <b>${pr} €</b>.`;
+        if(d.pct >= 100){
+          // codice 100%: niente PayPal, basta l'email per attivare (e per il recupero su un altro dispositivo)
+          $("#paypal").classList.add("hide");
+          $("#cpMsg").innerHTML = `Codice applicato: <b>KanjiGo Web è gratis per te!</b><br>Scrivi la tua email (ti servirà per usarlo anche su un altro dispositivo):<div style="display:flex;gap:8px;margin-top:8px"><input id="frEmail" type="email" placeholder="La tua email" autocomplete="email" style="flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:16px"><button class="btn small" id="frBtn" type="button">Attiva gratis</button></div>`;
+          $("#frBtn").onclick = async () => {
+            const email = $("#frEmail").value.trim();
+            if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alertBox("Scrivi un'email valida."); return; }
+            try{
+              const r2 = await fetch(CONFIG.apiBase + "/api/redeem", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({code: COUPON, email})});
+              const d2 = await r2.json();
+              if(d2.token){
+                ls.set(LS_KEY, JSON.stringify({token:d2.token, order:d2.orderID, at:Date.now()}));
+                alertBox(`KanjiGo Web è attivo!<br>Il tuo <b>codice d'ordine</b> è <b>${esc(d2.orderID)}</b>.<br>Conservalo insieme alla tua email (<b>${esc(d2.email)}</b>): ti servono per usare KanjiGo Web su un secondo dispositivo.`);
+                start();
+              } else if(d2.error==="bad_email") alertBox("Scrivi un'email valida.");
+              else alertBox("Codice non valido o già usato.");
+            }catch(e){ alertBox("Connessione non riuscita. Riprova tra poco."); }
+          };
+        } else $("#paypal").classList.remove("hide");
         document.querySelector(".price .amt").innerHTML = `<s style="color:var(--grey);font-size:.6em">3,99 €</s> ${pr} € <small>una volta sola</small>`;
       } else { COUPON = null; $("#cpMsg").textContent = "Codice non valido o già usato."; }
     }catch(e){ $("#cpMsg").textContent = "Connessione non riuscita. Riprova."; }
