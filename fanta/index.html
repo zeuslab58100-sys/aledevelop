@@ -78,7 +78,7 @@ details.fxs summary::-webkit-details-marker{display:none}
 .dot.empty .c{background:rgba(255,255,255,.25);color:#fff;border-style:dashed}
 .dot.sel .c{outline:4px solid #FFC857;outline-offset:2px}
 .dot .kit{position:relative;display:block;width:50px;height:50px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-.dot .sb{position:absolute;right:-12px;top:-4px;min-width:24px;height:20px;padding:0 4px;border-radius:10px;background:#fff;color:#0b1a10;font-size:11.5px;font-weight:800;display:grid;place-items:center;border:2px solid #93A1BA}
+.dot .sb{position:absolute;right:-16px;top:-7px;min-width:32px;height:26px;padding:0 5px;border-radius:13px;background:#fff;color:#0b1a10;font-size:15px;font-weight:800;display:grid;place-items:center;border:2px solid #93A1BA}
 .dot.v1 .sb{border-color:#22C55E}.dot.v2 .sb{border-color:#FFC857}.dot.v0 .sb{border-color:#FF6B6B;background:#ffe1e1}
 .dot.sel .kit{outline:3px solid #FFC857;outline-offset:3px;border-radius:8px}
 .dot .n{font-size:11.5px;font-weight:700;margin-top:4px;color:#fff;text-shadow:0 1px 3px #000;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -543,7 +543,7 @@ function viewFormazione(){
   }
   // panchina
   const bench = L.filter(q => !inXi.has(q.id)).sort((a,b) => RO[a.role] - RO[b.role] || (b.v?1:0) - (a.v?1:0) || b.score - a.score);
-  h += `<h3>🪑 Panchina (in ordine)</h3><div class="card">` + (bench.length ? bench.map((q, n) => `<div class="ev" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted);min-width:18px">${n+1}</small><span class="rb ${q.role}">${q.role}</span><span style="flex:1">${tlogo(q.team)} ${esc(shortName(q))}${q.inj && q.inj.s !== 'ok' ? ` <small style="color:var(--red)">${q.inj.s==='squal'?'🟥':q.inj.s==='dubbio'?'🟠':'🔴'}</small>` : ''}</span><b class="tag v${q.v}">${q.v===0?'—':q.score}</b></div>`).join('') : '<div class="why" style="color:var(--muted)">Nessuno in panchina.</div>') + `</div>`;
+  h += `<h3>🪑 Panchina (in ordine)</h3><div class="card">` + (bench.length ? bench.map((q, n) => `<div class="ev" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted);min-width:18px">${n+1}</small><span class="rb ${q.role}">${q.role}</span><span style="flex:1">${tlogo(q.team)} ${esc(shortName(q))}${q.inj && q.inj.s !== 'ok' ? ` <small style="color:var(--red)">${q.inj.s==='squal'?'🟥':q.inj.s==='dubbio'?'🟠':'🔴'}</small>` : ''}</span><small style="color:var(--muted);white-space:nowrap">${q.o ? esc(SIG(q.o.f.h) + ' - ' + SIG(q.o.f.a)) : ''}</small><b class="tag v${q.v}" style="font-size:15px;min-width:40px;text-align:center;padding:4px 8px">${q.v===0?'—':q.score}</b></div>`).join('') : '<div class="why" style="color:var(--muted)">Nessuno in panchina.</div>') + `</div>`;
   const cnt = r => L.filter(q => q.role === r).length;
   h += `<div class="note" style="font-size:12.5px">Rosa: ${['P','D','C','A'].map(r => `${r} <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' · ')}<br>Il punteggio della formazione è la media dei punteggi dei tuoi 11 titolari (da 0 a 100).</div>`;
   $('#view').innerHTML = h;
