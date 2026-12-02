@@ -120,7 +120,7 @@ async function api(path, params){
 async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
 
 const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa']];
-const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || [])};
+const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || []), mod: lsGet('mod') || ''};
 let D = null; // dati calcolati
 
 // ---------- riassunto compatto di una partita ----------
@@ -151,12 +151,13 @@ function summarize(id, round, ev, lu){
 
 async function loadAll(){
   const prog = (d, t) => { const b = $('#bar'); if (b) b.style.width = Math.round(d/t*100) + '%'; const c = $('#pct'); if (c) c.textContent = d + ' / ' + t + ' partite'; };
-  const [dm, st, inj, extra, ruoli] = await Promise.all([
+  const [dm, st, inj, extra, ruoli, listone] = await Promise.all([
     api('default-matchday', BASE),
     api('standings', BASE),
     fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]})),
     fetch('formazioni-extra.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({partite:{}})),
-    fetch('ruoli.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({ruoli:{}}))
+    fetch('ruoli.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({ruoli:{}})),
+    fetch('listone.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]}))
   ]);
   const R = Number(dm.round);
   const next = await api('matchday-picks', Object.assign({round:R, historicalSeason:2025, refresh:0}, BASE));
@@ -189,7 +190,7 @@ async function loadAll(){
     s.d = m.d; matches.push(s);
     prog(++done, ids.length);
   });
-  return {R, next, st, inj, extra, ruoli, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
+  return {R, next, st, inj, extra, ruoli, listone, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
 }
 
 // ---------- calcoli ----------
@@ -266,7 +267,7 @@ function compute(raw){
   // infortunati
   const injByTeam = {}; const injUsed = new Set();
   (raw.inj.giocatori || []).forEach((g, i) => { g._i = i; (injByTeam[g.t] = injByTeam[g.t] || []).push(g); });
-  const list = [];
+  const list = [], cand = [];
   Object.values(P).forEach(q => {
     const tp = Object.entries(q.pos).sort((a,b)=>b[1]-a[1])[0]; if (!tp) return;
     q.role = roleOf(tp[0]);
@@ -274,17 +275,44 @@ function compute(raw){
     const tg = teamGames[q.team] || []; const last5 = tg.slice(-5);
     let st5 = 0, in5 = 0, inSquad = 0;
     last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
-    q.st5 = st5; q.in5 = in5; q.n5 = last5.length;
-    q.sq5 = inSquad;
-    // fuori dalle ultime 5 convocazioni: lo tengo se era in rosa dopo la chiusura del mercato (es. infortunati lunghi)
-    if (!inSquad && !(String(q.lastD) >= '2026-09-02')) return;
+    q.st5 = st5; q.in5 = in5; q.n5 = last5.length; q.sq5 = inSquad;
     q.g5 = 0; q.a5 = 0; last5.forEach(m => { const x = m.p[q.id]; if (x){ q.g5 += x[3]; q.a5 += x[4]; } });
-    // stato da notizie
     q.all = norm([...(q.names || [q.name])].join(' '));
+    cand.push(q);
+  });
+  // lista ufficiale Fantacalcio: decide chi c'è e con quale ruolo
+  const LST = ((raw.listone && raw.listone.giocatori) || []).slice();
+  let nVirt = 0;
+  if (LST.length >= 300){
+    const byTeam = {}; cand.forEach(q => (byTeam[q.team] = byTeam[q.team] || []).push(q));
+    const used = new Set();
+    const firsts = q => [...(q.names || [q.name])].map(n => norm(n).split(' ')[0] || '');
+    LST.sort((a,b) => (/\.$/.test(b.n) ? 1 : 0) - (/\.$/.test(a.n) ? 1 : 0)); // prima chi ha l'iniziale (es. "Terracciano F.")
+    LST.forEach(e => {
+      const toks = e.n.split(' ');
+      const iniTok = toks.filter(t => /\.$/.test(t));
+      const words = norm(toks.filter(t => !/\.$/.test(t)).join(' ')).split(' ').filter(Boolean);
+      const ini = iniTok.length ? norm(iniTok[0].split('.')[0]) : '';
+      const pool = (byTeam[e.t] || []).filter(q => !used.has(q.id) && words.every(w => q.all.includes(w)));
+      const iniOk = q => !ini || firsts(q).some(f => f.startsWith(ini) || (f.length === 1 && ini.startsWith(f)));
+      let c = pool.filter(iniOk);
+      if (!c.length && pool.length === 1) c = pool;
+      if (c.length > 1){ const ex = c.filter(q => words.every(w => q.all.split(' ').includes(w))); if (ex.length) c = ex; }
+      c.sort((a,b) => b.pres - a.pres);
+      let q = c[0];
+      if (q) used.add(q.id);
+      else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, sq5:0, g5:0, a5:0, all:'', virt:1}; }
+      q.role = e.r; q.fc = e.n; q.all = (q.all + ' ' + norm(e.n)).trim();
+      list.push(q);
+    });
+  } else {
+    cand.forEach(q => { if (q.sq5 || String(q.lastD) >= '2026-09-02') list.push(q); });
+  }
+  // stato da notizie (infortunati, squalificati)
+  list.forEach(q => {
     const nn = q.all, first = norm(q.name).split(' ')[0] || '';
-    const hit = (injByTeam[q.team] || []).find(g => norm(g.n).split(' ').every(t => nn.includes(t)) && (!g.i || first.startsWith(g.i.toLowerCase())));
+    const hit = (injByTeam[q.team] || []).find(g => norm(g.n).split(' ').every(t => nn.includes(t)) && (!g.i || first.startsWith(g.i.toLowerCase()) || nn.includes(' ' + g.i.toLowerCase())));
     if (hit){ q.inj = hit; injUsed.add(hit._i); }
-    list.push(q);
   });
   // punteggio
   list.forEach(q => {
@@ -311,7 +339,7 @@ function compute(raw){
     q.v = (s === 'out' || s === 'squal' || !q.o) ? 0 : q.score >= 70 ? 1 : q.score >= 50 ? 2 : 3;
   });
   const injMissing = (raw.inj.giocatori || []).filter(g => !injUsed.has(g._i) && g.s !== 'ok');
-  return {R:raw.R, extraMiss, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
+  return {R:raw.R, extraMiss, nVirt, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
 }
 
 // ---------- vista ----------
@@ -342,7 +370,8 @@ function plCard(q){
       if (q.role === 'P' || q.role === 'D') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
       else bits.push(`Gol attesi della squadra <b>${f1(o.x)}</b>${q.g5||q.a5?` · ultime 5: ${q.g5} gol, ${q.a5} assist`:''}`);
     }
-    if (!q.sq5) bits.push('non convocato nelle ultime 5 partite');
+    if (q.virt) bits.push('nessuna presenza in questa stagione');
+    else if (!q.sq5) bits.push('non convocato nelle ultime 5 partite');
     else if (q.st5 <= 1 && q.n5 >= 3) bits.push('spesso in panchina');
     why = bits.join(' · ');
   }
@@ -350,7 +379,7 @@ function plCard(q){
   return `<div class="card"><div class="pl">
     <div class="sc v${q.v}">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div>
     <div class="main">
-      <div class="nm">${tlogo(q.team)} ${esc(q.name)} <span class="tag">${q.role}</span> <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
+      <div class="nm">${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag">${q.role}</span> <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
       ${why?`<div class="why">${why}</div>`:''}
     </div>
@@ -364,6 +393,34 @@ function fixturesHtml(){
     <div class="fxm"><span>Gol attesi <b>${f1(f.xh)}</b> – <b>${f1(f.xa)}</b></span><span>Porta inviolata ${pc(f.csh)} – ${pc(f.csa)}</span>${f.pick?`<span>PREDICT: <b>${esc(f.pick.label)}</b> ${Math.round(f.pick.probability)}%</span>`:''}</div>
   </div>`).join('');
   return `<details class="fxs"><summary><h3 style="margin:14px 0 8px">📅 Le partite della ${D.R}ª giornata</h3><span class="tag">apri ▾</span></summary>${rows}</details>`;
+}
+
+// ---------- moduli Fantacalcio (Classic) ----------
+const MODS = ['3-4-3','3-5-2','4-3-3','4-4-2','4-5-1','5-3-2','5-4-1'];
+const ROSA = {P:3, D:8, C:8, A:6};
+function bestXI(L, mod){
+  const [d, c, a] = mod.split('-').map(Number);
+  const ok = L.filter(q => q.v !== 0);
+  const pick = (r, n) => ok.filter(q => q.role === r).sort((x,y) => y.score - x.score || y.st5 - x.st5).slice(0, n);
+  const xi = {P:pick('P',1), D:pick('D',d), C:pick('C',c), A:pick('A',a)};
+  const all = [...xi.P, ...xi.D, ...xi.C, ...xi.A];
+  return {xi, ids:new Set(all.map(q => q.id)), tot:all.reduce((t,q) => t + q.score, 0), missing:(1+d+c+a) - all.length};
+}
+function formationHtml(L){
+  const res = MODS.map(m => ({m, ...bestXI(L, m)}));
+  const best = res.slice().sort((x,y) => x.missing - y.missing || y.tot - x.tot)[0];
+  const cur = res.find(r => r.m === S.mod) || best;
+  const cnt = r => L.filter(q => q.role === r).length;
+  let h = `<h3>📋 Formazione consigliata</h3>`;
+  h += `<div class="note" style="text-align:left;padding:0 2px 8px">Moduli ammessi dal Fantacalcio. Il ⭐ indica il modulo migliore per la tua rosa in questa giornata.</div>`;
+  h += `<div class="row">${MODS.map(m => `<button class="chip ${m===cur.m?'on':''}" data-mod="${m}">${m}${m===best.m?' ⭐':''}</button>`).join('')}</div>`;
+  const line = (r, lab) => `<div class="why" style="margin:7px 0"><b style="color:var(--muted);display:inline-block;width:28px">${lab}</b>${cur.xi[r].map(q => `<span class="tag v${q.v}" style="margin:2px 4px 2px 0;display:inline-block">${esc(q.fc || q.name)} ${q.score}</span>`).join('') || '<span style="color:var(--muted)">—</span>'}</div>`;
+  h += `<div class="card">${line('P','P')}${line('D','D')}${line('C','C')}${line('A','A')}`;
+  if (cur.missing > 0) h += `<div class="why" style="color:var(--orange);margin-top:8px">⚠️ Ti mancano ${cur.missing} giocatori disponibili per il ${esc(cur.m)}: aggiungi altri giocatori alla rosa o prova un altro modulo.</div>`;
+  const bench = L.filter(q => !cur.ids.has(q.id)).sort((a,b) => ({P:0,D:1,C:2,A:3})[a.role] - ({P:0,D:1,C:2,A:3})[b.role] || (b.v?1:0) - (a.v?1:0) || b.score - a.score);
+  if (bench.length) h += `<div class="why" style="margin-top:10px;color:var(--muted)"><b>Panchina in ordine:</b> ${bench.map(q => `${esc(q.fc || q.name)} (${q.role}${q.v===0?' 🔴':''})`).join(', ')}</div>`;
+  h += `<div class="why" style="margin-top:10px;color:var(--muted)">Rosa: ${['P','D','C','A'].map(r => `${r} <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' · ')}</div></div>`;
+  return h;
 }
 
 function render(){
@@ -382,6 +439,7 @@ function render(){
   if (!L.length){
     html += S.role === '*' ? `<div class="card note">Non hai ancora giocatori nella tua rosa.<br>Tocca la ⭐ accanto a un giocatore per aggiungerlo: così qui vedi subito chi schierare tra i tuoi.</div>` : `<div class="card note">Nessun giocatore trovato.</div>`;
   } else {
+    if (S.role === '*' && !S.q && !S.team) html += formationHtml(L) + `<h3>I tuoi giocatori</h3>`;
     const lim = S.role === '*' ? L.length : S.shown;
     html += L.slice(0, lim).map(plCard).join('');
     if (L.length > lim) html += `<button class="more" id="more">Mostra altri (${L.length - lim})</button>`;
@@ -395,6 +453,7 @@ function render(){
   const m = $('#more'); if (m) m.onclick = () => { S.shown += 25; render(); };
 }
 $('#view').addEventListener('click', e => {
+  const md = e.target.closest('[data-mod]'); if (md){ S.mod = md.dataset.mod; lsSet('mod', S.mod); render(); return; }
   const b = e.target.closest('[data-star]'); if (!b) return;
   const id = b.dataset.star; S.mine.has(id) ? S.mine.delete(id) : S.mine.add(id);
   lsSet('mine', [...S.mine]); drawRoles(); render();
