@@ -385,6 +385,8 @@ const KIT = {
   'Sassuolo':{t:'stripes',a:'#00A752',b:'#111111',n:'#ffffff'}, 'Venezia':{t:'band',a:'#151515',b:'#F58220',c:'#00843D',n:'#F58220'},
   'Monza':{t:'band',a:'#E30613',b:'#ffffff',n:'#ffffff'}, 'Frosinone':{t:'solid',a:'#FFE600',n:'#005AA9'}
 };
+const SIGLE = {'AS Roma':'ROM','Inter':'INT','AC Milan':'MIL','Como':'COM','Atalanta':'ATA','Monza':'MON','Napoli':'NAP','Lazio':'LAZ','Frosinone':'FRO','Bologna':'BOL','Torino':'TOR','Juventus':'JUV','Sassuolo':'SAS','Fiorentina':'FIO','Genoa':'GEN','Cagliari':'CAG','Udinese':'UDI','Venezia':'VEN','Parma':'PAR','Lecce':'LEC'};
+const SIG = t => SIGLE[t] || String(t).slice(0,3).toUpperCase();
 let shirtN = 0;
 function shirt(team, num, size){
   const k = KIT[team] || {t:'solid', a:'#5b6b84', n:'#ffffff'}, id = 'sh' + (++shirtN);
@@ -526,7 +528,7 @@ function viewFormazione(){
     const q = byId[lu[r][i]];
     const sel = S.sel && S.sel.r === r && S.sel.i === i;
     if (!q) return `<button class="dot empty ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">+</span><span class="n">${r}</span></button>`;
-    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="kit">${shirt(q.team, q.num, 50)}<span class="sb">${q.v===0?'🔴':q.score}</span></span><span class="n">${esc(shortName(q))}</span><span class="t">${q.o ? (q.o.home ? '🏠' : '✈️') + ' vs ' + esc(q.o.vs) : esc(q.team)}</span></button>`;
+    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="kit">${shirt(q.team, q.num, 50)}<span class="sb">${q.v===0?'🔴':q.score}</span></span><span class="n">${esc(shortName(q))}</span><span class="t">${q.o ? esc(SIG(q.o.f.h) + ' - ' + SIG(q.o.f.a)) : esc(q.team)}</span></button>`;
   };
   const row = r => `<div class="prow">${Array.from({length:need[r]}, (_, i) => dot(r, i)).join('')}</div>`;
   h += `<div class="pitch"><div class="box"></div>${row('A')}${row('C')}${row('D')}${row('P')}</div>`;
