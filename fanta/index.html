@@ -141,7 +141,7 @@ async function api(path, params){
 }
 async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
 
-const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa'],['F','📋 Formazione']];
+const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa'],['F','📋 Formazione'],['G','📅 Partite']];
 const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || []), mod: lsGet('mod') || ''};
 let D = null; // dati calcolati
 
@@ -364,7 +364,7 @@ function compute(raw){
     q.v = (s === 'out' || s === 'squal' || !q.o) ? 0 : q.score >= 70 ? 1 : q.score >= 50 ? 2 : 3;
   });
   const injMissing = (raw.inj.giocatori || []).filter(g => !injUsed.has(g._i) && g.s !== 'ok');
-  return {R:raw.R, extraMiss, nVirt, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
+  return {R:raw.R, extraMiss, nVirt, standings:(raw.st.standings || []), teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
 }
 
 // ---------- vista ----------
@@ -377,7 +377,7 @@ const VTXT = ['Non disponibile','✅ Schieralo','🤔 Ballottaggio','❌ Panchin
 function drawRoles(){
   $('#roles').innerHTML = ROLES.map(([k,t]) => `<button class="chip ${S.role===k?'on':''}" data-r="${k}">${t}${k==='*'&&S.mine.size?` <small>${S.mine.size}</small>`:''}</button>`).join('');
 }
-$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; S.sel = null; drawRoles(); document.querySelector('.tools').style.display = S.role === 'F' ? 'none' : ''; render(); };
+$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; S.sel = null; drawRoles(); document.querySelector('.tools').style.display = (S.role === 'F' || S.role === 'G') ? 'none' : ''; render(); };
 $('#q').oninput = e => { S.q = norm(e.target.value); S.shown = 25; render(); };
 $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 
@@ -413,11 +413,12 @@ function plCard(q){
   </div></div>`;
 }
 
-function fixturesHtml(){
+function fixturesHtml(plain){
   const rows = D.fixtures.map(f => `<div class="card">
     <div class="fx"><span class="h">${esc(f.h)} ${tlogo(f.h)}</span><span class="vs">${day(f.date)}</span><span>${tlogo(f.a)} ${esc(f.a)}</span></div>
     <div class="fxm"><span>Gol attesi <b>${f1(f.xh)}</b> – <b>${f1(f.xa)}</b></span><span>Porta inviolata ${pc(f.csh)} – ${pc(f.csa)}</span>${f.pick?`<span>PREDICT: <b>${esc(f.pick.label)}</b> ${Math.round(f.pick.probability)}%</span>`:''}</div>
   </div>`).join('');
+  if (plain) return rows;
   return `<details class="fxs"><summary><h3 style="margin:14px 0 8px">📅 Le partite della ${D.R}ª giornata</h3><span class="tag">apri ▾</span></summary>${rows}</details>`;
 }
 
@@ -519,6 +520,17 @@ function viewFormazione(){
 function render(){
   if (!D) return;
   if (S.role === 'F') return viewFormazione();
+  if (S.role === 'G'){
+    $('#view').innerHTML = `<h3 style="margin-top:16px">📅 Le partite della ${D.R}ª giornata</h3>
+      <div class="note" style="text-align:left;padding:0 2px 10px">Per ogni partita: gol attesi di casa e trasferta, probabilità di porta inviolata e il pronostico di PREDICT.</div>${fixturesHtml(true)}
+      <h3>🏆 Classifica Serie A</h3>
+      <div class="card" style="padding:6px 8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+        <tr style="color:var(--muted);font-size:11.5px"><th style="text-align:left;padding:6px 4px">#</th><th style="text-align:left">Squadra</th><th>Pt</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th></tr>
+        ${D.standings.map(t => `<tr style="border-top:1px solid var(--line)"><td style="padding:7px 4px;color:${t.position<=4?'var(--primary)':t.position>=18?'var(--red)':'var(--muted)'};font-weight:700">${t.position}</td><td style="white-space:nowrap">${tlogo(t.team.name)} ${esc(t.team.name)}</td><td style="text-align:center;font-weight:800">${t.points}</td><td style="text-align:center">${t.played}</td><td style="text-align:center">${t.wins}</td><td style="text-align:center">${t.draws}</td><td style="text-align:center">${t.losses}</td><td style="text-align:center">${t.goalsFor}</td><td style="text-align:center">${t.goalsAgainst}</td><td style="text-align:center">${t.goalDifference > 0 ? '+' : ''}${t.goalDifference}</td></tr>`).join('')}
+      </table></div>
+      <div class="note" style="font-size:12px">In verde le prime 4 (Champions League), in rosso le ultime 3 (retrocessione).</div>`;
+    return;
+  }
   let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : q.role === S.role);
   if (S.team) L = L.filter(q => q.team === S.team);
   if (S.q) L = L.filter(q => (q.all || norm(q.name)).includes(S.q));
@@ -528,7 +540,6 @@ function render(){
   let html = '';
   html += `<div class="note" style="padding:12px 4px 2px;text-align:left">Consigli per la <b style="color:var(--text)">${D.R}ª giornata</b> di Serie A. Punteggio da 0 a 100: più è alto, più conviene schierarlo.</div>`;
   html += `<div class="leg"><span class="tag v1">✅ 70+ Schieralo</span><span class="tag v2">🤔 50–69 Ballottaggio</span><span class="tag v3">❌ sotto 50 Panchina</span><span class="tag v0">🔴 Infortunato / 🟥 Squalificato</span></div>`;
-  html += fixturesHtml();
   const title = S.role === '*' ? '⭐ La mia rosa' : ROLES.find(r => r[0] === S.role)[1];
   html += `<h3>${esc(title)}${S.team?' · '+esc(S.team):''} <span style="text-transform:none;font-weight:500">(${L.length})</span></h3>`;
   if (!L.length){
