@@ -195,8 +195,10 @@ function compute(raw){
   // prossime partite
   const fixtures = (raw.next.picks || []).map(m => {
     const H = teams[m.homeTeam.name] || {pl:1,gf:L,ga:L}, A = teams[m.awayTeam.name] || {pl:1,gf:L,ga:L};
-    const xh = Math.min(3.5, Math.max(0.3, L * (H.gf/H.pl/L) * (A.ga/A.pl/L) * 1.1));
-    const xa = Math.min(3.5, Math.max(0.3, L * (A.gf/A.pl/L) * (H.ga/H.pl/L) * 0.9));
+    // medie "ammorbidite" (come se ogni squadra avesse 3 partite in più nella media del campionato)
+    const sh = (x, pl) => (x + L*3) / (pl + 3);
+    const xh = Math.min(3.2, Math.max(0.3, sh(H.gf,H.pl) * sh(A.ga,A.pl) / L * 1.1));
+    const xa = Math.min(3.2, Math.max(0.3, sh(A.gf,A.pl) * sh(H.ga,H.pl) / L * 0.9));
     return {id:m.matchId, date:m.date, h:m.homeTeam.name, a:m.awayTeam.name, hl:m.homeTeam.logo, al:m.awayTeam.logo, xh, xa, csh:poisson0(xa), csa:poisson0(xh), pick:m.pick};
   }).sort((a,b) => new Date(a.date) - new Date(b.date));
   const opp = {};
