@@ -107,7 +107,7 @@ details.fxs summary::-webkit-details-marker{display:none}
 <script>
 const API = 'https://predict-backend-dvgr.onrender.com/api/football/';
 const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
-const LS = 'fs1-';
+const LS = 'fs2-';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -133,7 +133,11 @@ function summarize(id, round, ev, lu){
     (t.substitutes || []).forEach(x => { p[x.id] = [i?'a':'h',0,0,0,0,0,0,0]; n[x.id] = [x.name, x.position]; });
   });
   // [lato, titolare, entrato, gol, assist, gialli, rossi, rigori sbagliati]
+  const eo = !Object.keys(p).length; // formazioni non disponibili: uso solo gli eventi
+  const mk = (id, name, team) => { if (!eo || !id || p[id] || !side[team]) return; p[id] = [side[team],0,1,0,0,0,0,0]; n[id] = [name, '']; };
   (ev || []).forEach(e => {
+    const tn = e.team && e.team.name;
+    if (e.type !== 'Substitution'){ mk(e.playerId, e.player, tn); if (e.type === 'Goal') mk(e.assistingPlayerId, e.assist, tn); }
     const a = p[e.playerId];
     if (e.type === 'Substitution'){ const inn = p[e.assistingPlayerId]; if (inn) inn[2] = 1; return; }
     if (!a) return;
@@ -142,7 +146,7 @@ function summarize(id, round, ev, lu){
     else if (e.type === 'Red Card') a[6]++;
     else if (e.type === 'Missed Penalty') a[7]++;
   });
-  return {id, r:round, h:lu.homeTeam && lu.homeTeam.name, a:lu.awayTeam && lu.awayTeam.name, p, n};
+  return {id, r:round, h:lu.homeTeam && lu.homeTeam.name, a:lu.awayTeam && lu.awayTeam.name, p, n, eo: eo ? 1 : 0};
 }
 
 async function loadAll(){
@@ -174,7 +178,9 @@ async function loadAll(){
     if (!s || (s.miss && Date.now() - s.t > 6*3600e3)){
       try{
         const [ev, lu] = await Promise.all([api('events/' + m.id).catch(() => []), api('lineups/' + m.id).catch(() => null)]);
-        if (lu && lu.homeTeam && (lu.homeTeam.initialLineup || []).length){ s = summarize(m.id, m.r, ev, lu); lsSet('m-' + m.id, s); }
+        const hasLu = lu && lu.homeTeam && (lu.homeTeam.initialLineup || []).length;
+        const hasEv = Array.isArray(ev) && ev.length && lu && lu.homeTeam;
+        if (hasLu || hasEv){ s = summarize(m.id, m.r, ev, lu); lsSet('m-' + m.id, s); }
         else { s = {id:m.id, r:m.r, miss:1, t:Date.now()}; lsSet('m-' + m.id, s); }
       }catch(_){ s = {id:m.id, r:m.r, miss:1, t:Date.now()}; }
     }
@@ -209,14 +215,14 @@ function compute(raw){
   // partite per squadra, in ordine di data
   const ok = raw.matches.filter(m => !m.miss).sort((a,b) => new Date(a.d) - new Date(b.d));
   const teamGames = {};
-  ok.forEach(m => { (teamGames[m.h] = teamGames[m.h] || []).push(m); (teamGames[m.a] = teamGames[m.a] || []).push(m); });
+  ok.filter(m => !m.eo).forEach(m => { (teamGames[m.h] = teamGames[m.h] || []).push(m); (teamGames[m.a] = teamGames[m.a] || []).push(m); });
   // giocatori
   const P = {};
   ok.forEach(m => {
     Object.entries(m.p).forEach(([id, x]) => {
       const team = x[0] === 'h' ? m.h : m.a;
       const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, games:{}});
-      q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
+      if (m.n[id][1]) q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
       if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; q.name = m.n[id][0]; }
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
@@ -229,7 +235,8 @@ function compute(raw){
   (raw.inj.giocatori || []).forEach((g, i) => { g._i = i; (injByTeam[g.t] = injByTeam[g.t] || []).push(g); });
   const list = [];
   Object.values(P).forEach(q => {
-    q.role = roleOf(Object.entries(q.pos).sort((a,b)=>b[1]-a[1])[0][0]);
+    const tp = Object.entries(q.pos).sort((a,b)=>b[1]-a[1])[0]; if (!tp) return;
+    q.role = roleOf(tp[0]);
     const tg = teamGames[q.team] || []; const last5 = tg.slice(-5);
     let st5 = 0, in5 = 0, inSquad = 0;
     last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
