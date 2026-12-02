@@ -154,6 +154,13 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   </div>
 </section>
 
+<!-- SEGUICI -->
+<div class="card" id="seguici" style="text-align:center">
+  <h2>📣 Seguici</h2>
+  <div class="muted" style="margin-bottom:12px">Statistiche e numeri di ogni estrazione</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="https://www.facebook.com/profile.php?id=61597004074125" target="_blank" rel="noopener" data-follow="facebook" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19v-6.2h2.1l.3-2.4h-2.4V8.9c0-.7.2-1.2 1.2-1.2h1.3V5.6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.4h2.1V19z" fill="#fff"/></svg>Segui la pagina Facebook</a></div>
+</div>
+
 <!-- CAFFE -->
 <div class="card" id="caffe">
   <h2>☕ Ti piace Lotto Statistiche?</h2>
@@ -307,5 +314,6 @@ async function renderNotizia(){try{const N=await (await fetch('data/notizia.json
 init();
 </script>
 <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>document.addEventListener('click', e => { const f = e.target.closest('[data-follow]'); if (f) try{ window.goatcounter.count({path:'lotto-follow-' + f.dataset.follow, title:'Lotto: segui ' + f.dataset.follow, event:true}); }catch(_){} });</script>
 </body>
 </html>
