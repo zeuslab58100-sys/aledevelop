@@ -129,6 +129,18 @@ details.fxs summary::-webkit-details-marker{display:none}
 <main class="wrap" id="view"><div class="note"><div class="spin"></div>Carico i dati delle giornate…<div class="prog"><i id="bar"></i></div><div id="pct" style="margin-top:6px;font-size:12px"></div></div></main>
 
 <div class="wrap">
+  <div class="card" id="share" style="margin-top:22px;text-align:center">
+    <h2 style="margin:4px 0 6px;font-size:19px">📣 Giochi in una lega?</h2>
+    <div style="color:var(--muted);font-size:14px">Manda l'app agli amici del fantacalcio: è gratis!</div>
+    <div class="row" style="justify-content:center;margin:12px 0 4px">
+      <button class="chip on" data-share="app" style="font-size:16px;padding:10px 18px">📤 Condividi l'app</button>
+      <button class="chip" data-share="wa">💬 WhatsApp</button>
+      <button class="chip" data-share="copy">🔗 Copia link</button>
+    </div>
+    <div id="shMsg" style="color:var(--muted);font-size:13px;min-height:18px"></div>
+    <div style="margin:10px 0 6px;font-size:14px;font-weight:700">Seguici</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="https://t.me/chischiero" target="_blank" rel="noopener" data-follow="telegram" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px;border-color:#229ED9"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path d="M5.5 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z" fill="#fff"/></svg>Telegram · avvisi 🔔</a><a href="https://www.facebook.com/profile.php?id=61596881412304" target="_blank" rel="noopener" data-follow="facebook" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19v-6.2h2.1l.3-2.4h-2.4V8.9c0-.7.2-1.2 1.2-1.2h1.3V5.6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.4h2.1V19z" fill="#fff"/></svg>Facebook</a><a href="https://www.tiktok.com/@aledevelop.apps" target="_blank" rel="noopener" data-follow="tiktok" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#111"/><path d="M15.6 5.5c.4 1.4 1.4 2.4 2.9 2.6v2.3c-1.1 0-2.1-.3-2.9-.9v4.4a4.1 4.1 0 1 1-4.1-4.1h.4v2.4a1.8 1.8 0 1 0 1.3 1.7V5.5z" fill="#fff"/></svg>TikTok</a></div>
+  </div>
   <div class="card" id="caffe" style="margin-top:22px;text-align:center">
     <h2 style="margin:4px 0 6px;font-size:19px">☕ Ti è stato utile?</h2>
     <div style="color:var(--muted);font-size:14px">L'app è gratis. Se vuoi, offrimi un caffè!</div>
@@ -600,6 +612,9 @@ function viewHome(){
     <div style="color:var(--muted);font-size:14.5px;line-height:1.5">Metti i tuoi giocatori e l'app ti dice <b style="color:var(--text)">chi schierare</b> ogni giornata di Serie A, con infortunati, squalificati e la formazione migliore.</div>
     <button class="chip on" data-go="${tot ? '*' : 'P'}" style="margin-top:16px;font-size:17px;padding:12px 22px">${tot ? '⭐ Vai alla tua rosa' : '⭐ Crea la tua rosa'}</button>
     ${tot ? `<div style="margin-top:10px"><button class="chip" data-go="P">➕ Aggiungi o cambia giocatori</button></div>` : ''}
+    <div style="margin-top:10px"><button class="chip" data-share="app">📤 Manda l'app ai tuoi amici</button></div>
+    <div style="margin-top:14px;font-size:13px;color:var(--muted)">Seguici per i consigli di ogni giornata</div>
+    <div style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="https://t.me/chischiero" target="_blank" rel="noopener" data-follow="telegram" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px;border-color:#229ED9"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path d="M5.5 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.6-.5.8-1 .5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5.1c.2-.2 0-.3-.4-.1l-6.9 4.4-3-.9c-.6-.2-.7-.6.1-.9z" fill="#fff"/></svg>Telegram · avvisi 🔔</a><a href="https://www.facebook.com/profile.php?id=61596881412304" target="_blank" rel="noopener" data-follow="facebook" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19v-6.2h2.1l.3-2.4h-2.4V8.9c0-.7.2-1.2 1.2-1.2h1.3V5.6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.4h2.1V19z" fill="#fff"/></svg>Facebook</a><a href="https://www.tiktok.com/@aledevelop.apps" target="_blank" rel="noopener" data-follow="tiktok" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#111"/><path d="M15.6 5.5c.4 1.4 1.4 2.4 2.9 2.6v2.3c-1.1 0-2.1-.3-2.9-.9v4.4a4.1 4.1 0 1 1-4.1-4.1h.4v2.4a1.8 1.8 0 1 0 1.3 1.7V5.5z" fill="#fff"/></svg>TikTok</a></div></div>
   </div>`;
   if (tot) h += `<div class="card"><b>La tua rosa</b><div class="why" style="margin-top:6px">${['P','D','C','A'].map(r => `<span class="rb ${r}">${r}</span> <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' &nbsp; ')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="chip" data-go="F">📋 Fai la formazione</button><button class="chip" data-go="G">📅 Partite e classifica</button></div></div>`;
@@ -670,7 +685,31 @@ function render(){
   $('#view').innerHTML = html;
   const m = $('#more'); if (m) m.onclick = () => { S.shown += 25; render(); };
 }
+// ---- Condividi l'app ----
+const SHARE_URL = 'https://zeuslab58100-sys.github.io/aledevelop/fanta/';
+const SHARE_TXT = "⚽ Guarda questa app gratis per il fantacalcio: ti dice chi schierare ogni giornata, con infortunati e squalificati!";
+function shMsg(t){ const m = $('#shMsg'); if (m){ m.textContent = t; clearTimeout(shMsg._t); shMsg._t = setTimeout(() => { m.textContent = ''; }, 4000); } }
+function shCount(k){ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:'share-' + k, title:'Condividi ' + k, event:true}); }catch(_){} }
+function shWa(){ window.open('https://wa.me/?text=' + encodeURIComponent(SHARE_TXT + ' 👉 ' + SHARE_URL), '_blank', 'noopener'); }
+async function shCopy(){
+  const t = SHARE_TXT + ' 👉 ' + SHARE_URL;
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); }
+  shMsg('✅ Link copiato: incollalo nel gruppo della tua lega!');
+}
+async function doShare(k){
+  shCount(k);
+  if (k === 'wa') return shWa();
+  if (k === 'copy') return shCopy();
+  if (navigator.share){
+    try{ await navigator.share({title:'Chi schiero? – Consigli Fantacalcio', text:SHARE_TXT, url:SHARE_URL}); }catch(_){}
+  } else shWa();
+}
+document.addEventListener('click', e => { const s = e.target.closest('[data-share]'); if (s) doShare(s.dataset.share); });
+document.addEventListener('click', e => { const f = e.target.closest('[data-follow]'); if (f) shCount('follow-' + f.dataset.follow); });
+
 $('#view').addEventListener('click', e => {
+  if (e.target.closest('[data-share]')) return;
   const go = e.target.closest('[data-go]'); if (go){ goRole(go.dataset.go); return; }
   const md = e.target.closest('[data-mod]'); if (md){ S.mod = md.dataset.mod; lsSet('mod', S.mod); S.sel = null; render(); return; }
   const sl = e.target.closest('[data-slot]'); if (sl){ const [r, i] = sl.dataset.slot.split(':'); S.sel = (S.sel && S.sel.r === r && S.sel.i === +i) ? null : {r, i:+i}; render(); return; }
