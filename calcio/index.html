@@ -234,8 +234,8 @@ function multipleStatus(m){
 function resultTag(r){
   if (!r) return '';
   const s = r.status;
-  if (s === 'won') return '<span class="tag won">✔ Presa</span>';
-  if (s === 'lost') return '<span class="tag lost">✘ Non presa</span>';
+  if (s === 'won') return '<span class="tag won">🟢 Presa</span>';
+  if (s === 'lost') return '<span class="tag lost">❌ Non presa</span>';
   if (s === 'pending') return '<span class="tag pend">Da giocare</span>';
   return '';
 }
@@ -471,8 +471,8 @@ async function viewMultiple(){
 // ===== Tab: Storico multiple e multigol =====
 function multTag(r){
   const s = r && r.status;
-  if (s === 'won') return '<span class="tag won">✔ Presa</span>';
-  if (s === 'lost') return '<span class="tag lost">✘ Non presa</span>';
+  if (s === 'won') return '<span class="tag won">🟢 Presa</span>';
+  if (s === 'lost') return '<span class="tag lost">❌ Non presa</span>';
   if (s === 'pending') return '<span class="tag pend">In corso</span>';
   return '<span class="tag">–</span>';
 }

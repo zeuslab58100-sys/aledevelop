@@ -62,7 +62,8 @@ function score(r){
   const m = String(r.actualLabel || '').match(/(\d+)\s*-\s*(\d+)/); return m ? m[1] + '-' + m[2] : '';
 }
 const settled = r => r && (r.status === 'won' || r.status === 'lost');
-const icon = r => r && r.status === 'won' ? '✅' : r && r.status === 'lost' ? '❌' : '⏳';
+const icon = r => r && r.status === 'won' ? '🟢' : r && r.status === 'lost' ? '❌' : '⏳';
+const mark = r => settled(r) ? ` ${icon(r)} ${score(r)}` : '';
 
 // ---------- testi ----------
 const FOOT = '\n\n📊 Tutte le partite, classifiche e probabilità: ' + SITE +
@@ -71,7 +72,7 @@ function preText(title, blocks, tags, key){
   let t = `🔒 ${title}\nMultipla CONGELATA: non cambia più fino al fischio finale.\n`;
   for (const b of blocks){
     if (!b.sel || !b.sel.length) continue;
-    t += `\n🧩 ${b.name}\n` + b.sel.map((s, i) => `${i + 1}. ${nm(s.homeTeam)} – ${nm(s.awayTeam)} (${when(s.date)}${s.leagueName ? ' · ' + s.leagueName : ''})\n    👉 ${s.pick.label} · ${pct(s.pick.probability)}`).join('\n') + '\n';
+    t += `\n🧩 ${b.name}\n` + b.sel.map((s, i) => `${i + 1}. ${nm(s.homeTeam)} – ${nm(s.awayTeam)} (${when(s.date)}${s.leagueName ? ' · ' + s.leagueName : ''})\n    👉 ${s.pick.label} · ${pct(s.pick.probability)}${mark(s.result)}`).join('\n') + '\n';
   }
   return t + FOOT + `\n\n${tags} #PREDICT #calcio #statistiche\nRif. ${key}`;
 }
@@ -81,7 +82,7 @@ function resText(title, blocks, tags, key){
     if (!b.sel || !b.sel.length) continue;
     const won = b.sel.filter(s => s.result && s.result.status === 'won').length;
     const ok = won === b.sel.length;
-    t += `\n🧩 ${b.name}: ${ok ? '✅ PRESA' : `❌ non presa (${won} su ${b.sel.length})`}\n` +
+    t += `\n🧩 ${b.name}: ${ok ? '🟢 PRESA' : `❌ non presa (${won} su ${b.sel.length})`}\n` +
       b.sel.map(s => `${icon(s.result)} ${nm(s.homeTeam)} ${score(s.result)} ${nm(s.awayTeam)} → ${s.pick.label}`).join('\n') + '\n';
   }
   return t + '\n📊 Storico completo: ' + SITE + '\n🔞 Statistiche, non certezze. Gioca responsabilmente.' + `\n\n${tags} #PREDICT #calcio\nRif. ${key}`;
