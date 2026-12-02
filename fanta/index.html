@@ -526,7 +526,7 @@ function viewFormazione(){
     const q = byId[lu[r][i]];
     const sel = S.sel && S.sel.r === r && S.sel.i === i;
     if (!q) return `<button class="dot empty ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">+</span><span class="n">${r}</span></button>`;
-    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="kit">${shirt(q.team, q.num, 50)}<span class="sb">${q.v===0?'🔴':q.score}</span></span><span class="n">${esc(shortName(q))}</span><span class="t">${esc(q.o ? (q.o.home?'vs ':'@ ') + q.o.vs : q.team)}</span></button>`;
+    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="kit">${shirt(q.team, q.num, 50)}<span class="sb">${q.v===0?'🔴':q.score}</span></span><span class="n">${esc(shortName(q))}</span><span class="t">${q.o ? (q.o.home ? '🏠' : '✈️') + ' vs ' + esc(q.o.vs) : esc(q.team)}</span></button>`;
   };
   const row = r => `<div class="prow">${Array.from({length:need[r]}, (_, i) => dot(r, i)).join('')}</div>`;
   h += `<div class="pitch"><div class="box"></div>${row('A')}${row('C')}${row('D')}${row('P')}</div>`;
