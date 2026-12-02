@@ -692,9 +692,13 @@ function fitWidth(){
   const row = $('#leagues');
   if (!row || !row.children.length) return;
   row.classList.remove('multi');
+  const shown = row.style.display;
+  row.style.display = '';            // la misuro anche quando è nascosta (Live, Internazionali)
   row.style.maxWidth = 'none';
   const natural = Math.ceil(row.getBoundingClientRect().width); // larghezza della riga su una sola linea
   row.style.maxWidth = '';
+  row.style.display = shown;
+  if (natural < 200) return;         // misura non valida: tengo la larghezza precedente
   const cw = natural + 32;
   document.documentElement.style.setProperty('--cw', cw + 'px');
   // schermo troppo stretto (telefono): i pulsanti vanno a capo
