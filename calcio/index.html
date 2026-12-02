@@ -31,6 +31,11 @@ header{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.94);backdrop-fi
 .chip.cup.on{background:var(--primary);border-color:var(--primary)}
 .chip.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
 .chip small{color:inherit;opacity:.7;margin-left:4px}
+.lcol{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:none}
+.today{border-radius:999px;padding:3px 6px;font-size:12px;text-align:center;white-space:nowrap;cursor:default;user-select:none;
+  background:rgba(102,217,166,.16);border:1px solid rgba(102,217,166,.45);color:var(--mint);font-weight:600}
+.today.none{visibility:hidden}
+.today.live{background:rgba(255,107,107,.16);border-color:rgba(255,107,107,.5);color:var(--red)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0B1628;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs .wrap{display:flex;padding:0}
 nav.tabs button{flex:1;background:none;border:0;padding:9px 2px 10px;font-size:11.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -768,10 +773,29 @@ $('#view').addEventListener('click', e => { const c = e.target.closest('[data-ma
 
 // ===== Navigazione =====
 const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple, intl:viewIntl, storico:viewStorico};
+// Partite di oggi per campionato (etichetta verde sotto ogni pulsante, non cliccabile)
+const TODAY = {};
+function todayLabel(l){
+  const t = TODAY[l.key];
+  if (!t || !t.n) return `<div class="today none">–</div>`;
+  if (t.live) return `<div class="today live" title="${t.live} partite in corso adesso">● ${t.n} oggi</div>`;
+  return `<div class="today" title="Partite di ${esc(l.name)} oggi">${t.n} oggi</div>`;
+}
 function drawLeagues(){
-  $('#leagues').innerHTML = LEAGUES.map(l => `<button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':(l.intl?'🌍 ':'🏆 ')}${esc(l.short)}</button>`).join('');
+  $('#leagues').innerHTML = LEAGUES.map(l => `<div class="lcol"><button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':(l.intl?'🌍 ':'🏆 ')}${esc(l.short)}</button>${todayLabel(l)}</div>`).join('');
   fitWidth();
 }
+async function loadToday(){
+  const d = ymd(new Date());
+  await Promise.all(LEAGUES.map(async l => {
+    const r = await api('matches', {date:d, leagueName:l.name, countryName:l.country, season:SEASON, limit:100}, 240000);
+    const list = (r.ok && r.data && r.data.data) || [];
+    TODAY[l.key] = {n: list.length, live: list.filter(m => isLive(m.state)).length};
+  }));
+  drawLeagues();
+}
+loadToday();
+setInterval(() => { if (!document.hidden) loadToday(); }, 300000);
 // La pagina è larga quanto la riga dei campionati (da Serie A a Conference)
 function fitWidth(){
   const row = $('#leagues');
