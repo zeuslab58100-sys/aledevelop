@@ -24,7 +24,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.94);backdrop-fi
 .logo{width:38px;height:38px;border-radius:10px;background:var(--primary);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;flex:none}
 .brand h1{font-size:19px;margin:0;letter-spacing:.5px}
 .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 12px}
+.chips{display:flex;flex-wrap:nowrap;gap:7px;padding:4px 0 12px;width:max-content;max-width:100%}
+.chips.multi{flex-wrap:wrap;width:auto}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
 .chip.cup{border-color:rgba(255,200,87,.35)}
 .chip.cup.on{background:var(--primary);border-color:var(--primary)}
@@ -499,12 +500,19 @@ function drawLeagues(){
 }
 // La pagina è larga quanto la riga dei campionati (da Serie A a Conference)
 function fitWidth(){
-  const chips = [...document.querySelectorAll('#leagues .chip')];
-  if (!chips.length) return;
-  const gap = 7, w = chips.reduce((s, c) => s + c.offsetWidth, 0) + gap * (chips.length - 1) + 32;
-  document.documentElement.style.setProperty('--cw', Math.max(360, Math.ceil(w)) + 'px');
+  const row = $('#leagues');
+  if (!row || !row.children.length) return;
+  row.classList.remove('multi');
+  row.style.maxWidth = 'none';
+  const natural = Math.ceil(row.getBoundingClientRect().width); // larghezza della riga su una sola linea
+  row.style.maxWidth = '';
+  const cw = natural + 32;
+  document.documentElement.style.setProperty('--cw', cw + 'px');
+  // schermo troppo stretto (telefono): i pulsanti vanno a capo
+  if (cw > document.documentElement.clientWidth) row.classList.add('multi');
 }
 window.addEventListener('load', fitWidth);
+window.addEventListener('resize', fitWidth);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWidth);
 $('#leagues').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; S.league = b.dataset.l; S.day = null; S.dayChosen = false; save(); drawLeagues(); render(); };
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); };
