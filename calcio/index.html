@@ -591,9 +591,16 @@ async function viewIntl(){
   if (d && d.available){
     const st = multipleStatus(d);
     html += multipleCard('Multipla internazionale 3X · 3 partite', d.multipla3, st) + multipleCard('Multipla internazionale 5X · 5 partite', d.multipla5, st);
-  } else html += `<div class="empty">${esc((d && d.reason) || 'Multipla internazionale non disponibile in questo momento')}<br>La prossima comparirà quando ci saranno abbastanza partite con un segnale forte nei 5 campionati.</div>`;
+  } else {
+    html += `<div class="note">⚠️ ${esc((d && d.reason) || 'Multipla internazionale non disponibile in questo momento.')} La prossima comparirà quando ci saranno abbastanza partite con un segnale forte nei 5 campionati.</div>`;
+    const part = d && d.multipla3 && (d.multipla3.selections||[]).length ? d.multipla3 : null;
+    if (part) html += `<div class="card"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">Multipla incompleta · ${part.selections.length} partite su 3</b><span class="tag">NON VALIDA</span></div>${selectionsList(part.selections)}</div>`;
+  }
   html += `<h3>Multigol internazionale</h3>`;
-  if (g.ok && g.data && g.data.available) html += multipleCard('Multigol 3X · 3 partite', g.data.multigol3) + multipleCard('Multigol 5X · 5 partite', g.data.multigol5) + multipleCard('Multigol 10X · 10 partite', g.data.multigol10);
+  const gd = g.ok && g.data;
+  const mgs = gd ? [[gd.multigol3,'Multigol 3X · 3 partite'],[gd.multigol5,'Multigol 5X · 5 partite'],[gd.multigol10,'Multigol 10X · 10 partite']].filter(x => x[0]) : [];
+  if (mgs.length) html += mgs.map(([m, t]) => multipleCard(t, m, multipleStatus(m))).join('')
+    + (gd.multigol3 && gd.multigol3.freezeAt ? `<div class="note">Il Multigol si congela il ${dmy(gd.multigol3.freezeAt)} alle ${hm(gd.multigol3.freezeAt)}, 4 ore prima della prima partita.</div>` : '');
   else html += `<div class="empty">Multigol internazionale non disponibile in questo momento.</div>`;
   // Storico
   const sd = sum.ok && sum.data;
