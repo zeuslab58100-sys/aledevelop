@@ -65,6 +65,21 @@ details.fxs summary::-webkit-details-marker{display:none}
 .star.on{filter:none;opacity:1}
 .why{font-size:12.5px;margin-top:5px;color:var(--text)}
 .leg{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.pitch{position:relative;overflow:hidden;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:repeating-linear-gradient(180deg,#1c7a3c 0 44px,#1a7137 44px 88px);padding:10px 4px;margin-bottom:10px}
+.pitch:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:2px solid rgba(255,255,255,.35)}
+.pitch:after{content:'';position:absolute;left:50%;top:50%;width:110px;height:110px;margin:-55px 0 0 -55px;border:2px solid rgba(255,255,255,.35);border-radius:50%}
+.pitch .box{position:absolute;left:28%;right:28%;bottom:0;height:54px;border:2px solid rgba(255,255,255,.35);border-bottom:0}
+.prow{position:relative;z-index:1;display:flex;justify-content:space-evenly;margin:18px 0}
+.dot{background:none;border:0;padding:0;width:74px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.dot .c{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:#fff;color:#0b1a10;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.dot.v1 .c{border-color:#22C55E}.dot.v2 .c{border-color:#FFC857}.dot.v3 .c{border-color:#93A1BA}.dot.v0 .c{border-color:#FF6B6B;background:#ffe1e1}
+.dot.empty .c{background:rgba(255,255,255,.25);color:#fff;border-style:dashed}
+.dot.sel .c{outline:4px solid #FFC857;outline-offset:2px}
+.dot .n{font-size:11.5px;font-weight:700;margin-top:4px;color:#fff;text-shadow:0 1px 3px #000;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot .t{font-size:10px;color:#e6ffe9;opacity:.85;text-shadow:0 1px 2px #000}
+.big{font-size:30px;font-weight:800}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.opt .sc{width:38px;height:38px;font-size:14px}
 .more{display:block;width:100%;margin:4px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
 #paypal,#caffe{position:relative;z-index:0;isolation:isolate}
 .legal{font-size:12px;color:var(--muted);line-height:1.55;border-top:1px solid var(--line);margin-top:22px;padding:14px 0 40px}
@@ -119,7 +134,7 @@ async function api(path, params){
 }
 async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
 
-const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa']];
+const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa'],['F','📋 Formazione']];
 const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || []), mod: lsGet('mod') || ''};
 let D = null; // dati calcolati
 
@@ -352,7 +367,7 @@ const VTXT = ['Non disponibile','✅ Schieralo','🤔 Ballottaggio','❌ Panchin
 function drawRoles(){
   $('#roles').innerHTML = ROLES.map(([k,t]) => `<button class="chip ${S.role===k?'on':''}" data-r="${k}">${t}${k==='*'&&S.mine.size?` <small>${S.mine.size}</small>`:''}</button>`).join('');
 }
-$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; drawRoles(); render(); };
+$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; S.sel = null; drawRoles(); document.querySelector('.tools').style.display = S.role === 'F' ? 'none' : ''; render(); };
 $('#q').oninput = e => { S.q = norm(e.target.value); S.shown = 25; render(); };
 $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 
@@ -406,25 +421,92 @@ function bestXI(L, mod){
   const all = [...xi.P, ...xi.D, ...xi.C, ...xi.A];
   return {xi, ids:new Set(all.map(q => q.id)), tot:all.reduce((t,q) => t + q.score, 0), missing:(1+d+c+a) - all.length};
 }
-function formationHtml(L){
+const RO = {P:0,D:1,C:2,A:3};
+const avg = a => a.length ? Math.round(a.reduce((t,q) => t + q.score, 0) / a.length) : 0;
+const shortName = q => q.fc || q.name;
+// formazione dell'utente: parte dalla consigliata, poi lui cambia i giocatori
+function currentLineup(L, mod, best){
+  const [d, c, a] = mod.split('-').map(Number), need = {P:1, D:d, C:c, A:a};
+  const byId = {}; L.forEach(q => byId[q.id] = q);
+  const saved = lsGet('lineup');
+  const lu = {};
+  ['P','D','C','A'].forEach(r => {
+    let ids = (saved && saved.mod === mod && saved[r]) ? saved[r].filter(id => byId[id] && byId[id].role === r) : best.xi[r].map(q => q.id);
+    ids = [...new Set(ids)].slice(0, need[r]);
+    // completa i posti vuoti con i migliori disponibili non ancora usati
+    const usedAll = new Set(['P','D','C','A'].flatMap(x => lu[x] || []).concat(ids));
+    L.filter(q => q.role === r && !usedAll.has(q.id)).sort((x,y) => (y.v?1:0) - (x.v?1:0) || y.score - x.score).forEach(q => { if (ids.length < need[r]) ids.push(q.id); });
+    lu[r] = ids;
+  });
+  return {lu, need, byId};
+}
+function saveLineup(mod, lu){ lsSet('lineup', Object.assign({mod}, lu)); }
+
+function viewFormazione(){
+  const L = D.list.filter(q => S.mine.has(q.id));
+  let h = `<div class="note" style="padding:12px 4px 2px;text-align:left">Formazione per la <b style="color:var(--text)">${D.R}ª giornata</b>. Tocca un giocatore sul campo per cambiarlo con un altro dello stesso ruolo.</div>`;
+  if (L.length < 11){
+    h += `<div class="card note">Per fare la formazione servono almeno 11 giocatori nella tua rosa (ne hai ${L.length}).<br>Vai su <b>⭐ La mia rosa</b> o cerca i giocatori per ruolo e tocca la ⭐ per aggiungerli.</div>`;
+    $('#view').innerHTML = h; return;
+  }
   const res = MODS.map(m => ({m, ...bestXI(L, m)}));
   const best = res.slice().sort((x,y) => x.missing - y.missing || y.tot - x.tot)[0];
-  const cur = res.find(r => r.m === S.mod) || best;
+  const mod = MODS.includes(S.mod) ? S.mod : best.m;
+  const bm = res.find(r => r.m === mod);
+  const {lu, need, byId} = currentLineup(L, mod, bm);
+  saveLineup(mod, lu);
+  const xiQ = ['P','D','C','A'].flatMap(r => lu[r].map(id => byId[id]));
+  const myScore = avg(xiQ), bestScore = avg(['P','D','C','A'].flatMap(r => bm.xi[r]));
+  const topScore = avg(['P','D','C','A'].flatMap(r => best.xi[r]));
+  // moduli
+  h += `<div class="row" style="margin-top:8px">${MODS.map(m => `<button class="chip ${m===mod?'on':''}" data-mod="${m}">${m}${m===best.m?' ⭐':''}</button>`).join('')}</div>`;
+  // punteggio
+  const inXi = new Set(xiQ.map(q => q.id));
+  let tip = '';
+  if (myScore < bestScore){
+    let gain = null;
+    ['P','D','C','A'].forEach(r => lu[r].forEach(id => { const q = byId[id]; L.filter(x => x.role === r && !inXi.has(x.id)).forEach(x => { const g = x.score - q.score; if (!gain || g > gain.g) gain = {g, x, q}; }); }));
+    if (gain && gain.g > 0) tip = `💡 Metti <b>${esc(shortName(gain.x))}</b> al posto di <b>${esc(shortName(gain.q))}</b> (+${gain.g} punti al giocatore)`;
+  }
+  const col = myScore >= 70 ? 'var(--primary)' : myScore >= 50 ? 'var(--gold)' : 'var(--red)';
+  h += `<div class="card" style="display:flex;gap:14px;align-items:center">
+    <div style="text-align:center;min-width:76px"><div class="big" style="color:${col}">${myScore}</div><div style="font-size:11.5px;color:var(--muted)">punteggio<br>formazione</div></div>
+    <div style="font-size:13.5px;line-height:1.5">${myScore >= bestScore ? '✅ <b>È la formazione migliore</b> con il ' + esc(mod) + '.' : `La migliore possibile con il ${esc(mod)} fa <b>${bestScore}</b>.`}
+      ${mod !== best.m && topScore > bestScore ? `<br>Con il <b>${esc(best.m)}</b> ⭐ arriveresti a <b>${topScore}</b>.` : ''}
+      ${tip ? '<br>' + tip : ''}
+      ${xiQ.some(q => q.v === 0) ? '<br><span style="color:var(--red)">🔴 Hai in campo un giocatore che non gioca!</span>' : ''}
+      ${myScore < bestScore ? '<br><button class="chip" data-reset="1" style="margin-top:6px">↺ Rimetti la formazione consigliata</button>' : ''}</div>
+  </div>`;
+  // campo
+  const dot = (r, i) => {
+    const q = byId[lu[r][i]];
+    const sel = S.sel && S.sel.r === r && S.sel.i === i;
+    if (!q) return `<button class="dot empty ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">+</span><span class="n">${r}</span></button>`;
+    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">${q.v===0?'🔴':q.score}</span><span class="n">${esc(shortName(q))}</span><span class="t">${esc(q.o ? (q.o.home?'vs ':'@ ') + q.o.vs : q.team)}</span></button>`;
+  };
+  const row = r => `<div class="prow">${Array.from({length:need[r]}, (_, i) => dot(r, i)).join('')}</div>`;
+  h += `<div class="pitch"><div class="box"></div>${row('A')}${row('C')}${row('D')}${row('P')}</div>`;
+  // scelta del sostituto
+  if (S.sel){
+    const r = S.sel.r, out = byId[lu[r][S.sel.i]];
+    const opts = L.filter(x => x.role === r && !inXi.has(x.id)).sort((a,b) => (b.v?1:0) - (a.v?1:0) || b.score - a.score);
+    h += `<div class="card"><b>Chi metti al posto di ${esc(out ? shortName(out) : 'questo posto')}?</b>`;
+    h += opts.length ? opts.map(x => { const d = out ? x.score - out.score : x.score; return `<button class="opt" data-pick="${esc(x.id)}"><span class="sc v${x.v}">${x.v===0?'🔴':x.score}</span><span style="flex:1"><b>${esc(shortName(x))}</b> <small style="color:var(--muted)">${esc(x.team)}${x.inj?' · '+esc(x.inj.m):''}</small></span><b style="color:${d>=0?'var(--primary)':'var(--red)'}">${d>=0?'+':''}${d}</b></button>`; }).join('')
+      : `<div class="why" style="color:var(--muted)">Non hai altri giocatori in questo ruolo in panchina.</div>`;
+    h += `<button class="chip" data-cancel="1" style="margin-top:6px">Annulla</button></div>`;
+  }
+  // panchina
+  const bench = L.filter(q => !inXi.has(q.id)).sort((a,b) => RO[a.role] - RO[b.role] || (b.v?1:0) - (a.v?1:0) || b.score - a.score);
+  h += `<h3>🪑 Panchina (in ordine)</h3><div class="card">` + (bench.length ? bench.map((q, n) => `<div class="ev" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted);min-width:18px">${n+1}</small><span class="tag">${q.role}</span><span style="flex:1">${tlogo(q.team)} ${esc(shortName(q))}${q.inj && q.inj.s !== 'ok' ? ` <small style="color:var(--red)">${q.inj.s==='squal'?'🟥':q.inj.s==='dubbio'?'🟠':'🔴'}</small>` : ''}</span><b class="tag v${q.v}">${q.v===0?'—':q.score}</b></div>`).join('') : '<div class="why" style="color:var(--muted)">Nessuno in panchina.</div>') + `</div>`;
   const cnt = r => L.filter(q => q.role === r).length;
-  let h = `<h3>📋 Formazione consigliata</h3>`;
-  h += `<div class="note" style="text-align:left;padding:0 2px 8px">Moduli ammessi dal Fantacalcio. Il ⭐ indica il modulo migliore per la tua rosa in questa giornata.</div>`;
-  h += `<div class="row">${MODS.map(m => `<button class="chip ${m===cur.m?'on':''}" data-mod="${m}">${m}${m===best.m?' ⭐':''}</button>`).join('')}</div>`;
-  const line = (r, lab) => `<div class="why" style="margin:7px 0"><b style="color:var(--muted);display:inline-block;width:28px">${lab}</b>${cur.xi[r].map(q => `<span class="tag v${q.v}" style="margin:2px 4px 2px 0;display:inline-block">${esc(q.fc || q.name)} ${q.score}</span>`).join('') || '<span style="color:var(--muted)">—</span>'}</div>`;
-  h += `<div class="card">${line('P','P')}${line('D','D')}${line('C','C')}${line('A','A')}`;
-  if (cur.missing > 0) h += `<div class="why" style="color:var(--orange);margin-top:8px">⚠️ Ti mancano ${cur.missing} giocatori disponibili per il ${esc(cur.m)}: aggiungi altri giocatori alla rosa o prova un altro modulo.</div>`;
-  const bench = L.filter(q => !cur.ids.has(q.id)).sort((a,b) => ({P:0,D:1,C:2,A:3})[a.role] - ({P:0,D:1,C:2,A:3})[b.role] || (b.v?1:0) - (a.v?1:0) || b.score - a.score);
-  if (bench.length) h += `<div class="why" style="margin-top:10px;color:var(--muted)"><b>Panchina in ordine:</b> ${bench.map(q => `${esc(q.fc || q.name)} (${q.role}${q.v===0?' 🔴':''})`).join(', ')}</div>`;
-  h += `<div class="why" style="margin-top:10px;color:var(--muted)">Rosa: ${['P','D','C','A'].map(r => `${r} <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' · ')}</div></div>`;
-  return h;
+  h += `<div class="note" style="font-size:12.5px">Rosa: ${['P','D','C','A'].map(r => `${r} <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' · ')}<br>Il punteggio della formazione è la media dei punteggi dei tuoi 11 titolari (da 0 a 100).</div>`;
+  $('#view').innerHTML = h;
+  S._lu = {mod, lu};
 }
 
 function render(){
   if (!D) return;
+  if (S.role === 'F') return viewFormazione();
   let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : q.role === S.role);
   if (S.team) L = L.filter(q => q.team === S.team);
   if (S.q) L = L.filter(q => (q.all || norm(q.name)).includes(S.q));
@@ -439,7 +521,6 @@ function render(){
   if (!L.length){
     html += S.role === '*' ? `<div class="card note">Non hai ancora giocatori nella tua rosa.<br>Tocca la ⭐ accanto a un giocatore per aggiungerlo: così qui vedi subito chi schierare tra i tuoi.</div>` : `<div class="card note">Nessun giocatore trovato tra i ${esc(ROLES.find(r => r[0] === S.role)[1].toLowerCase())}.${S.q ? (() => { const o = D.list.find(q => (q.all || '').includes(S.q)); return o ? `<br>${esc(o.fc || o.name)} è ${({P:'un portiere',D:'un difensore',C:'un centrocampista',A:'un attaccante'})[o.role]}: cercalo in quel ruolo.` : ''; })() : ''}</div>`;
   } else {
-    if (S.role === '*' && !S.q && !S.team) html += formationHtml(L) + `<h3>I tuoi giocatori</h3>`;
     const lim = S.role === '*' ? L.length : S.shown;
     html += L.slice(0, lim).map(plCard).join('');
     if (L.length > lim) html += `<button class="more" id="more">Mostra altri (${L.length - lim})</button>`;
@@ -453,7 +534,11 @@ function render(){
   const m = $('#more'); if (m) m.onclick = () => { S.shown += 25; render(); };
 }
 $('#view').addEventListener('click', e => {
-  const md = e.target.closest('[data-mod]'); if (md){ S.mod = md.dataset.mod; lsSet('mod', S.mod); render(); return; }
+  const md = e.target.closest('[data-mod]'); if (md){ S.mod = md.dataset.mod; lsSet('mod', S.mod); S.sel = null; render(); return; }
+  const sl = e.target.closest('[data-slot]'); if (sl){ const [r, i] = sl.dataset.slot.split(':'); S.sel = (S.sel && S.sel.r === r && S.sel.i === +i) ? null : {r, i:+i}; render(); return; }
+  const pk = e.target.closest('[data-pick]'); if (pk && S.sel && S._lu){ const {mod, lu} = S._lu; lu[S.sel.r][S.sel.i] = pk.dataset.pick; saveLineup(mod, lu); S.sel = null; render(); return; }
+  if (e.target.closest('[data-cancel]')){ S.sel = null; render(); return; }
+  if (e.target.closest('[data-reset]')){ try{ localStorage.removeItem(LS + 'lineup'); }catch(_){} S.sel = null; render(); return; }
   const b = e.target.closest('[data-star]'); if (!b) return;
   const id = b.dataset.star; S.mine.has(id) ? S.mine.delete(id) : S.mine.add(id);
   lsSet('mine', [...S.mine]); drawRoles(); render();
