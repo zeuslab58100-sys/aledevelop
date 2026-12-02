@@ -145,8 +145,8 @@ async function api(path, params){
 }
 async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
 
-const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa'],['F','📋 Formazione'],['G','📅 Partite']];
-const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || []), mod: lsGet('mod') || ''};
+const ROLES = [['H','🏠 Home'],['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa'],['F','📋 Formazione'],['G','📅 Partite']];
+const S = {role:'H', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || []), mod: lsGet('mod') || ''};
 let D = null; // dati calcolati
 
 // ---------- riassunto compatto di una partita ----------
@@ -410,7 +410,8 @@ const VTXT = ['Non disponibile','✅ Schieralo','🤔 Ballottaggio','❌ Panchin
 function drawRoles(){
   $('#roles').innerHTML = ROLES.map(([k,t]) => `<button class="chip ${S.role===k?'on':''}" data-r="${k}">${t}${k==='*'&&S.mine.size?` <small>${S.mine.size}</small>`:''}</button>`).join('');
 }
-$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; S.sel = null; drawRoles(); document.querySelector('.tools').style.display = (S.role === 'F' || S.role === 'G') ? 'none' : ''; render(); };
+function goRole(r){ S.role = r; S.shown = 25; S.sel = null; S.q = ''; const qi = $('#q'); if (qi) qi.value = ''; drawRoles(); document.querySelector('.tools').style.display = ['H','F','G'].includes(r) ? 'none' : ''; render(); window.scrollTo(0, 0); }
+$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; goRole(b.dataset.r); };
 $('#q').oninput = e => { S.q = norm(e.target.value); S.shown = 25; render(); };
 $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 
@@ -550,7 +551,43 @@ function viewFormazione(){
   S._lu = {mod, lu};
 }
 
+function viewHome(){
+  const cnt = r => D ? D.list.filter(q => S.mine.has(q.id) && q.role === r).length : 0;
+  const tot = ['P','D','C','A'].reduce((t,r) => t + cnt(r), 0);
+  let h = `<div class="card" style="margin-top:16px;text-align:center;padding:22px 16px">
+    <div style="font-size:42px">⚽</div>
+    <h2 style="margin:6px 0 6px;font-size:22px">Chi schiero al Fantacalcio?</h2>
+    <div style="color:var(--muted);font-size:14.5px;line-height:1.5">Metti i tuoi giocatori e l'app ti dice <b style="color:var(--text)">chi schierare</b> ogni giornata di Serie A, con infortunati, squalificati e la formazione migliore.</div>
+    <button class="chip on" data-go="${tot ? '*' : 'P'}" style="margin-top:16px;font-size:17px;padding:12px 22px">${tot ? '⭐ Vai alla tua rosa' : '⭐ Crea la tua rosa'}</button>
+    ${tot ? `<div style="margin-top:10px"><button class="chip" data-go="P">➕ Aggiungi o cambia giocatori</button></div>` : ''}
+  </div>`;
+  if (tot) h += `<div class="card"><b>La tua rosa</b><div class="why" style="margin-top:6px">${['P','D','C','A'].map(r => `<span class="rb ${r}">${r}</span> <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' &nbsp; ')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="chip" data-go="F">📋 Fai la formazione</button><button class="chip" data-go="G">📅 Partite e classifica</button></div></div>`;
+  h += `<h3>Come funziona</h3><div class="card" style="line-height:1.6;font-size:14px">
+    <div style="margin:4px 0"><b>1.</b> Tocca <b>Crea la tua rosa</b>, scegli il ruolo in alto (Portieri, Difensori, Centrocampisti, Attaccanti) e tocca la <b>⭐</b> accanto ai tuoi giocatori: compaiono nella tua rosa.</div>
+    <div style="margin:4px 0"><b>2.</b> Ti servono <b>3 portieri, 8 difensori, 8 centrocampisti e 6 attaccanti</b>, come nel Fantacalcio classico.</div>
+    <div style="margin:4px 0"><b>3.</b> In <b>⭐ La mia rosa</b> vedi i tuoi giocatori divisi per ruolo, con statistiche, infortuni e squalifiche.</div>
+    <div style="margin:4px 0"><b>4.</b> In <b>📋 Formazione</b> scegli il modulo: l'app ti propone gli 11 migliori. Tocca un giocatore sul campo per cambiarlo.</div>
+    <div style="margin:4px 0"><b>5.</b> Il <b>punteggio da 0 a 100</b> ti dice quanto conviene schierare un giocatore: ✅ 70+ schieralo, 🤔 50–69 ballottaggio, ❌ sotto 50 panchina.</div>
+    <div style="margin:8px 0 2px;color:var(--muted);font-size:12.5px">La rosa resta salvata su questo telefono, senza registrazione.</div>
+  </div>`;
+  if (!D) h += `<div class="note"><div class="spin"></div>Sto caricando i dati delle partite…</div>`;
+  $('#view').innerHTML = h;
+}
+function guideHtml(){
+  if (!['P','D','C','A'].includes(S.role)) return '';
+  const order = ['P','D','C','A'], nm = {P:'portieri',D:'difensori',C:'centrocampisti',A:'attaccanti'};
+  const c = D.list.filter(q => S.mine.has(q.id) && q.role === S.role).length, need = ROSA[S.role];
+  const next = order[order.indexOf(S.role) + 1];
+  const full = c >= need;
+  return `<div class="card" style="margin-top:12px;border-color:${full ? 'var(--primary)' : 'var(--line)'}">
+    <div style="font-size:14px;line-height:1.5">${full ? `✅ <b>Hai tutti i ${nm[S.role]}</b> (${c}/${need}).` : `⭐ Tocca la <b>stellina</b> accanto ai tuoi ${nm[S.role]}: ti compaiono nella rosa. Ne hai <b>${c}</b> su <b>${need}</b>.`}</div>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${next ? `<button class="chip ${full ? 'on' : ''}" data-go="${next}">Avanti: ${nm[next]} →</button>` : `<button class="chip ${full ? 'on' : ''}" data-go="F">📋 Fai la formazione →</button>`}<button class="chip" data-go="*">⭐ Vedi la mia rosa</button></div>
+  </div>`;
+}
+
 function render(){
+  if (S.role === 'H') return viewHome();
   if (!D) return;
   if (S.role === 'F') return viewFormazione();
   if (S.role === 'G'){
@@ -571,6 +608,7 @@ function render(){
   if (S.role === '*') L.sort((a,b) => RO[a.role] - RO[b.role] || norm(a.name).localeCompare(norm(b.name)));
   else L.sort((a,b) => (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
   let html = '';
+  html += guideHtml();
   html += `<div class="note" style="padding:12px 4px 2px;text-align:left">Consigli per la <b style="color:var(--text)">${D.R}ª giornata</b> di Serie A. Punteggio da 0 a 100: più è alto, più conviene schierarlo.</div>`;
   html += `<div class="leg"><span class="tag v1">✅ 70+ Schieralo</span><span class="tag v2">🤔 50–69 Ballottaggio</span><span class="tag v3">❌ sotto 50 Panchina</span><span class="tag v0">🔴 Infortunato / 🟥 Squalificato</span></div>`;
   const title = S.role === '*' ? '⭐ La mia rosa' : ROLES.find(r => r[0] === S.role)[1];
@@ -592,6 +630,7 @@ function render(){
   const m = $('#more'); if (m) m.onclick = () => { S.shown += 25; render(); };
 }
 $('#view').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go){ goRole(go.dataset.go); return; }
   const md = e.target.closest('[data-mod]'); if (md){ S.mod = md.dataset.mod; lsSet('mod', S.mod); S.sel = null; render(); return; }
   const sl = e.target.closest('[data-slot]'); if (sl){ const [r, i] = sl.dataset.slot.split(':'); S.sel = (S.sel && S.sel.r === r && S.sel.i === +i) ? null : {r, i:+i}; render(); return; }
   const pk = e.target.closest('[data-pick]'); if (pk && S.sel && S._lu){ const {mod, lu} = S._lu; lu[S.sel.r][S.sel.i] = pk.dataset.pick; saveLineup(mod, lu); S.sel = null; render(); return; }
@@ -603,6 +642,8 @@ $('#view').addEventListener('click', e => {
 });
 
 drawRoles();
+document.querySelector('.tools').style.display = 'none';
+render();
 loadAll().then(raw => {
   D = compute(raw);
   $('#sub').textContent = `Consigli Fantacalcio · ${D.R}ª giornata Serie A`;
