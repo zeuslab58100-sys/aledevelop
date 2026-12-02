@@ -356,7 +356,7 @@ function compute(raw){
       let q = c[0];
       if (q) used.add(q.id);
       else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, gs:0, csN:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, stS:0, inS:0, nS:(teamGames[e.t] || []).length, ptS:0, sq5:0, g5:0, a5:0, all:'', virt:1}; }
-      q.role = e.r; q.fc = e.n; q.all = (q.all + ' ' + norm(e.n)).trim();
+      q.role = e.r; q.fc = e.n; q.fcid = e.f; q.fcs = e.s; q.all = (q.all + ' ' + norm(e.n)).trim();
       list.push(q);
     });
   } else {
@@ -452,6 +452,8 @@ $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 
 // link alla pagina pubblica dei voti dell'ultima giornata giocata (nessun voto copiato nell'app)
 const votiUrl = () => 'https://www.fantacalcio.it/voti-fantacalcio-serie-a/2026-27/' + Math.max(1, (D ? D.R : 2) - 1);
+// scheda del giocatore su Fantacalcio.it (voti partita per partita sul loro sito)
+const playerUrl = q => q.fcid ? 'https://www.fantacalcio.it/serie-a/squadre/' + q.fcs + '/' + (norm(q.fc).replace(/ /g, '-') || 'giocatore') + '/' + q.fcid : votiUrl();
 function plCard(q){
   const o = q.o, s = q.inj;
   const vs = o ? `${o.home ? '🏠' : '✈️'} vs ${tlogo(o.vs)} ${esc(o.vs)} · ${day(o.f.date)}` : 'Nessuna partita in questa giornata';
@@ -479,7 +481,7 @@ function plCard(q){
       ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🔄 <b>${q.og || 0}</b> autogol · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
         : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.og ? ` · 🔄 ${q.og} autogol` : ''}${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}
       ${why?`<div class="why">${why}</div>`:''}
-      <a class="vlink" href="${votiUrl()}" target="_blank" rel="noopener">📊 Voti su Fantacalcio.it ↗</a>
+      <a class="vlink" href="${playerUrl(q)}" target="_blank" rel="noopener">📊 Voti di ${esc(q.fc || q.name)} su Fantacalcio.it ↗</a>
     </div>
     <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
   </div></div>`;
