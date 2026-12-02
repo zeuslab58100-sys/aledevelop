@@ -1,0 +1,33 @@
+{
+  "nota": "Formazioni mancanti su Highlightly, prese dal Corriere dello Sport (cronache live delle partite).",
+  "partite": {
+    "1319131629": {
+      "nome": "Udinese - Como, 22/08/2026",
+      "h": {"st": ["Okoye","Abankwah","Palma","Solet","Vojvoda","Karlstrom","Piotrowski","Kamara","Zaniolo","Ekkelenkamp","Gueye"],
+            "in": ["Ebosse","Bayo","Miller","Unai Gomez","Zarraga"]},
+      "a": {"st": ["Butez","Couto","Ramon","Chalobah","Kaiki","Perrone","Milla","Jesus Rodriguez","Paz","Baturina","Douvikas"],
+            "in": ["Diao","Da Cunha","Liberali","Smolcic","Caqueret"]}
+    },
+    "1319129076": {
+      "nome": "Inter - Monza, 22/08/2026",
+      "h": {"st": ["J. Martinez","Bisseck","Akanji","Bastoni","Diouf","Barella","Calhanoglu","Zielinski","Dimarco","Lautaro","Esposito"],
+            "in": ["Sucic","Bonny","Stones","Luis Henrique","Stankovic"]},
+      "a": {"st": ["Pizzignacco","Kouadio","Lucchesi","Carboni","Birindelli","Ondoa","Mout","Bakoune","Colpani","Varela","Mangas"],
+            "in": ["Cutrone","Galazzi","Forson"]}
+    },
+    "1319139288": {
+      "nome": "Monza - Udinese, 29/08/2026",
+      "h": {"st": ["Thiam","Kouadio","Lucchesi","Carboni","Birindelli","Ondoa","Mout","Mangas","Colpani","Cutrone","Varela"],
+            "in": ["Folorunsho","Akinsanmiro","Delli Carri","Forson","Mota"]},
+      "a": {"st": ["Okoye","Abankwah","Solet","Ebosse","Vojvoda","Karlstrom","Piotrowski","Kamara","Unai Gomez","Ekkelenkamp","Davis"],
+            "in": ["Zarraga","Miller","Gueye","Bertola","Arizala"]}
+    },
+    "1319135884": {
+      "nome": "Fiorentina - Frosinone, 29/08/2026",
+      "h": {"st": ["De Gea","Jimenez","Dragusin","Pongracic","Valdepenas","Ndour","Oulai","Atta","Mastantuono","Gudmundsson","Pellegrino"],
+            "in": ["Fagioli","Viery","Mandragora","Brescianini"]},
+      "a": {"st": ["Palmisani","Oyono","Calvani","Monterisi","Bracaglia","Masini","Calo","Fini","Schmid","Kvernadze","Raimondo"],
+            "in": ["Zerbin","Terzic","Cittadini","Grillitsch","Birligea"]}
+    }
+  }
+}

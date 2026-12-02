@@ -151,10 +151,11 @@ function summarize(id, round, ev, lu){
 
 async function loadAll(){
   const prog = (d, t) => { const b = $('#bar'); if (b) b.style.width = Math.round(d/t*100) + '%'; const c = $('#pct'); if (c) c.textContent = d + ' / ' + t + ' partite'; };
-  const [dm, st, inj] = await Promise.all([
+  const [dm, st, inj, extra] = await Promise.all([
     api('default-matchday', BASE),
     api('standings', BASE),
-    fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]}))
+    fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]})),
+    fetch('formazioni-extra.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({partite:{}}))
   ]);
   const R = Number(dm.round);
   const next = await api('matchday-picks', Object.assign({round:R, historicalSeason:2025, refresh:0}, BASE));
@@ -187,7 +188,7 @@ async function loadAll(){
     s.d = m.d; matches.push(s);
     prog(++done, ids.length);
   });
-  return {R, next, st, inj, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
+  return {R, next, st, inj, extra, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
 }
 
 // ---------- calcoli ----------
@@ -214,6 +215,35 @@ function compute(raw){
   });
   // partite per squadra, in ordine di data
   const ok = raw.matches.filter(m => !m.miss).sort((a,b) => new Date(a.d) - new Date(b.d));
+  // formazioni aggiunte a mano per le partite che su Highlightly non le hanno
+  const idx = {};
+  ok.filter(m => !m.eo).forEach(m => Object.entries(m.p).forEach(([id, x]) => {
+    const t = x[0] === 'h' ? m.h : m.a; (idx[t] = idx[t] || {})[id] = m.n[id];
+  }));
+  const extraMiss = [];
+  const resolve = (team, name) => {
+    const toks = norm(name).split(' ').filter(Boolean);
+    const ini = toks.filter(t => t.length === 1), words = toks.filter(t => t.length > 1);
+    const cand = Object.entries(idx[team] || {}).filter(([id, n]) => { const nn = norm(n[0]); return words.every(w => nn.includes(w)) && ini.every(i => nn.split(' ').some(t => t.startsWith(i))); });
+    if (cand.length === 1) return cand[0];
+    const exact = cand.filter(([id, n]) => words.every(w => norm(n[0]).split(' ').includes(w)));
+    return exact.length === 1 ? exact[0] : null;
+  };
+  const extra = (raw.extra && raw.extra.partite) || {};
+  ok.forEach(m => {
+    const x = extra[m.id]; if (!m.eo || !x) return;
+    const np = {}, nn = {};
+    ['h','a'].forEach(sd => {
+      const team = sd === 'h' ? m.h : m.a;
+      [['st',1,0],['in',0,1]].forEach(([k, st, inn]) => ((x[sd] && x[sd][k]) || []).forEach(name => {
+        const hit = resolve(team, name); if (!hit){ extraMiss.push(name + ' (' + team + ')'); return; }
+        const [id, info] = hit, o = m.p[id] || [sd,0,0,0,0,0,0,0];
+        np[id] = [sd, st, inn, o[3], o[4], o[5], o[6], o[7]]; nn[id] = info;
+      }));
+    });
+    Object.keys(m.p).forEach(id => { if (!np[id]){ np[id] = m.p[id]; nn[id] = m.n[id]; } });
+    m.p = np; m.n = nn; m.eo = 0;
+  });
   const teamGames = {};
   ok.filter(m => !m.eo).forEach(m => { (teamGames[m.h] = teamGames[m.h] || []).push(m); (teamGames[m.a] = teamGames[m.a] || []).push(m); });
   // giocatori
@@ -274,7 +304,7 @@ function compute(raw){
     q.v = (s === 'out' || s === 'squal' || !q.o) ? 0 : q.score >= 70 ? 1 : q.score >= 50 ? 2 : 3;
   });
   const injMissing = (raw.inj.giocatori || []).filter(g => !injUsed.has(g._i) && g.s !== 'ok');
-  return {R:raw.R, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
+  return {R:raw.R, extraMiss, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
 }
 
 // ---------- vista ----------
