@@ -573,29 +573,52 @@ async function viewStorico(){
   $('#list').innerHTML = html;
 }
 
+// Multipla internazionale "veloce": per ogni campionato la prima giornata di gara da oggi,
+// il pronostico con la percentuale più alta di quel giorno; poi ordine per percentuale.
+async function fastInternational(){
+  const now = Date.now();
+  const best = [];
+  await Promise.all(LEAGUES.filter(l => l.domestic).map(async lg => {
+    try{
+      const dm = await api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000);
+      const rd = dm.ok && dm.data && dm.data.round;
+      if (!rd) return;
+      const p = await api('matchday-picks', {round:rd, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
+      const fut = ((p.ok && p.data && p.data.picks) || []).filter(x => x.pick && x.pick.label && Date.parse(x.date) > now);
+      if (!fut.length) return;
+      const firstDay = fut.map(x => ymd(new Date(x.date))).sort()[0];
+      const day = fut.filter(x => ymd(new Date(x.date)) === firstDay)
+        .sort((a,b) => (b.pick.probability - a.pick.probability) || ((b.pick.signalStrength||0) - (a.pick.signalStrength||0)));
+      const x = day[0];
+      best.push({matchId:x.matchId, date:x.date, homeTeam:x.homeTeam, awayTeam:x.awayTeam, pick:x.pick, result:x.result, leagueName:lg.name});
+    }catch(e){}
+  }));
+  best.sort((a,b) => (b.pick.probability - a.pick.probability) || ((b.pick.signalStrength||0) - (a.pick.signalStrength||0)));
+  const first3 = best.slice(0,3).map(s => Date.parse(s.date)).sort((a,b) => a-b)[0];
+  const freezeAt = first3 ? new Date(first3 - 4*3600000).toISOString() : null;
+  return {selections:best, freezeAt, frozen: !!freezeAt && Date.now() >= Date.parse(freezeAt)};
+}
+
 // ===== Tab: Multiple internazionali (oggi + storico) =====
 async function viewIntl(){
   const v = $('#view');
   v.innerHTML = `<h2>🌍 Multiple internazionali</h2><div class="note">Combinano i segnali più forti di campionati diversi (Serie A, Premier, La Liga, Bundesliga, Ligue 1).</div><div id="list">${loading()}</div>`;
-  const [im, g, sum, mg] = await Promise.all([
-    api('international-multiples'),
+  const [fast, g, sum, mg] = await Promise.all([
+    fastInternational(),
     api('multigoal-preview', {mode:'international', allowProvider:0}),
     api('international-multiples-summary', null, 300000),
     api('multigoal-history', {refresh:0}, 300000)
   ]);
   if (S.tab !== 'intl') return;
   let html = '';
-  // Oggi
-  const d = im.ok && im.data;
+  // Oggi: multipla internazionale "veloce" costruita come nell'app
   html += `<h3>Multipla internazionale</h3>`;
-  if (d && d.available){
-    const st = multipleStatus(d);
-    html += multipleCard('Multipla internazionale 3X · 3 partite', d.multipla3, st) + multipleCard('Multipla internazionale 5X · 5 partite', d.multipla5, st);
-  } else {
-    html += `<div class="note">⚠️ ${esc((d && d.reason) || 'Multipla internazionale non disponibile in questo momento.')} La prossima comparirà quando ci saranno abbastanza partite con un segnale forte nei 5 campionati.</div>`;
-    const part = d && d.multipla3 && (d.multipla3.selections||[]).length ? d.multipla3 : null;
-    if (part) html += `<div class="card"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">Multipla incompleta · ${part.selections.length} partite su 3</b><span class="tag">NON VALIDA</span></div>${selectionsList(part.selections)}</div>`;
-  }
+  if (fast.selections.length){
+    const st = fast.frozen ? {txt:'❄️ CONGELATA', cls:'frozen'} : {txt:'PROVVISORIA', cls:'prov'};
+    html += multipleCard('Multipla internazionale 3X · 3 partite', {ready:true, selections:fast.selections.slice(0,3)}, st)
+      + multipleCard(`Multipla internazionale 5X · ${Math.min(5, fast.selections.length)} partite`, {ready:true, selections:fast.selections.slice(0,5)}, st)
+      + `<div class="note">Per ogni campionato si prende la prima giornata di gara da oggi e, in quella, il pronostico con la percentuale più alta. La 3X usa i 3 migliori (sempre 3 campionati diversi), la 5X tutti e 5.${fast.freezeAt ? ` Si congela il ${dmy(fast.freezeAt)} alle ${hm(fast.freezeAt)}, 4 ore prima della prima partita.` : ''}</div>`;
+  } else html += `<div class="empty">Multipla internazionale non disponibile in questo momento.</div>`;
   html += `<h3>Multigol internazionale</h3>`;
   const gd = g.ok && g.data;
   const mgs = gd ? [[gd.multigol3,'Multigol 3X · 3 partite'],[gd.multigol5,'Multigol 5X · 5 partite'],[gd.multigol10,'Multigol 10X · 10 partite']].filter(x => x[0]) : [];
