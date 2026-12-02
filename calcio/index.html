@@ -176,6 +176,7 @@ const LEAGUES = [
   {key:'champions-league', name:'Champions League', country:'UEFA', short:'Champions', domestic:false},
   {key:'europa-league', name:'Europa League', country:'UEFA', short:'Europa League', domestic:false},
   {key:'conference-league', name:'Conference League', country:'UEFA', short:'Conference', domestic:false},
+  {key:'internazionali', name:'Multiple internazionali', country:'', short:'Multiple internazionali', domestic:false, intl:true},
 ];
 
 // ===== Stato =====
@@ -407,7 +408,7 @@ function multipleCard(title, mult, status){
 }
 async function viewMultiple(){
   const v = $('#view'), lg = L();
-  v.innerHTML = `<h2>Multiple ${lg.domestic?esc(lg.name):'internazionali'}</h2><div id="list">${loading()}</div>`;
+  v.innerHTML = `<h2>${lg.intl ? 'Multiple internazionali' : 'Multiple ' + esc(lg.name)}</h2><div id="list">${loading()}</div>`;
   let html = '';
   if (lg.domestic){
     const dm = await api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000);
@@ -424,7 +425,34 @@ async function viewMultiple(){
     html += `<h3>Multigol</h3>`;
     if (g.ok && g.data && g.data.available) html += multipleCard('Multigol 3X · 3 partite', g.data.multigol3) + multipleCard('Multigol 5X · 5 partite', g.data.multigol5);
     else html += `<div class="empty">Multigol non disponibile per questa giornata.</div>`;
+  } else if (!lg.intl) {
+    // Coppa: multiple del prossimo giorno di gara
+    const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
+    let next = null;
+    for (let i = 0; i <= 21 && !next; i++){
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const r = await api('matches', {date:ymd(d), leagueName:lg.name, countryName:lg.country, season:SEASON, limit:100}, 600000);
+      if (r.ok && r.data && (r.data.data||[]).length) next = ymd(d);
+    }
+    if (S.tab !== 'multiple' || lg.key !== S.league) return;
+    if (!next) html += '<div class="empty">Nessuna partita di questa coppa nelle prossime tre settimane.</div>';
+    else {
+      const r = await api('matchday-picks', Object.assign({date:next, refresh:0}, base));
+      const mu = r.ok && r.data && r.data.multiples;
+      const st = multipleStatus(mu);
+      html += `<h3>${new Date(next+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'})}</h3>`;
+      if (mu && mu.available && (mu.multipla3 || mu.multipla5)) html += multipleCard('Multipla 3X · 3 partite', mu.multipla3, st) + multipleCard('Multipla 5X · 5 partite', mu.multipla5, st);
+      else html += '<div class="empty">Le multiple di questa coppa compaiono pochi giorni prima delle partite.</div>';
+    }
   } else {
+    // Multipla internazionale: un segnale per ogni campionato
+    const im = await api('international-multiples');
+    const d = im.ok && im.data;
+    html += `<h3>Multipla internazionale</h3>`;
+    if (d && d.available){
+      const st = multipleStatus(d);
+      html += multipleCard('Multipla internazionale 3X · 3 partite', d.multipla3, st) + multipleCard('Multipla internazionale 5X · 5 partite', d.multipla5, st);
+    } else html += `<div class="empty">${esc((d && d.reason) || 'Multipla internazionale non disponibile in questo momento')}.<br>La prossima comparirà quando ci saranno abbastanza partite con un segnale forte nei 5 campionati.</div>`;
     const g = await api('multigoal-preview', {mode:'international', allowProvider:0});
     html += `<h3>Multigol internazionale</h3>`;
     if (g.ok && g.data && g.data.available) html += multipleCard('Multigol 3X · 3 partite', g.data.multigol3) + multipleCard('Multigol 5X · 5 partite', g.data.multigol5) + multipleCard('Multigol 10X · 10 partite', g.data.multigol10);
@@ -473,7 +501,7 @@ async function cupDates(lg){
 }
 async function viewStorico(){
   const v = $('#view'), lg = L();
-  v.innerHTML = `<h2>Storico ${lg.domestic ? esc(lg.name) : 'coppe e internazionali'}</h2><div id="list">${loading()}</div>`;
+  v.innerHTML = `<h2>Storico ${esc(lg.name)}</h2><div id="list">${loading()}</div>`;
   const mgReq = api('multigoal-history', {refresh:0}, 300000);
   let html = '';
   if (lg.domestic){
@@ -505,8 +533,8 @@ async function viewStorico(){
       recs.forEach(r => { (byRound[r.round] = byRound[r.round] || {})[r.eventCount] = Object.assign({}, r.accumulator, {result:r.result}); });
       html += Object.keys(byRound).sort((a,b) => b - a).map(rd => histCard(`Giornata ${rd}`, [3,5].filter(n => byRound[rd][n]).map(n => ({n:n+'X', m:byRound[rd][n]})))).join('');
     } else html += '<div class="empty">Nessun Multigol archiviato per questo campionato.</div>';
-  } else {
-    // 1) Multiple della singola coppa (per data)
+  } else if (!lg.intl) {
+    // Multiple della singola coppa (per data)
     const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
     const own = await api('multiples-summary', base, 300000);
     const od = own.ok && own.data;
@@ -525,12 +553,14 @@ async function viewStorico(){
       return histCard(t, [{n:'3X', m:mu.multipla3}, {n:'5X', m:mu.multipla5}]);
     }).join('');
     html += cards || '<div class="empty">Nessuna multipla archiviata per questa coppa.</div>';
-    // 2) Multiple e Multigol internazionali (miste: uguali per tutte le coppe)
+  } else {
+    // Multiple internazionali (una partita per campionato) + Multigol internazionali
     const [sum, mg] = await Promise.all([api('international-multiples-summary', null, 300000), mgReq]);
     const sd = sum.ok && sum.data;
-    html += `<h3 style="margin-top:28px">Multiple internazionali (miste)</h3><div class="note">Queste combinano partite di campionati e coppe diverse, per questo sono uguali in Champions, Europa League e Conference.</div><div class="sumgrid">${sumCard('Multiple 3X', sd && sd.multipla3)}${sumCard('Multiple 5X', sd && sd.multipla5)}</div>`;
+    html += `<h3>Multiple internazionali</h3><div class="sumgrid">${sumCard('Multipla internazionale 3X', sd && sd.multipla3)}${sumCard('Multipla internazionale 5X', sd && sd.multipla5)}</div>
+      <div class="note">Il server conserva per ora solo il riepilogo delle multiple internazionali, non il dettaglio partita per partita.</div>`;
     const recs = ((mg.ok && mg.data && mg.data.records) || []).filter(r => r.mode === 'international');
-    html += `<h3>Multigol internazionale (misto)</h3>`;
+    html += `<h3>Multigol internazionali</h3>`;
     if (recs.length){
       html += `<div class="sumgrid" style="grid-template-columns:1fr 1fr 1fr">${sumCard('3X', sumFromRecords(recs,3))}${sumCard('5X', sumFromRecords(recs,5))}${sumCard('10X', sumFromRecords(recs,10))}</div>`;
       const byDate = {};
@@ -616,7 +646,7 @@ $('#view').addEventListener('click', e => { const c = e.target.closest('[data-ma
 // ===== Navigazione =====
 const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple, storico:viewStorico};
 function drawLeagues(){
-  $('#leagues').innerHTML = LEAGUES.map(l => `<button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':'🏆 '}${esc(l.short)}</button>`).join('');
+  $('#leagues').innerHTML = LEAGUES.map(l => `<button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':(l.intl?'🌍 ':'🏆 ')}${esc(l.short)}</button>`).join('');
   fitWidth();
 }
 // La pagina è larga quanto la riga dei campionati (da Serie A a Conference)
@@ -641,6 +671,11 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
   $('#leagues').style.display = S.tab === 'live' ? 'none' : '';
   if (S.tab !== 'live') clearInterval(S.liveTimer);
+  if (L().intl && ['partite','classifica','pronostici'].includes(S.tab)){
+    $('#view').innerHTML = `<h2>🌍 Multiple internazionali</h2><div class="empty">Qui trovi solo le multiple e i Multigol internazionali, che combinano partite di campionati diversi.<br><br>
+      <button class="btn" onclick="S.tab='multiple';save();render()">🧩 Multiple di oggi</button> <button class="btn" onclick="S.tab='storico';save();render()">📜 Storico</button></div>`;
+    return;
+  }
   (VIEWS[S.tab] || viewPartite)();
 }
 drawLeagues();
