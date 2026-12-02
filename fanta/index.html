@@ -218,7 +218,8 @@ function compute(raw){
   // formazioni aggiunte a mano per le partite che su Highlightly non le hanno
   const idx = {};
   ok.filter(m => !m.eo).forEach(m => Object.entries(m.p).forEach(([id, x]) => {
-    const t = x[0] === 'h' ? m.h : m.a; (idx[t] = idx[t] || {})[id] = m.n[id];
+    const t = x[0] === 'h' ? m.h : m.a; const T = (idx[t] = idx[t] || {}); const pv = T[id];
+    T[id] = pv ? (pv[0].includes(m.n[id][0]) ? pv : [pv[0] + ' | ' + m.n[id][0], pv[1] || m.n[id][1]]) : [m.n[id][0], m.n[id][1]];
   }));
   const extraMiss = [];
   const resolve = (team, name) => {
@@ -238,7 +239,7 @@ function compute(raw){
       [['st',1,0],['in',0,1]].forEach(([k, st, inn]) => ((x[sd] && x[sd][k]) || []).forEach(name => {
         const hit = resolve(team, name); if (!hit){ extraMiss.push(name + ' (' + team + ')'); return; }
         const [id, info] = hit, o = m.p[id] || [sd,0,0,0,0,0,0,0];
-        np[id] = [sd, st, inn, o[3], o[4], o[5], o[6], o[7]]; nn[id] = info;
+        np[id] = [sd, st, inn, o[3], o[4], o[5], o[6], o[7]]; nn[id] = [info[0].split(' | ').pop(), info[1]];
       }));
     });
     Object.keys(m.p).forEach(id => { if (!np[id]){ np[id] = m.p[id]; nn[id] = m.n[id]; } });
@@ -253,7 +254,7 @@ function compute(raw){
       const team = x[0] === 'h' ? m.h : m.a;
       const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, games:{}});
       if (m.n[id][1]) q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
-      if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; q.name = m.n[id][0]; }
+      if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; if (!/Ã/.test(m.n[id][0])) q.name = m.n[id][0]; }
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
       if (played){ q.pres++; if (x[1]) q.st++; }
