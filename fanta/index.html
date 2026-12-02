@@ -61,6 +61,8 @@ details.fxs summary::-webkit-details-marker{display:none}
 .tag.v3{background:rgba(147,161,186,.14);color:var(--muted)}
 .tag.v0{background:rgba(255,107,107,.16);color:var(--red)}
 .tag.dub{background:rgba(255,162,76,.16);color:var(--orange)}
+.rb{display:inline-block;min-width:22px;text-align:center;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:6px;color:#fff}
+.rb.P{background:#F59E0B}.rb.D{background:#16A34A}.rb.C{background:#2563EB}.rb.A{background:#DC2626}
 .star{flex:none;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 2px;line-height:1;filter:grayscale(1);opacity:.45}
 .star.on{filter:none;opacity:1}
 .why{font-size:12.5px;margin-top:5px;color:var(--text)}
@@ -374,7 +376,7 @@ $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 function plCard(q){
   const o = q.o, s = q.inj;
   const vs = o ? `${o.home ? '🏠' : '✈️'} vs ${tlogo(o.vs)} ${esc(o.vs)} · ${day(o.f.date)}` : 'Nessuna partita in questa giornata';
-  const stats = `Titolare <b>${q.st5}</b> su ${q.n5} · ${q.g} gol · ${q.a} assist${q.y?` · 🟨 ${q.y}`:''}${q.r?` · 🟥 ${q.r}`:''}`;
+  const stats = `Titolare <b>${q.st5}</b> su ${q.n5} · presenze ${q.pres}`;
   let why = '';
   if (s && (s.s === 'out' || s.s === 'squal')) why = `<span style="color:var(--red)">${s.s==='squal'?'🟥':'🔴'} ${esc(s.m)}${s.r?' · rientro: '+esc(s.r):''}</span>`;
   else {
@@ -382,8 +384,7 @@ function plCard(q){
     if (s && s.s === 'dubbio') bits.push(`<span style="color:var(--orange)">🟠 ${esc(s.m)}</span>`);
     if (s && s.s === 'ok') bits.push(`<span style="color:var(--mint)">🟢 ${esc(s.m)}</span>`);
     if (o){
-      if (q.role === 'P' || q.role === 'D') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
-      else bits.push(`Gol attesi della squadra <b>${f1(o.x)}</b>${q.g5||q.a5?` · ultime 5: ${q.g5} gol, ${q.a5} assist`:''}`);
+      if (q.role === 'P') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
     }
     if (q.virt) bits.push('nessuna presenza in questa stagione');
     else if (!q.sq5) bits.push('non convocato nelle ultime 5 partite');
@@ -394,8 +395,9 @@ function plCard(q){
   return `<div class="card"><div class="pl">
     <div class="sc v${q.v}">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div>
     <div class="main">
-      <div class="nm">${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag">${q.role}</span> <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
+      <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
+      ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>` : ''}
       ${why?`<div class="why">${why}</div>`:''}
     </div>
     <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
@@ -413,6 +415,7 @@ function fixturesHtml(){
 // ---------- moduli Fantacalcio (Classic) ----------
 const MODS = ['3-4-3','3-5-2','4-3-3','4-4-2','4-5-1','5-3-2','5-4-1'];
 const ROSA = {P:3, D:8, C:8, A:6};
+const RNAME = {P:'Portiere', D:'Difensore', C:'Centrocampista', A:'Attaccante'};
 function bestXI(L, mod){
   const [d, c, a] = mod.split('-').map(Number);
   const ok = L.filter(q => q.v !== 0);
@@ -497,7 +500,7 @@ function viewFormazione(){
   }
   // panchina
   const bench = L.filter(q => !inXi.has(q.id)).sort((a,b) => RO[a.role] - RO[b.role] || (b.v?1:0) - (a.v?1:0) || b.score - a.score);
-  h += `<h3>🪑 Panchina (in ordine)</h3><div class="card">` + (bench.length ? bench.map((q, n) => `<div class="ev" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted);min-width:18px">${n+1}</small><span class="tag">${q.role}</span><span style="flex:1">${tlogo(q.team)} ${esc(shortName(q))}${q.inj && q.inj.s !== 'ok' ? ` <small style="color:var(--red)">${q.inj.s==='squal'?'🟥':q.inj.s==='dubbio'?'🟠':'🔴'}</small>` : ''}</span><b class="tag v${q.v}">${q.v===0?'—':q.score}</b></div>`).join('') : '<div class="why" style="color:var(--muted)">Nessuno in panchina.</div>') + `</div>`;
+  h += `<h3>🪑 Panchina (in ordine)</h3><div class="card">` + (bench.length ? bench.map((q, n) => `<div class="ev" style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><small style="color:var(--muted);min-width:18px">${n+1}</small><span class="rb ${q.role}">${q.role}</span><span style="flex:1">${tlogo(q.team)} ${esc(shortName(q))}${q.inj && q.inj.s !== 'ok' ? ` <small style="color:var(--red)">${q.inj.s==='squal'?'🟥':q.inj.s==='dubbio'?'🟠':'🔴'}</small>` : ''}</span><b class="tag v${q.v}">${q.v===0?'—':q.score}</b></div>`).join('') : '<div class="why" style="color:var(--muted)">Nessuno in panchina.</div>') + `</div>`;
   const cnt = r => L.filter(q => q.role === r).length;
   h += `<div class="note" style="font-size:12.5px">Rosa: ${['P','D','C','A'].map(r => `${r} <b style="color:${cnt(r)===ROSA[r]?'var(--mint)':'var(--text)'}">${cnt(r)}</b>/${ROSA[r]}`).join(' · ')}<br>Il punteggio della formazione è la media dei punteggi dei tuoi 11 titolari (da 0 a 100).</div>`;
   $('#view').innerHTML = h;
