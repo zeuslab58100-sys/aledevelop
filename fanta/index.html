@@ -151,11 +151,12 @@ function summarize(id, round, ev, lu){
 
 async function loadAll(){
   const prog = (d, t) => { const b = $('#bar'); if (b) b.style.width = Math.round(d/t*100) + '%'; const c = $('#pct'); if (c) c.textContent = d + ' / ' + t + ' partite'; };
-  const [dm, st, inj, extra] = await Promise.all([
+  const [dm, st, inj, extra, ruoli] = await Promise.all([
     api('default-matchday', BASE),
     api('standings', BASE),
     fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]})),
-    fetch('formazioni-extra.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({partite:{}}))
+    fetch('formazioni-extra.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({partite:{}})),
+    fetch('ruoli.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({ruoli:{}}))
   ]);
   const R = Number(dm.round);
   const next = await api('matchday-picks', Object.assign({round:R, historicalSeason:2025, refresh:0}, BASE));
@@ -188,7 +189,7 @@ async function loadAll(){
     s.d = m.d; matches.push(s);
     prog(++done, ids.length);
   });
-  return {R, next, st, inj, extra, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
+  return {R, next, st, inj, extra, ruoli, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
 }
 
 // ---------- calcoli ----------
@@ -268,6 +269,7 @@ function compute(raw){
   Object.values(P).forEach(q => {
     const tp = Object.entries(q.pos).sort((a,b)=>b[1]-a[1])[0]; if (!tp) return;
     q.role = roleOf(tp[0]);
+    const fix = raw.ruoli && raw.ruoli.ruoli && raw.ruoli.ruoli[q.id]; if (fix && fix.r) q.role = fix.r;
     const tg = teamGames[q.team] || []; const last5 = tg.slice(-5);
     let st5 = 0, in5 = 0, inSquad = 0;
     last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
@@ -343,7 +345,7 @@ function plCard(q){
   return `<div class="card"><div class="pl">
     <div class="sc v${q.v}">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div>
     <div class="main">
-      <div class="nm">${tlogo(q.team)} ${esc(q.name)} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
+      <div class="nm">${tlogo(q.team)} ${esc(q.name)} <span class="tag">${q.role}</span> <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
       ${why?`<div class="why">${why}</div>`:''}
     </div>
@@ -361,15 +363,16 @@ function fixturesHtml(){
 
 function render(){
   if (!D) return;
-  let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : q.role === S.role);
+  let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : (S.q ? true : q.role === S.role));
   if (S.team) L = L.filter(q => q.team === S.team);
   if (S.q) L = L.filter(q => norm(q.name).includes(S.q));
-  L.sort((a,b) => (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
+  const RO = {P:0,D:1,C:2,A:3};
+  L.sort((a,b) => (S.role === '*' ? RO[a.role] - RO[b.role] : 0) || (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
   let html = '';
   html += `<div class="note" style="padding:12px 4px 2px;text-align:left">Consigli per la <b style="color:var(--text)">${D.R}ª giornata</b> di Serie A. Punteggio da 0 a 100: più è alto, più conviene schierarlo.</div>`;
   html += `<div class="leg"><span class="tag v1">✅ 70+ Schieralo</span><span class="tag v2">🤔 50–69 Ballottaggio</span><span class="tag v3">❌ sotto 50 Panchina</span><span class="tag v0">🔴 Infortunato / 🟥 Squalificato</span></div>`;
   html += fixturesHtml();
-  const title = S.role === '*' ? '⭐ La mia rosa' : ROLES.find(r => r[0] === S.role)[1];
+  const title = S.role === '*' ? '⭐ La mia rosa' : S.q ? 'Risultati della ricerca (tutti i ruoli)' : ROLES.find(r => r[0] === S.role)[1];
   html += `<h3>${esc(title)}${S.team?' · '+esc(S.team):''} <span style="text-transform:none;font-weight:500">(${L.length})</span></h3>`;
   if (!L.length){
     html += S.role === '*' ? `<div class="card note">Non hai ancora giocatori nella tua rosa.<br>Tocca la ⭐ accanto a un giocatore per aggiungerlo: così qui vedi subito chi schierare tra i tuoi.</div>` : `<div class="card note">Nessun giocatore trovato.</div>`;

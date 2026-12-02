@@ -1,0 +1,6 @@
+{
+  "nota": "Correzioni del ruolo quando Highlightly lo segna diverso dal Fantacalcio. Chiave = codice giocatore Highlightly.",
+  "ruoli": {
+    "1382500": {"r": "D", "n": "Mërgim Vojvoda (Udinese)"}
+  }
+}
