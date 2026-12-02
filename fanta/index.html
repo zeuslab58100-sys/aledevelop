@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chi schiero? – Consigli Fantacalcio giornata per giornata</title>
+<meta name="description" content="Chi schierare al Fantacalcio questa giornata di Serie A: consigli per portieri, difensori, centrocampisti e attaccanti calcolati dalle statistiche, con infortunati, squalificati e gol attesi. Gratis.">
+<meta name="theme-color" content="#07111F">
+<link rel="canonical" href="https://zeuslab58100-sys.github.io/aledevelop/fanta/">
+<style>
+:root{
+  --bg:#07111F; --card:#121B2D; --card2:#18243A; --line:#24324C;
+  --text:#EAF0FA; --muted:#93A1BA; --primary:#22C55E; --primary2:#16A34A;
+  --mint:#66D9A6; --blue:#67A7FF; --gold:#FFC857; --red:#FF6B6B; --orange:#FFA24C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--mint)}
+button{font-family:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:900;background:rgba(7,17,31,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0 8px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--primary);display:grid;place-items:center;font-size:21px;flex:none}
+.brand h1{margin:0;font-size:18px;letter-spacing:.3px}
+.brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;padding:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#04120A;font-weight:700}
+.chip small{opacity:.75;font-weight:500}
+.tools{display:flex;gap:8px;padding:0 0 10px}
+.tools input,.tools select{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 10px;font-size:14px}
+.tools select{flex:0 1 160px}
+h3{font-size:13px;margin:18px 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.note{color:var(--muted);font-size:13.5px;text-align:center;padding:22px 10px;line-height:1.5}
+.spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:s .8s linear infinite;margin:0 auto 10px}
+@keyframes s{to{transform:rotate(360deg)}}
+.prog{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;max-width:260px;margin:10px auto 0}
+.prog i{display:block;height:100%;background:var(--primary);width:0;transition:width .2s}
+img.tl{width:18px;height:18px;object-fit:contain;vertical-align:-4px}
+/* partite */
+.fx{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:14px}
+.fx .h{text-align:right}.fx .vs{color:var(--muted);font-size:12px;text-align:center}
+.fxm{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.fxm b{color:var(--text)}
+details.fxs summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.fxs summary::-webkit-details-marker{display:none}
+/* giocatori */
+.pl{display:flex;gap:10px;align-items:flex-start}
+.sc{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--card2)}
+.sc.v1{background:rgba(34,197,94,.18);color:var(--primary)}
+.sc.v2{background:rgba(255,200,87,.16);color:var(--gold)}
+.sc.v3{background:rgba(147,161,186,.14);color:var(--muted)}
+.sc.v0{background:rgba(255,107,107,.16);color:var(--red);font-size:20px}
+.pl .main{flex:1;min-width:0}
+.pl .nm{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl .sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+.tag{font-size:11.5px;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted);white-space:nowrap;font-weight:600}
+.tag.v1{background:rgba(34,197,94,.18);color:var(--primary)}
+.tag.v2{background:rgba(255,200,87,.16);color:var(--gold)}
+.tag.v3{background:rgba(147,161,186,.14);color:var(--muted)}
+.tag.v0{background:rgba(255,107,107,.16);color:var(--red)}
+.tag.dub{background:rgba(255,162,76,.16);color:var(--orange)}
+.star{flex:none;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 2px;line-height:1;filter:grayscale(1);opacity:.45}
+.star.on{filter:none;opacity:1}
+.why{font-size:12.5px;margin-top:5px;color:var(--text)}
+.leg{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.more{display:block;width:100%;margin:4px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-size:14px}
+#paypal,#caffe{position:relative;z-index:0;isolation:isolate}
+.legal{font-size:12px;color:var(--muted);line-height:1.55;border-top:1px solid var(--line);margin-top:22px;padding:14px 0 40px}
+.legal b{color:var(--text)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">⚽</div>
+      <div class="brand"><h1>Chi schiero?</h1><p id="sub">Consigli Fantacalcio · Serie A</p></div>
+    </div>
+    <div class="row" id="roles"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Cerca un giocatore…" autocomplete="off">
+      <select id="team"><option value="">Tutte le squadre</option></select>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"><div class="note"><div class="spin"></div>Carico i dati delle giornate…<div class="prog"><i id="bar"></i></div><div id="pct" style="margin-top:6px;font-size:12px"></div></div></main>
+
+<div class="wrap">
+  <div class="card" id="caffe" style="margin-top:22px;text-align:center">
+    <h2 style="margin:4px 0 6px;font-size:19px">☕ Ti è stato utile?</h2>
+    <div style="color:var(--muted);font-size:14px">L'app è gratis. Se vuoi, offrimi un caffè!</div>
+    <div class="row" id="amts" style="justify-content:center;margin:12px 0 10px"></div>
+    <div id="paypal" style="max-width:340px;margin:0 auto"></div>
+    <div id="ppMsg" style="color:var(--muted);font-size:13px;margin-top:6px"></div>
+  </div>
+  <div class="legal">
+    <h2 style="font-size:14px;color:var(--text);margin:0 0 6px">Come funziona</h2>
+    Per ogni giocatore di <b>Serie A</b> guardiamo se è stato <b>titolare</b> nelle ultime 5 partite, quanti <b>gol</b> e <b>assist</b> ha fatto, i <b>cartellini</b> presi e quanto è facile la prossima partita (<b>gol attesi</b> della sua squadra e probabilità di <b>porta inviolata</b>). Togliamo <b>infortunati</b> e <b>squalificati</b>. Il risultato è un punteggio da 0 a 100: più è alto, più conviene schierarlo.<br><br>
+    <b>Sono consigli statistici automatici</b>, non i voti ufficiali del Fantacalcio: aiutano a decidere, non garantiscono nulla. Infortunati e squalificati sono aggiornati dalle notizie sportive e potrebbero cambiare all'ultimo momento: controlla sempre le formazioni ufficiali.<br><br>
+    Altre app su <a href="../">AleDevelop</a> · Statistiche partite su <a href="../calcio/">PREDICT</a>
+  </div>
+</div>
+
+<script>
+const API = 'https://predict-backend-dvgr.onrender.com/api/football/';
+const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
+const LS = 'fs1-';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
+const lsGet = k => { try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(_){ return null; } };
+const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(_){} };
+async function api(path, params){
+  const u = API + path + (params ? '?' + new URLSearchParams(params) : '');
+  const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json();
+}
+async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:n}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
+
+const ROLES = [['P','Portieri'],['D','Difensori'],['C','Centrocampisti'],['A','Attaccanti'],['*','⭐ La mia rosa']];
+const S = {role:'A', q:'', team:'', shown:25, mine: new Set(lsGet('mine') || [])};
+let D = null; // dati calcolati
+
+// ---------- riassunto compatto di una partita ----------
+function summarize(id, round, ev, lu){
+  const p = {}, n = {};
+  const side = {};
+  ['homeTeam','awayTeam'].forEach((k,i) => {
+    const t = lu[k]; if (!t) return; side[t.name] = i ? 'a' : 'h';
+    (t.initialLineup || []).flat().forEach(x => { p[x.id] = [i?'a':'h',1,0,0,0,0,0,0]; n[x.id] = [x.name, x.position]; });
+    (t.substitutes || []).forEach(x => { p[x.id] = [i?'a':'h',0,0,0,0,0,0,0]; n[x.id] = [x.name, x.position]; });
+  });
+  // [lato, titolare, entrato, gol, assist, gialli, rossi, rigori sbagliati]
+  (ev || []).forEach(e => {
+    const a = p[e.playerId];
+    if (e.type === 'Substitution'){ const inn = p[e.assistingPlayerId]; if (inn) inn[2] = 1; return; }
+    if (!a) return;
+    if (e.type === 'Goal' || e.type === 'Penalty'){ a[3]++; if (e.type === 'Goal' && p[e.assistingPlayerId]) p[e.assistingPlayerId][4]++; }
+    else if (e.type === 'Yellow Card') a[5]++;
+    else if (e.type === 'Red Card') a[6]++;
+    else if (e.type === 'Missed Penalty') a[7]++;
+  });
+  return {id, r:round, h:lu.homeTeam && lu.homeTeam.name, a:lu.awayTeam && lu.awayTeam.name, p, n};
+}
+
+async function loadAll(){
+  const prog = (d, t) => { const b = $('#bar'); if (b) b.style.width = Math.round(d/t*100) + '%'; const c = $('#pct'); if (c) c.textContent = d + ' / ' + t + ' partite'; };
+  const [dm, st, inj] = await Promise.all([
+    api('default-matchday', BASE),
+    api('standings', BASE),
+    fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]}))
+  ]);
+  const R = Number(dm.round);
+  const next = await api('matchday-picks', Object.assign({round:R, historicalSeason:2025, refresh:0}, BASE));
+  // id delle partite già giocate
+  const ids = [];
+  const rounds = []; for (let r = 1; r < R; r++) rounds.push(r);
+  await pool(rounds, 4, async r => {
+    let list = lsGet('r-' + r);
+    if (!list){
+      try{ const x = await api('matchday-picks', Object.assign({round:r, historicalSeason:2025, refresh:0}, BASE));
+        list = (x.picks || []).map(m => [m.matchId, m.date]);
+        if (list.length >= 10) lsSet('r-' + r, list);
+      }catch(_){ list = []; }
+    }
+    list.forEach(([id, d]) => ids.push({id, r, d}));
+  });
+  let done = 0; prog(0, ids.length);
+  const matches = [];
+  await pool(ids, 6, async m => {
+    let s = lsGet('m-' + m.id);
+    if (!s || (s.miss && Date.now() - s.t > 6*3600e3)){
+      try{
+        const [ev, lu] = await Promise.all([api('events/' + m.id).catch(() => []), api('lineups/' + m.id).catch(() => null)]);
+        if (lu && lu.homeTeam && (lu.homeTeam.initialLineup || []).length){ s = summarize(m.id, m.r, ev, lu); lsSet('m-' + m.id, s); }
+        else { s = {id:m.id, r:m.r, miss:1, t:Date.now()}; lsSet('m-' + m.id, s); }
+      }catch(_){ s = {id:m.id, r:m.r, miss:1, t:Date.now()}; }
+    }
+    s.d = m.d; matches.push(s);
+    prog(++done, ids.length);
+  });
+  return {R, next, st, inj, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
+}
+
+// ---------- calcoli ----------
+function roleOf(pos){ pos = String(pos||'').toLowerCase(); if (pos.startsWith('goal')) return 'P'; if (pos.startsWith('def')) return 'D'; if (pos.startsWith('mid')) return 'C'; return 'A'; }
+function poisson0(l){ return Math.exp(-l); }
+
+function compute(raw){
+  const teams = {};
+  (raw.st.standings || []).forEach(t => { teams[t.team.name] = {id:t.team.id, logo:t.team.logo, pl:t.played||1, gf:t.goalsFor, ga:t.goalsAgainst, pos:t.position}; });
+  const tl = Object.values(teams); const L = tl.reduce((s,t)=>s+t.gf,0) / Math.max(1, tl.reduce((s,t)=>s+t.pl,0));
+  // prossime partite
+  const fixtures = (raw.next.picks || []).map(m => {
+    const H = teams[m.homeTeam.name] || {pl:1,gf:L,ga:L}, A = teams[m.awayTeam.name] || {pl:1,gf:L,ga:L};
+    const xh = Math.min(3.5, Math.max(0.3, L * (H.gf/H.pl/L) * (A.ga/A.pl/L) * 1.1));
+    const xa = Math.min(3.5, Math.max(0.3, L * (A.gf/A.pl/L) * (H.ga/H.pl/L) * 0.9));
+    return {id:m.matchId, date:m.date, h:m.homeTeam.name, a:m.awayTeam.name, hl:m.homeTeam.logo, al:m.awayTeam.logo, xh, xa, csh:poisson0(xa), csa:poisson0(xh), pick:m.pick};
+  }).sort((a,b) => new Date(a.date) - new Date(b.date));
+  const opp = {};
+  fixtures.forEach(f => {
+    opp[f.h] = {f, home:true, vs:f.a, x:f.xh, xo:f.xa, cs:f.csh, avg:(teams[f.h]||{gf:L,pl:1}).gf/(teams[f.h]||{pl:1}).pl};
+    opp[f.a] = {f, home:false, vs:f.h, x:f.xa, xo:f.xh, cs:f.csa, avg:(teams[f.a]||{gf:L,pl:1}).gf/(teams[f.a]||{pl:1}).pl};
+  });
+  // partite per squadra, in ordine di data
+  const ok = raw.matches.filter(m => !m.miss).sort((a,b) => new Date(a.d) - new Date(b.d));
+  const teamGames = {};
+  ok.forEach(m => { (teamGames[m.h] = teamGames[m.h] || []).push(m); (teamGames[m.a] = teamGames[m.a] || []).push(m); });
+  // giocatori
+  const P = {};
+  ok.forEach(m => {
+    Object.entries(m.p).forEach(([id, x]) => {
+      const team = x[0] === 'h' ? m.h : m.a;
+      const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, games:{}});
+      q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
+      if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; q.name = m.n[id][0]; }
+      const played = x[1] || x[2];
+      q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
+      if (played){ q.pres++; if (x[1]) q.st++; }
+      q.g += x[3]; q.a += x[4]; q.y += x[5]; q.r += x[6]; q.pm += x[7];
+    });
+  });
+  // infortunati
+  const injByTeam = {}; const injUsed = new Set();
+  (raw.inj.giocatori || []).forEach((g, i) => { g._i = i; (injByTeam[g.t] = injByTeam[g.t] || []).push(g); });
+  const list = [];
+  Object.values(P).forEach(q => {
+    q.role = roleOf(Object.entries(q.pos).sort((a,b)=>b[1]-a[1])[0][0]);
+    const tg = teamGames[q.team] || []; const last5 = tg.slice(-5);
+    let st5 = 0, in5 = 0, inSquad = 0;
+    last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
+    q.st5 = st5; q.in5 = in5; q.n5 = last5.length;
+    if (!inSquad) return; // non più in rosa
+    q.g5 = 0; q.a5 = 0; last5.forEach(m => { const x = m.p[q.id]; if (x){ q.g5 += x[3]; q.a5 += x[4]; } });
+    // stato da notizie
+    const nn = norm(q.name), first = nn.split(' ')[0] || '';
+    const hit = (injByTeam[q.team] || []).find(g => norm(g.n).split(' ').every(t => nn.includes(t)) && (!g.i || first.startsWith(g.i.toLowerCase())));
+    if (hit){ q.inj = hit; injUsed.add(hit._i); }
+    list.push(q);
+  });
+  // punteggio
+  list.forEach(q => {
+    const o = opp[q.team];
+    let pt = q.n5 ? Math.min(1, (q.st5 + 0.35*q.in5) / q.n5) : 0;
+    const stato = q.inj ? q.inj.s : 'ok';
+    if (stato === 'dubbio') pt *= 0.5;
+    if (stato === 'out' || stato === 'squal' || !o) pt = 0;
+    q.pt = pt;
+    const pr = q.pres + 1;
+    const att = o ? Math.max(0.5, Math.min(1.8, o.x / Math.max(0.4, o.avg))) : 1;
+    let b = (q.g/pr)*3*att + (q.a/pr)*1*att - (q.y/pr)*0.5 - (q.r/pr)*1;
+    if (q.role === 'P' && o) b += o.cs*1 - o.xo*1;
+    if (q.role === 'D' && o) b += o.cs*0.5;
+    q.bonus = b; q.o = o;
+  });
+  ['P','D','C','A'].forEach(R => {
+    const g = list.filter(q => q.role === R && q.pt > 0).sort((a,b) => a.bonus - b.bonus);
+    g.forEach((q,i) => { q.pct = g.length > 1 ? i/(g.length-1) : .5; });
+  });
+  list.forEach(q => {
+    q.score = q.pt > 0 ? Math.round(100 * q.pt * (0.45 + 0.55*(q.pct||0))) : 0;
+    const s = q.inj ? q.inj.s : 'ok';
+    q.v = (s === 'out' || s === 'squal' || !q.o) ? 0 : q.score >= 70 ? 1 : q.score >= 50 ? 2 : 3;
+  });
+  const injMissing = (raw.inj.giocatori || []).filter(g => !injUsed.has(g._i) && g.s !== 'ok');
+  return {R:raw.R, teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
+}
+
+// ---------- vista ----------
+const tlogo = t => D.teams[t] ? `<img class="tl" src="${esc(D.teams[t].logo)}" alt="" loading="lazy">` : '';
+const day = d => new Date(d).toLocaleDateString('it-IT', {weekday:'short', day:'numeric', month:'short'}) + ' ' + new Date(d).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+const pc = x => Math.round(x*100) + '%';
+const f1 = x => x.toFixed(1).replace('.', ',');
+const VTXT = ['Non disponibile','✅ Schieralo','🤔 Ballottaggio','❌ Panchina'];
+
+function drawRoles(){
+  $('#roles').innerHTML = ROLES.map(([k,t]) => `<button class="chip ${S.role===k?'on':''}" data-r="${k}">${t}${k==='*'&&S.mine.size?` <small>${S.mine.size}</small>`:''}</button>`).join('');
+}
+$('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; S.role = b.dataset.r; S.shown = 25; drawRoles(); render(); };
+$('#q').oninput = e => { S.q = norm(e.target.value); S.shown = 25; render(); };
+$('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
+
+function plCard(q){
+  const o = q.o, s = q.inj;
+  const vs = o ? `${o.home ? '🏠' : '✈️'} vs ${tlogo(o.vs)} ${esc(o.vs)} · ${day(o.f.date)}` : 'Nessuna partita in questa giornata';
+  const stats = `Titolare <b>${q.st5}</b> su ${q.n5} · ${q.g} gol · ${q.a} assist${q.y?` · 🟨 ${q.y}`:''}${q.r?` · 🟥 ${q.r}`:''}`;
+  let why = '';
+  if (s && (s.s === 'out' || s.s === 'squal')) why = `<span style="color:var(--red)">${s.s==='squal'?'🟥':'🔴'} ${esc(s.m)}${s.r?' · rientro: '+esc(s.r):''}</span>`;
+  else {
+    const bits = [];
+    if (s && s.s === 'dubbio') bits.push(`<span style="color:var(--orange)">🟠 ${esc(s.m)}</span>`);
+    if (s && s.s === 'ok') bits.push(`<span style="color:var(--mint)">🟢 ${esc(s.m)}</span>`);
+    if (o){
+      if (q.role === 'P' || q.role === 'D') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
+      else bits.push(`Gol attesi della squadra <b>${f1(o.x)}</b>${q.g5||q.a5?` · ultime 5: ${q.g5} gol, ${q.a5} assist`:''}`);
+    }
+    if (q.st5 <= 1 && q.n5 >= 3) bits.push('spesso in panchina');
+    why = bits.join(' · ');
+  }
+  const mine = S.mine.has(q.id);
+  return `<div class="card"><div class="pl">
+    <div class="sc v${q.v}">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div>
+    <div class="main">
+      <div class="nm">${tlogo(q.team)} ${esc(q.name)} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
+      <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
+      ${why?`<div class="why">${why}</div>`:''}
+    </div>
+    <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
+  </div></div>`;
+}
+
+function fixturesHtml(){
+  const rows = D.fixtures.map(f => `<div class="card">
+    <div class="fx"><span class="h">${esc(f.h)} ${tlogo(f.h)}</span><span class="vs">${day(f.date)}</span><span>${tlogo(f.a)} ${esc(f.a)}</span></div>
+    <div class="fxm"><span>Gol attesi <b>${f1(f.xh)}</b> – <b>${f1(f.xa)}</b></span><span>Porta inviolata ${pc(f.csh)} – ${pc(f.csa)}</span>${f.pick?`<span>PREDICT: <b>${esc(f.pick.label)}</b> ${Math.round(f.pick.probability)}%</span>`:''}</div>
+  </div>`).join('');
+  return `<details class="fxs"><summary><h3 style="margin:14px 0 8px">📅 Le partite della ${D.R}ª giornata</h3><span class="tag">apri ▾</span></summary>${rows}</details>`;
+}
+
+function render(){
+  if (!D) return;
+  let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : q.role === S.role);
+  if (S.team) L = L.filter(q => q.team === S.team);
+  if (S.q) L = L.filter(q => norm(q.name).includes(S.q));
+  L.sort((a,b) => (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
+  let html = '';
+  html += `<div class="note" style="padding:12px 4px 2px;text-align:left">Consigli per la <b style="color:var(--text)">${D.R}ª giornata</b> di Serie A. Punteggio da 0 a 100: più è alto, più conviene schierarlo.</div>`;
+  html += `<div class="leg"><span class="tag v1">✅ 70+ Schieralo</span><span class="tag v2">🤔 50–69 Ballottaggio</span><span class="tag v3">❌ sotto 50 Panchina</span><span class="tag v0">🔴 Infortunato / 🟥 Squalificato</span></div>`;
+  html += fixturesHtml();
+  const title = S.role === '*' ? '⭐ La mia rosa' : ROLES.find(r => r[0] === S.role)[1];
+  html += `<h3>${esc(title)}${S.team?' · '+esc(S.team):''} <span style="text-transform:none;font-weight:500">(${L.length})</span></h3>`;
+  if (!L.length){
+    html += S.role === '*' ? `<div class="card note">Non hai ancora giocatori nella tua rosa.<br>Tocca la ⭐ accanto a un giocatore per aggiungerlo: così qui vedi subito chi schierare tra i tuoi.</div>` : `<div class="card note">Nessun giocatore trovato.</div>`;
+  } else {
+    const lim = S.role === '*' ? L.length : S.shown;
+    html += L.slice(0, lim).map(plCard).join('');
+    if (L.length > lim) html += `<button class="more" id="more">Mostra altri (${L.length - lim})</button>`;
+  }
+  if (S.role !== '*' && D.injMissing.length){
+    const im = D.injMissing.filter(g => (!S.team || g.t === S.team));
+    if (im.length) html += `<details class="fxs"><summary><h3>Altri indisponibili</h3><span class="tag">apri ▾</span></summary><div class="card">${im.map(g => `<div class="why" style="margin:6px 0">${g.s==='squal'?'🟥':g.s==='dubbio'?'🟠':'🔴'} <b>${esc(g.n)}</b> (${esc(g.t)}) · ${esc(g.m)}${g.r?' · rientro: '+esc(g.r):''}</div>`).join('')}</div></details>`;
+  }
+  html += `<div class="note" style="font-size:12px">Infortunati aggiornati al ${new Date(D.inj.aggiornato).toLocaleDateString('it-IT',{day:'numeric',month:'long'})}. Statistiche calcolate su ${D.nTot - D.nMiss} partite su ${D.nTot}${D.nMiss?` (mancano ancora ${D.nMiss} partite delle prime giornate)`:''}.</div>`;
+  $('#view').innerHTML = html;
+  const m = $('#more'); if (m) m.onclick = () => { S.shown += 25; render(); };
+}
+$('#view').addEventListener('click', e => {
+  const b = e.target.closest('[data-star]'); if (!b) return;
+  const id = b.dataset.star; S.mine.has(id) ? S.mine.delete(id) : S.mine.add(id);
+  lsSet('mine', [...S.mine]); drawRoles(); render();
+});
+
+drawRoles();
+loadAll().then(raw => {
+  D = compute(raw);
+  $('#sub').textContent = `Consigli Fantacalcio · ${D.R}ª giornata Serie A`;
+  $('#team').innerHTML = '<option value="">Tutte le squadre</option>' + Object.keys(D.teams).sort().map(t => `<option>${esc(t)}</option>`).join('');
+  render();
+}).catch(e => { $('#view').innerHTML = `<div class="card note">Non riesco a caricare i dati in questo momento. Riprova tra poco.<br><small>${esc(e.message||e)}</small></div>`; });
+
+// ---- Caffè con PayPal (stesso collegamento delle altre web app) ----
+let ppAmount = '2.00';
+function renderAmts(){ $('#amts').innerHTML = ['1.00','2.00','3.00'].map(a => `<button class="chip ${a === ppAmount ? 'on' : ''}" data-a="${a}">${parseInt(a)} €</button>`).join(''); }
+$('#amts').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; ppAmount = b.dataset.a; renderAmts(); };
+async function loadPayPal(){
+  renderAmts();
+  try{
+    const html = await (await fetch('../kanjigo/index.html', {cache:'no-store'})).text();
+    const m = html.match(/paypalClientId\s*:\s*["']([^"']+)["']/); if (!m) throw 0;
+    await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(m[1]) + '&currency=EUR&locale=it_IT'; s.setAttribute('data-namespace', 'ppsdk'); s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+    ppsdk.Buttons({style:{layout:'vertical', shape:'pill', label:'paypal'},
+      createOrder:(d, a) => a.order.create({purchase_units:[{amount:{currency_code:'EUR', value:ppAmount}, description:'Un caffè per Chi schiero?'}]}),
+      onApprove:(d, a) => a.order.capture().then(() => { try{ window.goatcounter.count({path:'fanta-caffe', title:'Fanta: caffe offerto', event:true}); }catch(_){} $('#ppMsg').innerHTML = '<b>Grazie di cuore per il caffè! ☕</b>'; }),
+      onError:() => { $('#ppMsg').textContent = 'Pagamento non riuscito, riprova più tardi.'; }}).render('#paypal');
+  }catch(e){ $('#ppMsg').textContent = 'Il pulsante PayPal non è disponibile in questo momento.'; }
+}
+loadPayPal();
+</script>
+<script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
