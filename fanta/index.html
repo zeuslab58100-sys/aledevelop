@@ -275,7 +275,9 @@ function compute(raw){
     let st5 = 0, in5 = 0, inSquad = 0;
     last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
     q.st5 = st5; q.in5 = in5; q.n5 = last5.length;
-    if (!inSquad) return; // non più in rosa
+    q.sq5 = inSquad;
+    // fuori dalle ultime 5 convocazioni: lo tengo se era in rosa dopo la chiusura del mercato (es. infortunati lunghi)
+    if (!inSquad && !(String(q.lastD) >= '2026-09-02')) return;
     q.g5 = 0; q.a5 = 0; last5.forEach(m => { const x = m.p[q.id]; if (x){ q.g5 += x[3]; q.a5 += x[4]; } });
     // stato da notizie
     q.all = norm([...(q.names || [q.name])].join(' '));
@@ -340,7 +342,8 @@ function plCard(q){
       if (q.role === 'P' || q.role === 'D') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
       else bits.push(`Gol attesi della squadra <b>${f1(o.x)}</b>${q.g5||q.a5?` · ultime 5: ${q.g5} gol, ${q.a5} assist`:''}`);
     }
-    if (q.st5 <= 1 && q.n5 >= 3) bits.push('spesso in panchina');
+    if (!q.sq5) bits.push('non convocato nelle ultime 5 partite');
+    else if (q.st5 <= 1 && q.n5 >= 3) bits.push('spesso in panchina');
     why = bits.join(' · ');
   }
   const mine = S.mine.has(q.id);
