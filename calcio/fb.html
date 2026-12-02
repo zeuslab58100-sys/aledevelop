@@ -88,6 +88,23 @@ function resText(title, blocks, tags, key){
   return t + '\n📊 Storico completo: ' + SITE + '\n🔞 Statistiche, non certezze. Gioca responsabilmente.' + `\n\n${tags} #PREDICT #calcio\nRif. ${key}`;
 }
 
+
+// Le selezioni delle multiple non sempre hanno il risultato: lo prendo dai pronostici della stessa giornata
+function enrichMultiples(data){
+  if (!data || !data.multiples) return data;
+  const byId = new Map(((data.picks) || []).map(p => [String(p.matchId), p.result]));
+  for (const k of ['multipla3', 'multipla5']){
+    const m = data.multiples[k]; if (!m || !m.selections) continue;
+    m.selections.forEach(s => { if (!s.result && byId.get(String(s.matchId))) s.result = byId.get(String(s.matchId)); });
+    if (!m.result || !m.result.status || m.result.status === 'pending'){
+      const st = m.selections.map(s => s.result && s.result.status);
+      if (st.includes('lost')) m.result = Object.assign({}, m.result, {status:'lost', settled:true});
+      else if (st.length && st.every(x => x === 'won')) m.result = Object.assign({}, m.result, {status:'won', settled:true});
+    }
+  }
+  return data;
+}
+
 // ---------- regole ----------
 const firstAt = sels => Math.min(...sels.map(s => Date.parse(s.date)));
 // pronostico pubblicabile: congelato (>= 4 ore prima della prima partita, e congelato anche per il server se lo dice) e prima del calcio d'inizio
@@ -115,7 +132,7 @@ async function domestic(lg){
   for (const rd of [cur - 1, cur]){
     if (rd < 1) continue;
     const p = await api('matchday-picks', {round:rd, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
-    const mu = p.ok && p.data && p.data.multiples; if (!mu || !mu.available) continue;
+    const mu = p.ok && enrichMultiples(p.data) && p.data.multiples; if (!mu || !mu.available) continue;
     const blocks = [{name:'Multipla 3X', sel:(mu.multipla3 && mu.multipla3.selections) || []}, {name:'Multipla 5X', sel:(mu.multipla5 && mu.multipla5.selections) || []}];
     const all = [].concat(...blocks.map(b => b.sel)); if (!all.length) continue;
     const key = `PRD-${lg.code}-R${rd}`;
@@ -141,7 +158,7 @@ async function cup(lg){
     const m = await api('matches', {date:d, leagueName:lg.name, countryName:lg.country, season:SEASON, limit:100});
     if (!(m.ok && m.data && (m.data.data || []).length)) continue;
     const p = await api('matchday-picks', {date:d, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
-    const mu = p.ok && p.data && p.data.multiples; if (!mu || !mu.available) continue;
+    const mu = p.ok && enrichMultiples(p.data) && p.data.multiples; if (!mu || !mu.available) continue;
     const blocks = [{name:'Multipla 3X', sel:(mu.multipla3 && mu.multipla3.selections) || []}, {name:'Multipla 5X', sel:(mu.multipla5 && mu.multipla5.selections) || []}];
     const all = [].concat(...blocks.map(b => b.sel)); if (!all.length) continue;
     const key = `PRD-${lg.code}-${d}`;

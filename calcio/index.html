@@ -395,6 +395,23 @@ async function viewPronostici(){
   $('#next') && ($('#next').onclick = () => go(1));
 }
 
+
+// Le selezioni delle multiple non sempre hanno il risultato: lo prendo dai pronostici della stessa giornata
+function enrichMultiples(data){
+  if (!data || !data.multiples) return data;
+  const byId = new Map(((data.picks) || []).map(p => [String(p.matchId), p.result]));
+  for (const k of ['multipla3', 'multipla5']){
+    const m = data.multiples[k]; if (!m || !m.selections) continue;
+    m.selections.forEach(s => { if (!s.result && byId.get(String(s.matchId))) s.result = byId.get(String(s.matchId)); });
+    if (!m.result || !m.result.status || m.result.status === 'pending'){
+      const st = m.selections.map(s => s.result && s.result.status);
+      if (st.includes('lost')) m.result = Object.assign({}, m.result, {status:'lost', settled:true});
+      else if (st.length && st.every(x => x === 'won')) m.result = Object.assign({}, m.result, {status:'won', settled:true});
+    }
+  }
+  return data;
+}
+
 // ===== Tab: Multiple =====
 function selectionsList(sel){
   return (sel||[]).map(s => {
@@ -409,7 +426,7 @@ function selectionsList(sel){
 function multipleCard(title, mult, status){
   if (!mult) return '';
   if (!mult.ready || !(mult.selections||[]).length) return `<div class="card"><b>${esc(title)}</b><div class="note">Non ci sono ancora abbastanza partite con un segnale forte.</div></div>`;
-  return `<div class="card"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">${esc(title)}</b>${status?`<span class="tag ${status.cls}">${status.txt}</span>`:''}</div>${selectionsList(mult.selections)}</div>`;
+  return `<div class="card"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">${esc(title)}</b><span>${status?`<span class="tag ${status.cls}">${status.txt}</span>`:''} ${mult.result && (mult.result.status === 'won' || mult.result.status === 'lost') ? multTag(mult.result) : ''}</span></div>${selectionsList(mult.selections)}</div>`;
 }
 async function viewMultiple(){
   const v = $('#view'), lg = L();
@@ -419,7 +436,7 @@ async function viewMultiple(){
     const dm = await api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000);
     const rd = (dm.ok && dm.data && dm.data.round) || 1;
     const r = await api('matchday-picks', {round:rd, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
-    const mu = r.ok && r.data && r.data.multiples;
+    const mu = r.ok && enrichMultiples(r.data) && r.data.multiples;
     const st = multipleStatus(mu);
     html += `<h3>Giornata ${rd}</h3>`;
     if (mu && mu.available){
@@ -443,7 +460,7 @@ async function viewMultiple(){
     if (!next) html += '<div class="empty">Nessuna partita di questa coppa nelle prossime tre settimane.</div>';
     else {
       const r = await api('matchday-picks', Object.assign({date:next, refresh:0}, base));
-      const mu = r.ok && r.data && r.data.multiples;
+      const mu = r.ok && enrichMultiples(r.data) && r.data.multiples;
       const st = multipleStatus(mu);
       html += `<h3>${new Date(next+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'})}</h3>`;
       if (mu && mu.available && (mu.multipla3 || mu.multipla5)) html += multipleCard('Multipla 3X · 3 partite', mu.multipla3, st) + multipleCard('Multipla 5X · 5 partite', mu.multipla5, st);
@@ -523,7 +540,7 @@ async function viewStorico(){
       if (S.tab !== 'storico' || lg.key !== S.league) return;
     }
     const cards = rounds.map(r => {
-      const mu = res[r] && res[r].ok && res[r].data && res[r].data.multiples;
+      const mu = res[r] && res[r].ok && enrichMultiples(res[r].data) && res[r].data.multiples;
       if (!mu || !mu.available) return '';
       return histCard(`Giornata ${r}`, [{n:'3X', m:mu.multipla3}, {n:'5X', m:mu.multipla5}]);
     }).join('');
@@ -552,7 +569,7 @@ async function viewStorico(){
       if (S.tab !== 'storico' || lg.key !== S.league) return;
     }
     const cards = dates.map(d => {
-      const mu = res[d] && res[d].ok && res[d].data && res[d].data.multiples;
+      const mu = res[d] && res[d].ok && enrichMultiples(res[d].data) && res[d].data.multiples;
       if (!mu || !mu.available || !(mu.multipla3 || mu.multipla5)) return '';
       const t = new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short', day:'numeric', month:'long'});
       return histCard(t, [{n:'3X', m:mu.multipla3}, {n:'5X', m:mu.multipla5}]);
