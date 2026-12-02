@@ -255,7 +255,8 @@ function compute(raw){
       const team = x[0] === 'h' ? m.h : m.a;
       const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, games:{}});
       if (m.n[id][1]) q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
-      if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; if (!/Ã/.test(m.n[id][0])) q.name = m.n[id][0]; }
+      if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; }
+      const nm0 = m.n[id][0]; if (!/Ã/.test(nm0)){ (q.names = q.names || new Set()).add(nm0); if (nm0.length > q.name.length || /Ã/.test(q.name)) q.name = nm0; }
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
       if (played){ q.pres++; if (x[1]) q.st++; }
@@ -277,7 +278,8 @@ function compute(raw){
     if (!inSquad) return; // non più in rosa
     q.g5 = 0; q.a5 = 0; last5.forEach(m => { const x = m.p[q.id]; if (x){ q.g5 += x[3]; q.a5 += x[4]; } });
     // stato da notizie
-    const nn = norm(q.name), first = nn.split(' ')[0] || '';
+    q.all = norm([...(q.names || [q.name])].join(' '));
+    const nn = q.all, first = norm(q.name).split(' ')[0] || '';
     const hit = (injByTeam[q.team] || []).find(g => norm(g.n).split(' ').every(t => nn.includes(t)) && (!g.i || first.startsWith(g.i.toLowerCase())));
     if (hit){ q.inj = hit; injUsed.add(hit._i); }
     list.push(q);
@@ -365,7 +367,7 @@ function render(){
   if (!D) return;
   let L = D.list.filter(q => S.role === '*' ? S.mine.has(q.id) : (S.q ? true : q.role === S.role));
   if (S.team) L = L.filter(q => q.team === S.team);
-  if (S.q) L = L.filter(q => norm(q.name).includes(S.q));
+  if (S.q) L = L.filter(q => (q.all || norm(q.name)).includes(S.q));
   const RO = {P:0,D:1,C:2,A:3};
   L.sort((a,b) => (S.role === '*' ? RO[a.role] - RO[b.role] : 0) || (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
   let html = '';
