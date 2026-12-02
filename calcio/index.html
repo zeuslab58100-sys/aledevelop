@@ -18,7 +18,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Robo
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 a{color:var(--lav)}
 button{font:inherit;color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.wrap{max-width:var(--cw,1080px);margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;padding:12px 0 8px}
 .logo{width:38px;height:38px;border-radius:10px;background:var(--primary);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;flex:none}
@@ -495,7 +495,17 @@ $('#view').addEventListener('click', e => { const c = e.target.closest('[data-ma
 const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple};
 function drawLeagues(){
   $('#leagues').innerHTML = LEAGUES.map(l => `<button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':'🏆 '}${esc(l.short)}</button>`).join('');
+  fitWidth();
 }
+// La pagina è larga quanto la riga dei campionati (da Serie A a Conference)
+function fitWidth(){
+  const chips = [...document.querySelectorAll('#leagues .chip')];
+  if (!chips.length) return;
+  const gap = 7, w = chips.reduce((s, c) => s + c.offsetWidth, 0) + gap * (chips.length - 1) + 32;
+  document.documentElement.style.setProperty('--cw', Math.max(360, Math.ceil(w)) + 'px');
+}
+window.addEventListener('load', fitWidth);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWidth);
 $('#leagues').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; S.league = b.dataset.l; S.day = null; S.dayChosen = false; save(); drawLeagues(); render(); };
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); };
 function render(){
