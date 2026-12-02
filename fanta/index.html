@@ -124,7 +124,7 @@ details.fxs summary::-webkit-details-marker{display:none}
 <script>
 const API = 'https://predict-backend-dvgr.onrender.com/api/football/';
 const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
-const LS = 'fs3-';
+const LS = 'fs4-';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').toLowerCase().replace(/ð/g,'d').replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -132,8 +132,8 @@ const lsGet = k => { try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(
 const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(_){} };
 // porta con sé la rosa salvata con le versioni precedenti e libera lo spazio dei dati vecchi
 try{
-  ['fs2-','fs1-'].forEach(old => ['mine','mod','lineup'].forEach(k => { const v = localStorage.getItem(old + k); if (v != null && localStorage.getItem(LS + k) == null) localStorage.setItem(LS + k, v); }));
-  Object.keys(localStorage).filter(k => /^fs[12]-/.test(k)).forEach(k => localStorage.removeItem(k));
+  ['fs3-','fs2-','fs1-'].forEach(old => ['mine','mod','lineup'].forEach(k => { const v = localStorage.getItem(old + k); if (v != null && localStorage.getItem(LS + k) == null) localStorage.setItem(LS + k, v); }));
+  Object.keys(localStorage).filter(k => /^fs[123]-/.test(k)).forEach(k => localStorage.removeItem(k));
 }catch(_){}
 async function api(path, params){
   const u = API + path + (params ? '?' + new URLSearchParams(params) : '');
@@ -159,7 +159,7 @@ function summarize(id, round, ev, lu){
   const mk = (id, name, team) => { if (!eo || !id || p[id] || !side[team]) return; p[id] = [side[team],0,1,0,0,0,0,0]; n[id] = [name, '']; };
   (ev || []).forEach(e => {
     const tn = e.team && e.team.name;
-    if (e.type !== 'Substitution'){ mk(e.playerId, e.player, tn); if (e.type === 'Goal') mk(e.assistingPlayerId, e.assist, tn); }
+    if (e.type !== 'Substitution' && e.type !== 'Own Goal'){ mk(e.playerId, e.player, tn); if (e.type === 'Goal') mk(e.assistingPlayerId, e.assist, tn); }
     const a = p[e.playerId];
     if (e.type === 'Substitution'){ const inn = p[e.assistingPlayerId]; if (inn) inn[2] = 1; return; }
     if (!a) return;
@@ -167,6 +167,7 @@ function summarize(id, round, ev, lu){
     else if (e.type === 'Yellow Card') a[5]++;
     else if (e.type === 'Red Card') a[6]++;
     else if (e.type === 'Missed Penalty') a[7]++;
+    else if (e.type === 'Own Goal') a[8] = (a[8] || 0) + 1;
   });
   const hN = lu.homeTeam && lu.homeTeam.name, aN = lu.awayTeam && lu.awayTeam.name;
   const gl = t => (ev || []).filter(e => (e.type === 'Goal' || e.type === 'Penalty' || e.type === 'Own Goal') && e.team && e.team.name === t).length;
@@ -285,7 +286,7 @@ function compute(raw){
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
       if (played){ q.pres++; if (x[1]) q.st++; const conc = x[0] === 'h' ? (m.ga||0) : (m.gh||0); q.gs += conc; if (x[1] && !conc) q.csN++; }
-      q.g += x[3]; q.a += x[4]; q.y += x[5]; q.r += x[6]; q.pm += x[7];
+      q.g += x[3]; q.a += x[4]; q.y += x[5]; q.r += x[6]; q.pm += x[7]; q.og = (q.og || 0) + (x[8] || 0);
     });
   });
   // infortunati
@@ -404,8 +405,8 @@ function plCard(q){
     <div class="main">
       <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
-      ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
-        : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}
+      ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🔄 <b>${q.og || 0}</b> autogol · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
+        : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.og ? ` · 🔄 ${q.og} autogol` : ''}${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}
       ${why?`<div class="why">${why}</div>`:''}
     </div>
     <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
