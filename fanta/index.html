@@ -110,7 +110,7 @@ const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
 const LS = 'fs2-';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
+const norm = s => String(s||'').toLowerCase().replace(/ð/g,'d').replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
 const lsGet = k => { try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(_){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(_){} };
 async function api(path, params){
@@ -227,7 +227,7 @@ function compute(raw){
     const cand = Object.entries(idx[team] || {}).filter(([id, n]) => { const nn = norm(n[0]); return words.every(w => nn.includes(w)) && ini.every(i => nn.split(' ').some(t => t.startsWith(i))); });
     if (cand.length === 1) return cand[0];
     const exact = cand.filter(([id, n]) => words.every(w => norm(n[0]).split(' ').includes(w)));
-    return exact.length === 1 ? exact[0] : null;
+    return exact[0] || cand[0] || null; // se lo stesso giocatore ha più codici, prendo il primo
   };
   const extra = (raw.extra && raw.extra.partite) || {};
   ok.forEach(m => {
