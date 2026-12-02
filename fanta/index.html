@@ -77,6 +77,10 @@ details.fxs summary::-webkit-details-marker{display:none}
 .dot.v1 .c{border-color:#22C55E}.dot.v2 .c{border-color:#FFC857}.dot.v3 .c{border-color:#93A1BA}.dot.v0 .c{border-color:#FF6B6B;background:#ffe1e1}
 .dot.empty .c{background:rgba(255,255,255,.25);color:#fff;border-style:dashed}
 .dot.sel .c{outline:4px solid #FFC857;outline-offset:2px}
+.dot .kit{position:relative;display:block;width:50px;height:50px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.dot .sb{position:absolute;right:-12px;top:-4px;min-width:24px;height:20px;padding:0 4px;border-radius:10px;background:#fff;color:#0b1a10;font-size:11.5px;font-weight:800;display:grid;place-items:center;border:2px solid #93A1BA}
+.dot.v1 .sb{border-color:#22C55E}.dot.v2 .sb{border-color:#FFC857}.dot.v0 .sb{border-color:#FF6B6B;background:#ffe1e1}
+.dot.sel .kit{outline:3px solid #FFC857;outline-offset:3px;border-radius:8px}
 .dot .n{font-size:11.5px;font-weight:700;margin-top:4px;color:#fff;text-shadow:0 1px 3px #000;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot .t{font-size:10px;color:#e6ffe9;opacity:.85;text-shadow:0 1px 2px #000}
 .big{font-size:30px;font-weight:800}
@@ -124,7 +128,7 @@ details.fxs summary::-webkit-details-marker{display:none}
 <script>
 const API = 'https://predict-backend-dvgr.onrender.com/api/football/';
 const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
-const LS = 'fs4-';
+const LS = 'fs5-';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').toLowerCase().replace(/ð/g,'d').replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -132,8 +136,8 @@ const lsGet = k => { try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(
 const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(_){} };
 // porta con sé la rosa salvata con le versioni precedenti e libera lo spazio dei dati vecchi
 try{
-  ['fs3-','fs2-','fs1-'].forEach(old => ['mine','mod','lineup'].forEach(k => { const v = localStorage.getItem(old + k); if (v != null && localStorage.getItem(LS + k) == null) localStorage.setItem(LS + k, v); }));
-  Object.keys(localStorage).filter(k => /^fs[123]-/.test(k)).forEach(k => localStorage.removeItem(k));
+  ['fs4-','fs3-','fs2-','fs1-'].forEach(old => ['mine','mod','lineup'].forEach(k => { const v = localStorage.getItem(old + k); if (v != null && localStorage.getItem(LS + k) == null) localStorage.setItem(LS + k, v); }));
+  Object.keys(localStorage).filter(k => /^fs[1234]-/.test(k)).forEach(k => localStorage.removeItem(k));
 }catch(_){}
 async function api(path, params){
   const u = API + path + (params ? '?' + new URLSearchParams(params) : '');
@@ -151,8 +155,8 @@ function summarize(id, round, ev, lu){
   const side = {};
   ['homeTeam','awayTeam'].forEach((k,i) => {
     const t = lu[k]; if (!t) return; side[t.name] = i ? 'a' : 'h';
-    (t.initialLineup || []).flat().forEach(x => { p[x.id] = [i?'a':'h',1,0,0,0,0,0,0]; n[x.id] = [x.name, x.position]; });
-    (t.substitutes || []).forEach(x => { p[x.id] = [i?'a':'h',0,0,0,0,0,0,0]; n[x.id] = [x.name, x.position]; });
+    (t.initialLineup || []).flat().forEach(x => { p[x.id] = [i?'a':'h',1,0,0,0,0,0,0]; n[x.id] = [x.name, x.position, x.number || 0]; });
+    (t.substitutes || []).forEach(x => { p[x.id] = [i?'a':'h',0,0,0,0,0,0,0]; n[x.id] = [x.name, x.position, x.number || 0]; });
   });
   // [lato, titolare, entrato, gol, assist, gialli, rossi, rigori sbagliati]
   const eo = !Object.keys(p).length; // formazioni non disponibili: uso solo gli eventi
@@ -282,6 +286,7 @@ function compute(raw){
       const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, gs:0, csN:0, games:{}});
       if (m.n[id][1]) q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
       if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; }
+      if (m.n[id][2] && String(m.d) >= String(q.numD || '')){ q.num = m.n[id][2]; q.numD = m.d; }
       const nm0 = m.n[id][0]; if (!/Ã/.test(nm0)){ (q.names = q.names || new Set()).add(nm0); if (nm0.length > q.name.length || /Ã/.test(q.name)) q.name = nm0; }
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
@@ -367,6 +372,32 @@ function compute(raw){
   return {R:raw.R, extraMiss, nVirt, standings:(raw.st.standings || []), teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
 }
 
+// ---------- magliette (disegno nostro, colori della squadra) ----------
+const KIT = {
+  'AC Milan':{t:'stripes',a:'#C8102E',b:'#111111',n:'#ffffff'}, 'Inter':{t:'stripes',a:'#0068A8',b:'#111111',n:'#ffffff'},
+  'Juventus':{t:'stripes',a:'#ffffff',b:'#111111',n:'#ffffff'}, 'AS Roma':{t:'solid',a:'#8E1F2F',n:'#F0BC42'},
+  'Lazio':{t:'solid',a:'#87D8F7',n:'#1B3A6B'}, 'Napoli':{t:'solid',a:'#12A0D7',n:'#ffffff'},
+  'Atalanta':{t:'stripes',a:'#1E71B8',b:'#111111',n:'#ffffff'}, 'Fiorentina':{t:'solid',a:'#592C82',n:'#ffffff'},
+  'Bologna':{t:'stripes',a:'#A21C26',b:'#1A2F48',n:'#ffffff'}, 'Torino':{t:'solid',a:'#8A1E03',n:'#ffffff'},
+  'Genoa':{t:'halves',a:'#A41E33',b:'#002D62',n:'#ffffff'}, 'Cagliari':{t:'halves',a:'#B01028',b:'#002350',n:'#ffffff'},
+  'Udinese':{t:'stripes',a:'#ffffff',b:'#111111',n:'#ffffff'}, 'Como':{t:'solid',a:'#003DA5',n:'#ffffff'},
+  'Lecce':{t:'stripes',a:'#FFD700',b:'#D0021B',n:'#ffffff'}, 'Parma':{t:'band',a:'#ffffff',b:'#FFD200',c:'#1E3D8F',n:'#1E3D8F'},
+  'Sassuolo':{t:'stripes',a:'#00A752',b:'#111111',n:'#ffffff'}, 'Venezia':{t:'band',a:'#151515',b:'#F58220',c:'#00843D',n:'#F58220'},
+  'Monza':{t:'band',a:'#E30613',b:'#ffffff',n:'#ffffff'}, 'Frosinone':{t:'solid',a:'#FFE600',n:'#005AA9'}
+};
+let shirtN = 0;
+function shirt(team, num, size){
+  const k = KIT[team] || {t:'solid', a:'#5b6b84', n:'#ffffff'}, id = 'sh' + (++shirtN);
+  const body = 'M13 4 L18 2.5 Q20 6 22 2.5 L27 4 L36.5 10.5 L32.5 17 L29 14.8 L29 37 L11 37 L11 14.8 L7.5 17 L3.5 10.5 Z';
+  let pat = `<rect x="0" y="0" width="40" height="40" fill="${k.a}"/>`;
+  if (k.t === 'stripes') pat += [9,17,25,33].map(x => `<rect x="${x - 2}" y="0" width="4" height="40" fill="${k.b}"/>`).join('');
+  if (k.t === 'halves') pat += `<rect x="20" y="0" width="20" height="40" fill="${k.b}"/>`;
+  if (k.t === 'band') pat += `<rect x="0" y="15" width="40" height="5" fill="${k.b}"/>` + (k.c ? `<rect x="0" y="20" width="40" height="3" fill="${k.c}"/>` : '');
+  const light = /^#(f|e)/i.test(k.n);
+  const txt = num ? `<text x="20" y="31" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="${num > 9 ? 12 : 13}" fill="${k.n}" stroke="${light ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.6)'}" stroke-width="1.6" paint-order="stroke">${num}</text>` : '';
+  return `<svg class="shirt" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs><g clip-path="url(#${id})">${pat}</g><path d="${body}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1"/>${txt}</svg>`;
+}
+
 // ---------- vista ----------
 const tlogo = t => D.teams[t] ? `<img class="tl" src="${esc(D.teams[t].logo)}" alt="" loading="lazy">` : '';
 const day = d => new Date(d).toLocaleDateString('it-IT', {weekday:'short', day:'numeric', month:'short'}) + ' ' + new Date(d).toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
@@ -401,7 +432,7 @@ function plCard(q){
   }
   const mine = S.mine.has(q.id);
   return `<div class="card"><div class="pl">
-    <div class="sc v${q.v}">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${shirt(q.team, q.num, 44)}<div class="sc v${q.v}" style="width:44px;height:30px;font-size:15px">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div></div>
     <div class="main">
       <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
@@ -495,7 +526,7 @@ function viewFormazione(){
     const q = byId[lu[r][i]];
     const sel = S.sel && S.sel.r === r && S.sel.i === i;
     if (!q) return `<button class="dot empty ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">+</span><span class="n">${r}</span></button>`;
-    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="c">${q.v===0?'🔴':q.score}</span><span class="n">${esc(shortName(q))}</span><span class="t">${esc(q.o ? (q.o.home?'vs ':'@ ') + q.o.vs : q.team)}</span></button>`;
+    return `<button class="dot v${q.v} ${sel?'sel':''}" data-slot="${r}:${i}"><span class="kit">${shirt(q.team, q.num, 50)}<span class="sb">${q.v===0?'🔴':q.score}</span></span><span class="n">${esc(shortName(q))}</span><span class="t">${esc(q.o ? (q.o.home?'vs ':'@ ') + q.o.vs : q.team)}</span></button>`;
   };
   const row = r => `<div class="prow">${Array.from({length:need[r]}, (_, i) => dot(r, i)).join('')}</div>`;
   h += `<div class="pitch"><div class="box"></div>${row('A')}${row('C')}${row('D')}${row('P')}</div>`;
