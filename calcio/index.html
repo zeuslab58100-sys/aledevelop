@@ -697,7 +697,7 @@ async function openMatch(id){
       box.innerHTML = `<h3>Probabilità PREDICT</h3><div class="card">
         <div class="probs"><div><b>${pct(p.oneXTwo.home)}</b><span>1 · Casa</span></div><div><b>${pct(p.oneXTwo.draw)}</b><span>X · Pareggio</span></div><div><b>${pct(p.oneXTwo.away)}</b><span>2 · Trasferta</span></div></div>
         ${p.goals?`<div class="probs"><div><b>${pct(p.goals.gg)}</b><span>Goal</span></div><div><b>${pct(p.goals.over25)}</b><span>Over 2.5</span></div><div><b>${pct(p.goals.under25)}</b><span>Under 2.5</span></div></div>`:''}
-        ${p.expectedGoals?`<div class="meta"><span>Gol attesi: ${esc(p.expectedGoals.home)} – ${esc(p.expectedGoals.away)}</span><span>${esc(p.modelVersion||'')}</span></div>`:''}</div>`;
+        ${p.expectedGoals?`<div class="meta"><span>Gol attesi: ${esc(p.expectedGoals.home)} – ${esc(p.expectedGoals.away)}</span><span>${esc(p.modelVersion||'')}</span></div>`:''}</div>` + statsHtml(a.data, m);
     } else if (!pk && !isFinished(st)) {
       // Il server prepara l'analisi solo a ridosso della partita: 3 giorni prima per le coppe UEFA, 10 giorni per i campionati
       const days = lg.domestic ? 10 : 3;
@@ -705,6 +705,61 @@ async function openMatch(id){
       box.innerHTML = `<div class="note">📊 ${far ? `L'analisi PREDICT di questa partita comparirà circa ${days} giorni prima del calcio d'inizio.` : `L'analisi PREDICT di questa partita è in preparazione: riprova più tardi.`}</div>`;
     }
   }
+}
+// ===== Statistiche squadre (dall'analisi PREDICT) =====
+function teamForm(list, teamId){
+  return (list||[]).slice(0,5).map(x => {
+    const s = x.state && x.state.score && x.state.score.current; const mm = String(s||'').match(/(\d+)\s*-\s*(\d+)/);
+    if (!mm) return '';
+    const home = String(x.homeTeam && x.homeTeam.id) === String(teamId);
+    const gf = +(home ? mm[1] : mm[2]), ga = +(home ? mm[2] : mm[1]);
+    const r = gf > ga ? ['V','won'] : gf < ga ? ['P','lost'] : ['N','pend'];
+    const opp = home ? x.awayTeam : x.homeTeam;
+    return `<div class="ev"><span class="tag ${r[1]}" style="min-width:24px;text-align:center">${r[0]}</span><span style="flex:1">${home?'🏠':'✈️'} ${esc(opp && opp.name)} <small style="color:var(--muted)">${esc((x.league && x.league.name) || '')}</small></span><b>${gf}-${ga}</b><small style="color:var(--muted);min-width:52px;text-align:right">${new Date(x.date).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</small></div>`;
+  }).join('');
+}
+function statsHtml(d, m){
+  if (!d || !d.homeTeam || !d.awayTeam) return '';
+  const H = d.homeTeam, A = d.awayTeam, hs = H.summary || {}, as = A.summary || {};
+  const P = v => v == null ? '–' : Math.round(v) + '%';
+  const N = v => v == null ? '–' : (Math.round(v * 100) / 100).toLocaleString('it-IT');
+  const rows = [
+    ['Partite giocate', s => s.played],
+    ['Vittorie', s => `${s.wins} · ${P(s.winPercentage)}`],
+    ['Pareggi', s => `${s.draws} · ${P(s.drawPercentage)}`],
+    ['Sconfitte', s => `${s.losses} · ${P(s.lossPercentage)}`],
+    ['Gol fatti (media)', s => `${s.goalsFor} · ${N(s.averageGoalsFor)}`],
+    ['Gol subiti (media)', s => `${s.goalsAgainst} · ${N(s.averageGoalsAgainst)}`],
+    ['Punti a partita', s => N(s.pointsPerGame)],
+    ['Over 1.5', s => P(s.over15Percentage)],
+    ['Over 2.5', s => P(s.over25Percentage)],
+    ['Over 3.5', s => P(s.over35Percentage)],
+    ['Goal (segnano entrambe)', s => P(s.bothTeamsScorePercentage)],
+    ['Porta inviolata', s => P(s.cleanSheetPercentage)],
+    ['Senza segnare', s => P(s.failedToScorePercentage)],
+  ];
+  const table = (title, a, b, la, lb) => (a && b) ? `<h3>${title}</h3><div class="card" style="padding:6px 8px"><table>
+    <tr><th style="text-align:left"></th><th>${logo(m.homeTeam)}<br>${esc(la)}</th><th>${logo(m.awayTeam)}<br>${esc(lb)}</th></tr>
+    ${rows.map(([n, f]) => `<tr><td style="text-align:left">${n}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`).join('')}</table></div>` : '';
+  const src = s => s && s.sourceLeagueName ? `${s.sourceLeagueName}${s.sourceSeason ? ' ' + s.sourceSeason + '/' + (String(+s.sourceSeason + 1).slice(2)) : ''}` : '';
+  let html = '';
+  html += table('Statistiche: casa e trasferta', hs.home, as.away, `${H.name} in casa`, `${A.name} in trasferta`);
+  html += table('Statistiche: stagione completa', hs.overall, as.overall, H.name, A.name);
+  if (src(H) || src(A)) html += `<div class="note">Dati della stagione di riferimento: ${esc(H.name)} → ${esc(src(H))}, ${esc(A.name)} → ${esc(src(A))}.</div>`;
+  // Ultime 5
+  const r = d.recent || {};
+  if ((r.home||[]).length || (r.away||[]).length){
+    html += `<h3>Ultime 5 partite</h3><div class="card"><div class="sub" style="margin-top:0">${esc(H.name)}</div>${teamForm(r.home, H.id) || '<div class="note">–</div>'}<div class="sub">${esc(A.name)}</div>${teamForm(r.away, A.id) || '<div class="note">–</div>'}</div>`;
+  }
+  // Precedenti
+  const h2h = (d.headToHead || []).filter(x => x.state && x.state.score && x.state.score.current);
+  html += `<h3>Precedenti</h3><div class="card">` + (h2h.length ? h2h.slice(0,8).map(x => `<div class="ev"><small style="color:var(--muted);min-width:70px">${new Date(x.date).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}</small><span style="flex:1">${esc(x.homeTeam.name)} – ${esc(x.awayTeam.name)}</span><b>${esc(x.state.score.current.replace(/\s/g,''))}</b></div>`).join('') : '<div class="note">Nessun precedente recente.</div>') + `</div>`;
+  // Corner, tiri, cartellini
+  const adv = d.advanced || {};
+  const advRow = (nm, x) => x && x.available ? `<tr><td style="text-align:left">${nm}</td><td>${N(x.homeExpected)}</td><td>${N(x.awayExpected)}</td><td><b>${N(x.totalExpected)}</b></td><td>Over ${x.line}: ${P(x.overProbability)}</td></tr>` : '';
+  const advRows = advRow('🚩 Corner', adv.corners) + advRow('🎯 Tiri in porta', adv.shotsOnTarget) + advRow('🟨 Cartellini', adv.cards);
+  if (advRows) html += `<h3>Corner, tiri e cartellini attesi</h3><div class="card" style="padding:6px 8px"><table><tr><th style="text-align:left"></th><th>${esc(H.name)}</th><th>${esc(A.name)}</th><th>Totale</th><th>Probabilità</th></tr>${advRows}</table></div>`;
+  return html;
 }
 function closeMatch(){ $('#sheet').classList.remove('open'); document.body.style.overflow = ''; }
 $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeMatch(); };
