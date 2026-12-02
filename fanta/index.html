@@ -124,12 +124,17 @@ details.fxs summary::-webkit-details-marker{display:none}
 <script>
 const API = 'https://predict-backend-dvgr.onrender.com/api/football/';
 const BASE = {season:2026, leagueName:'Serie A', countryName:'Italy'};
-const LS = 'fs2-';
+const LS = 'fs3-';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').toLowerCase().replace(/ð/g,'d').replace(/ø/g,'o').replace(/ł/g,'l').replace(/ß/g,'ss').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
 const lsGet = k => { try{ return JSON.parse(localStorage.getItem(LS+k)); }catch(_){ return null; } };
 const lsSet = (k,v) => { try{ localStorage.setItem(LS+k, JSON.stringify(v)); }catch(_){} };
+// porta con sé la rosa salvata con le versioni precedenti e libera lo spazio dei dati vecchi
+try{
+  ['fs2-','fs1-'].forEach(old => ['mine','mod','lineup'].forEach(k => { const v = localStorage.getItem(old + k); if (v != null && localStorage.getItem(LS + k) == null) localStorage.setItem(LS + k, v); }));
+  Object.keys(localStorage).filter(k => /^fs[12]-/.test(k)).forEach(k => localStorage.removeItem(k));
+}catch(_){}
 async function api(path, params){
   const u = API + path + (params ? '?' + new URLSearchParams(params) : '');
   const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json();
@@ -163,7 +168,9 @@ function summarize(id, round, ev, lu){
     else if (e.type === 'Red Card') a[6]++;
     else if (e.type === 'Missed Penalty') a[7]++;
   });
-  return {id, r:round, h:lu.homeTeam && lu.homeTeam.name, a:lu.awayTeam && lu.awayTeam.name, p, n, eo: eo ? 1 : 0};
+  const hN = lu.homeTeam && lu.homeTeam.name, aN = lu.awayTeam && lu.awayTeam.name;
+  const gl = t => (ev || []).filter(e => (e.type === 'Goal' || e.type === 'Penalty' || e.type === 'Own Goal') && e.team && e.team.name === t).length;
+  return {id, r:round, h:hN, a:aN, gh:gl(hN), ga:gl(aN), p, n, eo: eo ? 1 : 0};
 }
 
 async function loadAll(){
@@ -271,13 +278,13 @@ function compute(raw){
   ok.forEach(m => {
     Object.entries(m.p).forEach(([id, x]) => {
       const team = x[0] === 'h' ? m.h : m.a;
-      const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, games:{}});
+      const q = P[id] || (P[id] = {id, name:m.n[id][0], pos:{}, team, lastD:'', pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, gs:0, csN:0, games:{}});
       if (m.n[id][1]) q.pos[m.n[id][1]] = (q.pos[m.n[id][1]]||0) + 1;
       if (m.d >= q.lastD){ q.lastD = m.d; q.team = team; }
       const nm0 = m.n[id][0]; if (!/Ã/.test(nm0)){ (q.names = q.names || new Set()).add(nm0); if (nm0.length > q.name.length || /Ã/.test(q.name)) q.name = nm0; }
       const played = x[1] || x[2];
       q.games[m.id] = x[1] ? 2 : (x[2] ? 1 : 0);
-      if (played){ q.pres++; if (x[1]) q.st++; }
+      if (played){ q.pres++; if (x[1]) q.st++; const conc = x[0] === 'h' ? (m.ga||0) : (m.gh||0); q.gs += conc; if (x[1] && !conc) q.csN++; }
       q.g += x[3]; q.a += x[4]; q.y += x[5]; q.r += x[6]; q.pm += x[7];
     });
   });
@@ -318,7 +325,7 @@ function compute(raw){
       c.sort((a,b) => b.pres - a.pres);
       let q = c[0];
       if (q) used.add(q.id);
-      else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, sq5:0, g5:0, a5:0, all:'', virt:1}; }
+      else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, gs:0, csN:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, sq5:0, g5:0, a5:0, all:'', virt:1}; }
       q.role = e.r; q.fc = e.n; q.all = (q.all + ' ' + norm(e.n)).trim();
       list.push(q);
     });
@@ -384,7 +391,7 @@ function plCard(q){
     if (s && s.s === 'dubbio') bits.push(`<span style="color:var(--orange)">🟠 ${esc(s.m)}</span>`);
     if (s && s.s === 'ok') bits.push(`<span style="color:var(--mint)">🟢 ${esc(s.m)}</span>`);
     if (o){
-      if (q.role === 'P') bits.push(`Porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
+      if (q.role === 'P') bits.push(`Prossima partita: porta inviolata <b>${pc(o.cs)}</b> · gol subiti attesi ${f1(o.xo)}`);
     }
     if (q.virt) bits.push('nessuna presenza in questa stagione');
     else if (!q.sq5) bits.push('non convocato nelle ultime 5 partite');
@@ -397,7 +404,8 @@ function plCard(q){
     <div class="main">
       <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
-      ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>` : ''}
+      ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
+        : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}
       ${why?`<div class="why">${why}</div>`:''}
     </div>
     <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
@@ -514,7 +522,8 @@ function render(){
   if (S.team) L = L.filter(q => q.team === S.team);
   if (S.q) L = L.filter(q => (q.all || norm(q.name)).includes(S.q));
   const RO = {P:0,D:1,C:2,A:3};
-  L.sort((a,b) => (S.role === '*' ? RO[a.role] - RO[b.role] : 0) || (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
+  if (S.role === '*') L.sort((a,b) => RO[a.role] - RO[b.role] || norm(a.name).localeCompare(norm(b.name)));
+  else L.sort((a,b) => (b.v?1:0) - (a.v?1:0) || b.score - a.score || b.st5 - a.st5);
   let html = '';
   html += `<div class="note" style="padding:12px 4px 2px;text-align:left">Consigli per la <b style="color:var(--text)">${D.R}ª giornata</b> di Serie A. Punteggio da 0 a 100: più è alto, più conviene schierarlo.</div>`;
   html += `<div class="leg"><span class="tag v1">✅ 70+ Schieralo</span><span class="tag v2">🤔 50–69 Ballottaggio</span><span class="tag v3">❌ sotto 50 Panchina</span><span class="tag v0">🔴 Infortunato / 🟥 Squalificato</span></div>`;
@@ -525,7 +534,8 @@ function render(){
     html += S.role === '*' ? `<div class="card note">Non hai ancora giocatori nella tua rosa.<br>Tocca la ⭐ accanto a un giocatore per aggiungerlo: così qui vedi subito chi schierare tra i tuoi.</div>` : `<div class="card note">Nessun giocatore trovato tra i ${esc(ROLES.find(r => r[0] === S.role)[1].toLowerCase())}.${S.q ? (() => { const o = D.list.find(q => (q.all || '').includes(S.q)); return o ? `<br>${esc(o.fc || o.name)} è ${({P:'un portiere',D:'un difensore',C:'un centrocampista',A:'un attaccante'})[o.role]}: cercalo in quel ruolo.` : ''; })() : ''}</div>`;
   } else {
     const lim = S.role === '*' ? L.length : S.shown;
-    html += L.slice(0, lim).map(plCard).join('');
+    if (S.role === '*') html += ['P','D','C','A'].map(r => { const g = L.filter(q => q.role === r); return `<h3><span class="rb ${r}">${r}</span> ${({P:'Portieri',D:'Difensori',C:'Centrocampisti',A:'Attaccanti'})[r]} <span style="text-transform:none;font-weight:500">(${g.length}/${ROSA[r]})</span></h3>` + (g.length ? g.map(plCard).join('') : '<div class="card note">Nessun giocatore in questo ruolo.</div>'); }).join('');
+    else html += L.slice(0, lim).map(plCard).join('');
     if (L.length > lim) html += `<button class="more" id="more">Mostra altri (${L.length - lim})</button>`;
   }
   if (S.role !== '*' && D.injMissing.length){
