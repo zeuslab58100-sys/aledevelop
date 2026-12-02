@@ -79,6 +79,7 @@ details.fxs summary::-webkit-details-marker{display:none}
 .tag.v3{background:rgba(147,161,186,.14);color:var(--muted)}
 .tag.v0{background:rgba(255,107,107,.16);color:var(--red)}
 .tag.dub{background:rgba(255,162,76,.16);color:var(--orange)}
+.vlink{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#0F2A6B;border:1px solid #2B54C9;color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;text-decoration:none}
 .rb{display:inline-block;min-width:22px;text-align:center;font-size:11.5px;font-weight:800;padding:3px 7px;border-radius:6px;color:#fff}
 .rb.P{background:#F59E0B}.rb.D{background:#16A34A}.rb.C{background:#2563EB}.rb.A{background:#DC2626}
 .star{flex:none;background:none;border:0;font-size:20px;cursor:pointer;padding:2px 2px;line-height:1;filter:grayscale(1);opacity:.45}
@@ -449,6 +450,8 @@ $('#roles').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) ret
 $('#q').oninput = e => { S.q = norm(e.target.value); S.shown = 25; render(); };
 $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 
+// link alla pagina pubblica dei voti dell'ultima giornata giocata (nessun voto copiato nell'app)
+const votiUrl = () => 'https://www.fantacalcio.it/voti-fantacalcio-serie-a/2026-27/' + Math.max(1, (D ? D.R : 2) - 1);
 function plCard(q){
   const o = q.o, s = q.inj;
   const vs = o ? `${o.home ? '🏠' : '✈️'} vs ${tlogo(o.vs)} ${esc(o.vs)} · ${day(o.f.date)}` : 'Nessuna partita in questa giornata';
@@ -476,6 +479,7 @@ function plCard(q){
       ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🔄 <b>${q.og || 0}</b> autogol · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
         : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.og ? ` · 🔄 ${q.og} autogol` : ''}${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}
       ${why?`<div class="why">${why}</div>`:''}
+      <a class="vlink" href="${votiUrl()}" target="_blank" rel="noopener">📊 Voti su Fantacalcio.it ↗</a>
     </div>
     <button class="star ${mine?'on':''}" data-star="${esc(q.id)}" title="${mine?'Togli dalla mia rosa':'Aggiungi alla mia rosa'}">⭐</button>
   </div></div>`;
@@ -627,6 +631,7 @@ function render(){
   if (S.role === 'G'){
     $('#view').innerHTML = `<h3 style="margin-top:16px">📅 Le partite della ${D.R}ª giornata</h3>
       <div class="note" style="text-align:left;padding:0 2px 10px">Per ogni partita: gol attesi di casa e trasferta, probabilità di porta inviolata e il pronostico di PREDICT.</div>${fixturesHtml(true)}
+      <div style="text-align:center;margin:6px 0 4px"><a class="vlink" href="${votiUrl()}" target="_blank" rel="noopener">📊 Voti della ${D.R - 1}ª giornata su Fantacalcio.it ↗</a></div>
       <h3>🏆 Classifica Serie A</h3>
       <div class="card" style="padding:6px 8px;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
         <tr style="color:var(--muted);font-size:11.5px"><th style="text-align:left;padding:6px 4px">#</th><th style="text-align:left">Squadra</th><th>Pt</th><th>G</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th></tr>
