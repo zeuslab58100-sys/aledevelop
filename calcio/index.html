@@ -106,6 +106,16 @@ tr.top td:first-child{color:var(--mint);font-weight:700}
 .probs div{background:var(--card2);border-radius:10px;padding:8px;text-align:center}
 .probs b{display:block;font-size:17px}
 .probs span{font-size:11.5px;color:var(--muted)}
+details.hist summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.hist summary::-webkit-details-marker{display:none}
+details.hist summary b{flex:1;font-size:15px}
+details.hist summary .arr{color:var(--muted);transition:transform .2s}
+details.hist[open] summary .arr{transform:rotate(90deg)}
+details.hist .sub{font-size:12.5px;color:var(--muted);margin:12px 0 2px;font-weight:600}
+.sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.sumgrid .card{margin:0;text-align:center;padding:10px}
+.sumgrid b{display:block;font-size:22px}
+.sumgrid span{font-size:12px;color:var(--muted)}
 main img,.panel img{width:24px;height:24px;object-fit:contain}
 td img{width:22px;height:22px}
 .sel img{width:20px;height:20px;object-fit:contain;vertical-align:-5px}
@@ -147,6 +157,7 @@ td img{width:22px;height:22px}
     <button data-tab="classifica"><span class="ic">🏆</span>Classifica</button>
     <button data-tab="pronostici"><span class="ic">📊</span>Probabilità</button>
     <button data-tab="multiple"><span class="ic">🧩</span>Multiple</button>
+    <button data-tab="storico"><span class="ic">📜</span>Storico</button>
   </div>
 </nav>
 
@@ -381,7 +392,9 @@ async function viewPronostici(){
 // ===== Tab: Multiple =====
 function selectionsList(sel){
   return (sel||[]).map(s => {
-    const res = s.result ? resultTag(s.result) : '';
+    const r = s.result;
+    const fin = r && (r.actualLabel || (r.score ? `Finale ${r.score.home}-${r.score.away}` : ''));
+    const res = r ? (fin && (r.status==='won'||r.status==='lost') ? `<small style="color:var(--muted)">${esc(fin)}</small> ` : '') + resultTag(r) : '';
     return `<div class="pickrow sel" style="border-top:1px solid var(--line);padding-top:9px;flex-wrap:wrap">
       <span style="flex:1;min-width:170px">${logo(s.homeTeam)} ${esc(s.homeTeam&&s.homeTeam.name)} – ${esc(s.awayTeam&&s.awayTeam.name)} ${logo(s.awayTeam)}<br><small style="color:var(--muted)">${s.date?dmy(s.date)+' · '+hm(s.date):''}</small></span>
       <span><b>${esc(s.pick&&s.pick.label)}</b> <span class="tag">${pct(s.pick&&s.pick.probability)}</span> ${res}</span></div>`;
@@ -419,6 +432,78 @@ async function viewMultiple(){
   }
   html += `<div class="note">ℹ️ <b>3X, 5X, 10X</b> indicano il numero di partite, non una quota. Sono combinazioni dei segnali statistici più forti: più partite ci sono, più è difficile che si verifichino tutte insieme.</div>`;
   if (S.tab !== 'multiple' || lg.key !== S.league) return;
+  $('#list').innerHTML = html;
+}
+
+// ===== Tab: Storico multiple e multigol =====
+function multTag(r){
+  const s = r && r.status;
+  if (s === 'won') return '<span class="tag won">✔ Presa</span>';
+  if (s === 'lost') return '<span class="tag lost">✘ Non presa</span>';
+  if (s === 'pending') return '<span class="tag pend">In corso</span>';
+  return '<span class="tag">–</span>';
+}
+function sumCard(title, s){
+  if (!s || !s.verified) return `<div class="card"><b>–</b><span>${esc(title)}: nessuna verificata</span></div>`;
+  return `<div class="card"><b style="color:${s.won? 'var(--mint)':'var(--text)'}">${s.won} su ${s.verified}</b><span>${esc(title)} prese · ${Math.round((s.won/s.verified)*100)}%</span></div>`;
+}
+function sumFromRecords(recs, n){
+  const v = recs.filter(r => r.eventCount === n && r.result && (r.result.status==='won'||r.result.status==='lost'));
+  return {verified: v.length, won: v.filter(r => r.result.status==='won').length};
+}
+function histCard(title, parts){
+  return `<details class="card hist"><summary><b>${title}</b>${parts.map(p => `<span class="tag">${esc(p.n)}</span> ${multTag(p.m && p.m.result)}`).join(' ')}<span class="arr">›</span></summary>
+    ${parts.map(p => p.m && (p.m.selections||[]).length ? `<div class="sub">${esc(p.n)} · ${p.m.selections.length} partite</div>${selectionsList(p.m.selections)}` : '').join('')}</details>`;
+}
+async function viewStorico(){
+  const v = $('#view'), lg = L();
+  v.innerHTML = `<h2>Storico ${lg.domestic ? esc(lg.name) : 'coppe e internazionali'}</h2><div id="list">${loading()}</div>`;
+  const mgReq = api('multigoal-history', {refresh:0}, 300000);
+  let html = '';
+  if (lg.domestic){
+    const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
+    const [sum, dm] = await Promise.all([api('multiples-summary', base, 300000), api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000)]);
+    const cur = (dm.ok && dm.data && dm.data.round) || 1;
+    const sd = sum.ok && sum.data;
+    html += `<h3>Multiple</h3><div class="sumgrid">${sumCard('Multiple 3X', sd && sd.multipla3)}${sumCard('Multiple 5X', sd && sd.multipla5)}</div>`;
+    // giornate passate, dalla più recente
+    const rounds = []; for (let r = cur - 1; r >= 1; r--) rounds.push(r);
+    const res = {};
+    for (let i = 0; i < rounds.length; i += 4){
+      await Promise.all(rounds.slice(i, i+4).map(async r => { res[r] = await api('matchday-picks', Object.assign({round:r, refresh:0}, base), 600000); }));
+      if (S.tab !== 'storico' || lg.key !== S.league) return;
+    }
+    const cards = rounds.map(r => {
+      const mu = res[r] && res[r].ok && res[r].data && res[r].data.multiples;
+      if (!mu || !mu.available) return '';
+      return histCard(`Giornata ${r}`, [{n:'3X', m:mu.multipla3}, {n:'5X', m:mu.multipla5}]);
+    }).join('');
+    html += cards || '<div class="empty">Nessuna multipla archiviata.</div>';
+    // Multigol del campionato
+    const mg = await mgReq;
+    const recs = ((mg.ok && mg.data && mg.data.records) || []).filter(r => r.mode === 'national' && r.leagueName === lg.name);
+    html += `<h3>Multigol</h3>`;
+    if (recs.length){
+      html += `<div class="sumgrid">${sumCard('Multigol 3X', sumFromRecords(recs,3))}${sumCard('Multigol 5X', sumFromRecords(recs,5))}</div>`;
+      const byRound = {};
+      recs.forEach(r => { (byRound[r.round] = byRound[r.round] || {})[r.eventCount] = Object.assign({}, r.accumulator, {result:r.result}); });
+      html += Object.keys(byRound).sort((a,b) => b - a).map(rd => histCard(`Giornata ${rd}`, [3,5].filter(n => byRound[rd][n]).map(n => ({n:n+'X', m:byRound[rd][n]})))).join('');
+    } else html += '<div class="empty">Nessun Multigol archiviato per questo campionato.</div>';
+  } else {
+    const [sum, mg] = await Promise.all([api('international-multiples-summary', null, 300000), mgReq]);
+    const sd = sum.ok && sum.data;
+    html += `<h3>Multiple internazionali</h3><div class="sumgrid">${sumCard('Multiple 3X', sd && sd.multipla3)}${sumCard('Multiple 5X', sd && sd.multipla5)}</div>`;
+    const recs = ((mg.ok && mg.data && mg.data.records) || []).filter(r => r.mode === 'international');
+    html += `<h3>Multigol internazionale</h3>`;
+    if (recs.length){
+      html += `<div class="sumgrid" style="grid-template-columns:1fr 1fr 1fr">${sumCard('3X', sumFromRecords(recs,3))}${sumCard('5X', sumFromRecords(recs,5))}${sumCard('10X', sumFromRecords(recs,10))}</div>`;
+      const byDate = {};
+      recs.forEach(r => { const k = r.date || (r.firstMatchAt||'').slice(0,10); (byDate[k] = byDate[k] || {})[r.eventCount] = Object.assign({}, r.accumulator, {result:r.result}); });
+      html += Object.keys(byDate).sort().reverse().map(d => histCard(new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short', day:'numeric', month:'long'}), [3,5,10].filter(n => byDate[d][n]).map(n => ({n:n+'X', m:byDate[d][n]})))).join('');
+    } else html += '<div class="empty">Nessun Multigol internazionale archiviato.</div>';
+  }
+  html += `<div class="note">ℹ️ Tocca una giornata per vedere le partite della multipla e il risultato di ognuna. Una multipla è "presa" solo se si verificano tutte le sue partite.</div>`;
+  if (S.tab !== 'storico' || lg.key !== S.league) return;
   $('#list').innerHTML = html;
 }
 
@@ -493,7 +578,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMatch()
 $('#view').addEventListener('click', e => { const c = e.target.closest('[data-match]'); if (c) openMatch(c.dataset.match); });
 
 // ===== Navigazione =====
-const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple};
+const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple, storico:viewStorico};
 function drawLeagues(){
   $('#leagues').innerHTML = LEAGUES.map(l => `<button class="chip ${l.domestic?'':'cup'} ${l.key===S.league?'on':''}" data-l="${l.key}">${l.domestic?'':'🏆 '}${esc(l.short)}</button>`).join('');
   fitWidth();
