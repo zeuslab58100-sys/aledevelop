@@ -180,13 +180,14 @@ function summarize(id, round, ev, lu){
 
 async function loadAll(){
   const prog = (d, t) => { const b = $('#bar'); if (b) b.style.width = Math.round(d/t*100) + '%'; const c = $('#pct'); if (c) c.textContent = d + ' / ' + t + ' partite'; };
-  const [dm, st, inj, extra, ruoli, listone] = await Promise.all([
+  const [dm, st, inj, extra, ruoli, listone, rig] = await Promise.all([
     api('default-matchday', BASE),
     api('standings', BASE),
     fetch('indisponibili.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]})),
     fetch('formazioni-extra.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({partite:{}})),
     fetch('ruoli.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({ruoli:{}})),
-    fetch('listone.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]}))
+    fetch('listone.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({giocatori:[]})),
+    fetch('rigoristi.json', {cache:'no-store'}).then(r => r.json()).catch(() => ({squadre:{}}))
   ]);
   const R = Number(dm.round);
   const next = await api('matchday-picks', Object.assign({round:R, historicalSeason:2025, refresh:0}, BASE));
@@ -219,7 +220,7 @@ async function loadAll(){
     s.d = m.d; matches.push(s);
     prog(++done, ids.length);
   });
-  return {R, next, st, inj, extra, ruoli, listone, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
+  return {R, next, st, inj, extra, ruoli, listone, rig, matches, nMiss: matches.filter(m => m.miss).length, nTot: ids.length};
 }
 
 // ---------- calcoli ----------
@@ -344,6 +345,16 @@ function compute(raw){
     const hit = (injByTeam[q.team] || []).find(g => norm(g.n).split(' ').every(t => nn.includes(t)) && (!g.i || first.startsWith(g.i.toLowerCase()) || nn.includes(' ' + g.i.toLowerCase())));
     if (hit){ q.inj = hit; injUsed.add(hit._i); }
   });
+  // rigoristi: se il 1° non gioca, tocca al 2°
+  const nRig = {};
+  Object.entries((raw.rig && raw.rig.squadre) || {}).forEach(([team, names]) => {
+    const find = n => { const w = norm(n).split(' '); const c = list.filter(q => q.team === team && w.every(x => (q.all || '').split(' ').includes(x))); return c.sort((a,b) => b.pres - a.pres)[0]; };
+    const [p1, p2] = names.map(find);
+    const out = q => !q || (q.inj && (q.inj.s === 'out' || q.inj.s === 'squal'));
+    if (p1){ p1.rig = 1; nRig[team] = (nRig[team] || 0) + 1; }
+    if (p2){ p2.rig = 2; nRig[team] = (nRig[team] || 0) + 1; }
+    if (p1 && p2 && out(p1) && !out(p2)){ p2.rig = 1; p2.rigFor = p1.fc || p1.name; }
+  });
   // punteggio
   list.forEach(q => {
     const o = opp[q.team];
@@ -355,6 +366,7 @@ function compute(raw){
     const pr = q.pres + 1;
     const att = o ? Math.max(0.5, Math.min(1.8, o.x / Math.max(0.4, o.avg))) : 1;
     let b = (q.g/pr)*3*att + (q.a/pr)*1*att - (q.y/pr)*0.5 - (q.r/pr)*1;
+    if (q.rig === 1) b += 0.35 * att; else if (q.rig === 2) b += 0.08 * att;
     if (q.role === 'P' && o) b += o.cs*1 - o.xo*1;
     if (q.role === 'D' && o) b += o.cs*0.5;
     q.bonus = b; q.o = o;
@@ -369,7 +381,7 @@ function compute(raw){
     q.v = (s === 'out' || s === 'squal' || !q.o) ? 0 : q.score >= 70 ? 1 : q.score >= 50 ? 2 : 3;
   });
   const injMissing = (raw.inj.giocatori || []).filter(g => !injUsed.has(g._i) && g.s !== 'ok');
-  return {R:raw.R, extraMiss, nVirt, standings:(raw.st.standings || []), teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
+  return {R:raw.R, extraMiss, nVirt, nRig, standings:(raw.st.standings || []), teams, fixtures, list, inj:raw.inj, injMissing, nMiss:raw.nMiss, nTot:raw.nTot};
 }
 
 // ---------- magliette (disegno nostro, colori della squadra) ----------
@@ -437,7 +449,7 @@ function plCard(q){
   return `<div class="card"><div class="pl">
     <div style="display:flex;flex-direction:column;align-items:center;gap:4px">${shirt(q.team, q.num, 44)}<div class="sc v${q.v}" style="width:44px;height:30px;font-size:15px">${q.v===0?(s&&s.s==='squal'?'🟥':'🔴'):q.score}</div></div>
     <div class="main">
-      <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}</div>
+      <div class="nm"><span class="rb ${q.role}" title="${RNAME[q.role]}">${q.role}</span> ${tlogo(q.team)} ${esc(q.name)}${q.fc && !norm(q.name).includes(norm(q.fc).split(' ')[0]) ? ` <small style="color:var(--muted);font-weight:500">(${esc(q.fc)})</small>` : ''} <span class="tag v${q.v}">${VTXT[q.v]}</span>${s&&s.s==='dubbio'?'<span class="tag dub">In dubbio</span>':''}${q.rig ? `<span class="tag" style="background:rgba(255,200,87,.16);color:var(--gold)" title="${q.rigFor ? 'Tira i rigori perché ' + esc(q.rigFor) + ' non gioca' : ''}">🎯 ${q.rig === 1 ? 'Rigorista' : '2° rigorista'}${q.rigFor ? ' (al posto di ' + esc(q.rigFor) + ')' : ''}</span>` : ''}</div>
       <div class="sub">${esc(q.team)} · ${vs}<br>${stats}</div>
       ${q.role !== 'P' ? `<div class="why">⚽ <b>${q.g}</b> gol · 🅰️ <b>${q.a}</b> assist · 🔄 <b>${q.og || 0}</b> autogol · 🟨 <b>${q.y}</b> gialli · 🟥 <b>${q.r}</b> rossi</div>`
         : `<div class="why">🥅 <b>${q.gs}</b> gol subiti${q.pres ? ` (${f1(q.gs / q.pres)} a partita)` : ''} · 🧤 <b>${q.csN}</b> porte inviolate${q.og ? ` · 🔄 ${q.og} autogol` : ''}${q.y || q.r ? ` · 🟨 ${q.y} · 🟥 ${q.r}` : ''}</div>`}

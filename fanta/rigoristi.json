@@ -1,0 +1,26 @@
+{
+  "aggiornato": "2026-12-02",
+  "fonte": "Notizie sportive (Fantamaster 25/11/2026, DAZN 09/11/2026), controllate con i rigori tirati in stagione",
+  "squadre": {
+    "Atalanta": ["Kessie", "Ederson"],
+    "Bologna": ["Orsolini", "Bernardeschi"],
+    "Cagliari": ["Nzola", "Maldini"],
+    "Como": ["Da Cunha", "Douvikas"],
+    "Fiorentina": ["Goncalves", "Mastantuono"],
+    "Frosinone": ["Calo", "Schmid"],
+    "Genoa": ["Baldanzi", "Ostigard"],
+    "Inter": ["Calhanoglu", "Zielinski"],
+    "Juventus": ["Woltemade", "Kolo Muani"],
+    "Lazio": ["Zaccagni", "Taylor"],
+    "Lecce": ["Stulic", "Geubbels"],
+    "AC Milan": ["Ramos", "Pulisic"],
+    "Monza": ["Varela", "Pessina"],
+    "Napoli": ["De Bruyne", "Hojlund"],
+    "Parma": ["Bernabe", "Sierro"],
+    "AS Roma": ["Malen", "Dybala"],
+    "Sassuolo": ["Berardi", "Esposito"],
+    "Torino": ["Vlasic", "Mandragora"],
+    "Udinese": ["Davis", "Alaba"],
+    "Venezia": ["Busio", "Yeboah"]
+  }
+}
