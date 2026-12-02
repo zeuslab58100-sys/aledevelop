@@ -455,6 +455,22 @@ function histCard(title, parts){
   return `<details class="card hist"><summary><b>${title}</b>${parts.map(p => `<span class="tag">${esc(p.n)}</span> ${multTag(p.m && p.m.result)}`).join(' ')}<span class="arr">›</span></summary>
     ${parts.map(p => p.m && (p.m.selections||[]).length ? `<div class="sub">${esc(p.n)} · ${p.m.selections.length} partite</div>${selectionsList(p.m.selections)}` : '').join('')}</details>`;
 }
+// Giorni (dal 1° settembre a ieri) in cui la coppa ha giocato, dal più recente
+const cupDatesCache = {};
+async function cupDates(lg){
+  if (cupDatesCache[lg.key]) return cupDatesCache[lg.key];
+  const days = [];
+  const end = new Date(); end.setDate(end.getDate() - 1);
+  for (let d = new Date(SEASON + '-09-01T12:00:00'); d <= end; d.setDate(d.getDate() + 1)) days.push(ymd(d));
+  const found = [];
+  for (let i = 0; i < days.length; i += 12){
+    await Promise.all(days.slice(i, i+12).map(async d => {
+      const r = await api('matches', {date:d, leagueName:lg.name, countryName:lg.country, season:SEASON, limit:100}, 3600000);
+      if (r.ok && r.data && (r.data.data||[]).length) found.push(d);
+    }));
+  }
+  return (cupDatesCache[lg.key] = found.sort().reverse());
+}
 async function viewStorico(){
   const v = $('#view'), lg = L();
   v.innerHTML = `<h2>Storico ${lg.domestic ? esc(lg.name) : 'coppe e internazionali'}</h2><div id="list">${loading()}</div>`;
@@ -490,11 +506,31 @@ async function viewStorico(){
       html += Object.keys(byRound).sort((a,b) => b - a).map(rd => histCard(`Giornata ${rd}`, [3,5].filter(n => byRound[rd][n]).map(n => ({n:n+'X', m:byRound[rd][n]})))).join('');
     } else html += '<div class="empty">Nessun Multigol archiviato per questo campionato.</div>';
   } else {
+    // 1) Multiple della singola coppa (per data)
+    const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
+    const own = await api('multiples-summary', base, 300000);
+    const od = own.ok && own.data;
+    html += `<h3>Multiple ${esc(lg.name)}</h3><div class="sumgrid">${sumCard('Multiple 3X', od && od.multipla3)}${sumCard('Multiple 5X', od && od.multipla5)}</div>`;
+    const dates = await cupDates(lg);
+    if (S.tab !== 'storico' || lg.key !== S.league) return;
+    const res = {};
+    for (let i = 0; i < dates.length; i += 4){
+      await Promise.all(dates.slice(i, i+4).map(async d => { res[d] = await api('matchday-picks', Object.assign({date:d, refresh:0}, base), 600000); }));
+      if (S.tab !== 'storico' || lg.key !== S.league) return;
+    }
+    const cards = dates.map(d => {
+      const mu = res[d] && res[d].ok && res[d].data && res[d].data.multiples;
+      if (!mu || !mu.available || !(mu.multipla3 || mu.multipla5)) return '';
+      const t = new Date(d+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short', day:'numeric', month:'long'});
+      return histCard(t, [{n:'3X', m:mu.multipla3}, {n:'5X', m:mu.multipla5}]);
+    }).join('');
+    html += cards || '<div class="empty">Nessuna multipla archiviata per questa coppa.</div>';
+    // 2) Multiple e Multigol internazionali (miste: uguali per tutte le coppe)
     const [sum, mg] = await Promise.all([api('international-multiples-summary', null, 300000), mgReq]);
     const sd = sum.ok && sum.data;
-    html += `<h3>Multiple internazionali</h3><div class="sumgrid">${sumCard('Multiple 3X', sd && sd.multipla3)}${sumCard('Multiple 5X', sd && sd.multipla5)}</div>`;
+    html += `<h3 style="margin-top:28px">Multiple internazionali (miste)</h3><div class="note">Queste combinano partite di campionati e coppe diverse, per questo sono uguali in Champions, Europa League e Conference.</div><div class="sumgrid">${sumCard('Multiple 3X', sd && sd.multipla3)}${sumCard('Multiple 5X', sd && sd.multipla5)}</div>`;
     const recs = ((mg.ok && mg.data && mg.data.records) || []).filter(r => r.mode === 'international');
-    html += `<h3>Multigol internazionale</h3>`;
+    html += `<h3>Multigol internazionale (misto)</h3>`;
     if (recs.length){
       html += `<div class="sumgrid" style="grid-template-columns:1fr 1fr 1fr">${sumCard('3X', sumFromRecords(recs,3))}${sumCard('5X', sumFromRecords(recs,5))}${sumCard('10X', sumFromRecords(recs,10))}</div>`;
       const byDate = {};
