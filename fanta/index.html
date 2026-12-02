@@ -307,6 +307,10 @@ function compute(raw){
     let st5 = 0, in5 = 0, inSquad = 0;
     last5.forEach(m => { const v = q.games[m.id]; if (v === 2) st5++; else if (v === 1) in5++; if (v !== undefined) inSquad++; });
     q.st5 = st5; q.in5 = in5; q.n5 = last5.length; q.sq5 = inSquad;
+    // stagione intera con la squadra attuale (le ultime 5 partite pesano il doppio nel calcolo)
+    let stS = 0, inS = 0, wSum = 0, wPlay = 0;
+    tg.forEach((m, i) => { const v = q.games[m.id], w = i >= tg.length - 5 ? 2 : 1; wSum += w; if (v === 2){ stS++; wPlay += w; } else if (v === 1){ inS++; wPlay += 0.35 * w; } });
+    q.stS = stS; q.inS = inS; q.nS = tg.length; q.ptS = wSum ? Math.min(1, wPlay / wSum) : 0;
     q.g5 = 0; q.a5 = 0; last5.forEach(m => { const x = m.p[q.id]; if (x){ q.g5 += x[3]; q.a5 += x[4]; } });
     q.all = norm([...(q.names || [q.name])].join(' '));
     cand.push(q);
@@ -332,7 +336,7 @@ function compute(raw){
       c.sort((a,b) => b.pres - a.pres);
       let q = c[0];
       if (q) used.add(q.id);
-      else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, gs:0, csN:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, sq5:0, g5:0, a5:0, all:'', virt:1}; }
+      else { nVirt++; q = {id:'fc:' + e.t + ':' + e.n, name:e.n, team:e.t, pos:{}, pres:0, st:0, gs:0, csN:0, g:0, a:0, y:0, r:0, pm:0, st5:0, in5:0, n5:(teamGames[e.t] || []).slice(-5).length, stS:0, inS:0, nS:(teamGames[e.t] || []).length, ptS:0, sq5:0, g5:0, a5:0, all:'', virt:1}; }
       q.role = e.r; q.fc = e.n; q.all = (q.all + ' ' + norm(e.n)).trim();
       list.push(q);
     });
@@ -358,7 +362,7 @@ function compute(raw){
   // punteggio
   list.forEach(q => {
     const o = opp[q.team];
-    let pt = q.n5 ? Math.min(1, (q.st5 + 0.35*q.in5) / q.n5) : 0;
+    let pt = q.ptS || 0;
     const stato = q.inj ? q.inj.s : 'ok';
     if (stato === 'dubbio') pt *= 0.5;
     if (stato === 'out' || stato === 'squal' || !o) pt = 0;
@@ -430,7 +434,7 @@ $('#team').onchange = e => { S.team = e.target.value; S.shown = 25; render(); };
 function plCard(q){
   const o = q.o, s = q.inj;
   const vs = o ? `${o.home ? '🏠' : '✈️'} vs ${tlogo(o.vs)} ${esc(o.vs)} · ${day(o.f.date)}` : 'Nessuna partita in questa giornata';
-  const stats = `Titolare <b>${q.st5}</b> su ${q.n5} · presenze ${q.pres}`;
+  const stats = `Titolare <b>${q.stS}</b> su ${q.nS}${q.inS ? ` · entrato dalla panchina ${q.inS}` : ''} · presenze ${q.pres}`;
   let why = '';
   if (s && (s.s === 'out' || s.s === 'squal')) why = `<span style="color:var(--red)">${s.s==='squal'?'🟥':'🔴'} ${esc(s.m)}${s.r?' · rientro: '+esc(s.r):''}</span>`;
   else {
