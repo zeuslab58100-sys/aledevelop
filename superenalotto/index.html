@@ -220,11 +220,11 @@ function sisBox(titolo,desc,nums,k){const c=comb(nums.length,6);return `<div cla
 function renderSis(){const g=D.prossima.g,k=st.sis,top=a=>a.slice(0,k).sort((x,y)=>x-y);
   $('sisProx').innerHTML='Per l\'estrazione di <b>'+fmtData(D.prossima.data)+'</b>. Calcolati solo dalle estrazioni passate. Scegli quanti numeri: cambiano anche "Com\'è andata" e il punteggio.';
   chips($('sisChips'),[[6,'6 numeri'],[7,'7 numeri'],[8,'8 numeri'],[10,'10 numeri']],k,v=>{st.sis=+v;ev('sistema-'+v,'sistema '+v);renderSis()});
-  $('sisOut').innerHTML=sisBox('⏳ Sistema dei ritardatari',`I ${k} numeri che non escono da più estrazioni.`,top(g.R),k)+sisBox('🔥 Sistema dei frequenti',`I ${k} numeri usciti più spesso nelle ultime 100 estrazioni.`,top(g.F),k)
+  $('sisOut').innerHTML=sisBox('⏳ Sistema dei ritardatari',`I ${k} numeri che non escono da più estrazioni.`,top(g.R),k)+sisBox('🔥 Sistema dei frequenti',`I ${k} numeri usciti più spesso nelle ultime 100 estrazioni.`,top(g.F),k)+sisBox('🎲 Sistema a caso',`${k} numeri estratti a sorte dal computer, per confronto.`,top(g.C),k)
    +`<div class="muted">Un sistema integrale gioca tutte le combinazioni da 6 dei numeri scelti. Più numeri = più combinazioni = più costo.</div>`;
   $('verTit').textContent=`✅ Com'è andata · sistemi da ${k} numeri`;
   $('verOut').innerHTML=D.verifiche.map(v=>{const u=new Set(v.n);const line=(t,arr)=>{const nums=top(arr);const h=nums.filter(n=>u.has(n)).length;return `<div style="margin:6px 0"><div class="muted" style="font-size:13px">${t} · <b style="color:var(--ink)">${h} su ${k}</b></div><div class="balls">${nums.map(n=>ball(n,u.has(n)?'hit':'off')).join('')}</div></div>`};
-    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${fmtData(v.d)}</b><div style="margin:6px 0">${drawBalls(v)}</div>${line('Ritardatari',v.g.R)}${line('Frequenti',v.g.F)}</div>`}).join('');
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${fmtData(v.d)}</b><div style="margin:6px 0">${drawBalls(v)}</div>${line('Ritardatari',v.g.R)}${line('Frequenti',v.g.F)}${line('Numeri a caso',v.g.C)}</div>`}).join('');
   const P=D.punti,lab={R:'Ritardatari',F:'Frequenti',C:'Numeri a caso'},cols=[2,3,4,5,6];
   const cnt=(m,h)=>{const a=P[m][k];return h<6?a[h]:a.slice(6).reduce((x,y)=>x+y,0)};
   $('puntiTit').textContent=`📈 Il punteggio dal 2011 · ${k} numeri`;
