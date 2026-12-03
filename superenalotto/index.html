@@ -55,6 +55,17 @@ input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-r
 .amts{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center}
 #caffe{text-align:center;position:relative;z-index:0;isolation:isolate}
 #paypal{max-width:340px;margin:0 auto}
+.hero{background:linear-gradient(135deg,var(--main),#3a1f78);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin:12px 0}
+.hero .k{font-size:14px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+.hero .jp{font-size:clamp(38px,11vw,58px);font-weight:900;line-height:1.05;margin:6px 0 4px;color:var(--gold)}
+.hero .when{font-size:15px;opacity:.9}
+.cd{display:flex;justify-content:center;gap:8px;margin:16px 0 6px}
+.cd div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;min-width:62px}
+.cd b{display:block;font-size:24px}.cd span{font-size:11px;opacity:.85}
+.bigbtn{display:block;width:100%;background:var(--gold);color:#1b1f33;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;margin-top:14px}
+.qbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.qbtns button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+nav button{font-size:11px}
 footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 footer a{color:inherit}
 </style>
@@ -66,8 +77,26 @@ footer a{color:inherit}
 </header>
 <main>
 
+<!-- HOME -->
+<section class="sec on" id="s-home">
+  <div class="hero">
+    <div class="k">💰 Jackpot</div>
+    <div class="jp" id="jp">—</div>
+    <div class="when" id="jpWhen"></div>
+    <div class="cd" id="cd"></div>
+    <button class="bigbtn" data-go="estr">🎰 Vai all'ultima estrazione</button>
+  </div>
+  <div class="card">
+    <h2>Ultima estrazione</h2>
+    <div class="muted" id="homeData"></div>
+    <div id="homeBalls" style="margin-top:8px"></div>
+    <div class="qbtns"><button data-go="sis">🎯 Sistemi</button><button data-go="rit">⏳ Ritardi</button><button data-go="gen">🎲 Genera</button></div>
+  </div>
+  <div class="muted" id="jpFonte" style="text-align:center;font-size:12px"></div>
+</section>
+
 <!-- ESTRAZIONE -->
-<section class="sec on" id="s-estr">
+<section class="sec" id="s-estr">
   <div class="card">
     <h2>Ultima estrazione</h2>
     <div class="muted" id="estrData"></div>
@@ -167,7 +196,8 @@ footer a{color:inherit}
 </main>
 
 <nav id="nav">
-  <button data-s="estr" class="on"><b>🎰</b>Estrazione</button>
+  <button data-s="home" class="on"><b>🏠</b>Home</button>
+  <button data-s="estr"><b>🎰</b>Estrazione</button>
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
   <button data-s="sis"><b>🎯</b>Sistemi</button>
@@ -188,6 +218,20 @@ const ev=(p,t)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatco
 function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" data-k="${k}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};}
 const drawBalls=x=>`<span class="balls">${x.n.map(n=>ball(n)).join('')}<span class="lbl">Jolly</span>${ball(x.j,'j')}${x.s?`<span class="lbl">SuperStar</span>${ball(x.s,'s')}`:''}</span>`;
+
+function renderHome(){const u=D.ultime[0];
+  $('jp').textContent=D.jackpot?fmt(D.jackpot)+' €':'—';
+  $('jpWhen').innerHTML='per chi fa <b>6</b> all\'estrazione di <b>'+fmtData(D.prossima.data)+'</b> alle 20:00';
+  if(D.jackpotAgg){const t=new Date(D.jackpotAgg.replace('Z',':00Z'));$('jpFonte').textContent='Jackpot aggiornato il '+t.toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'. Controlla sempre l\'importo ufficiale prima di giocare.';}
+  $('homeData').textContent=fmtData(u.d);
+  $('homeBalls').innerHTML=drawBalls(u);
+  const [y,m,d]=D.prossima.data.split('/').map(Number);const target=new Date(y,m-1,d,20,0,0);
+  const tick=()=>{let ms=target-Date.now();if(ms<=0){$('cd').innerHTML='<div style="min-width:auto;padding:8px 14px"><b style="font-size:17px">Estrazione in corso o appena fatta</b><span>i risultati arrivano in serata</span></div>';return}
+    const g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,mi=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;
+    $('cd').innerHTML=(g?`<div><b>${g}</b><span>giorni</span></div>`:'')+`<div><b>${h}</b><span>ore</span></div><div><b>${String(mi).padStart(2,'0')}</b><span>minuti</span></div><div><b>${String(se).padStart(2,'0')}</b><span>secondi</span></div>`};
+  tick();setInterval(tick,1000);}
+function go(s){const b=document.querySelector(`nav button[data-s="${s}"]`);if(b)b.click();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){ev('home-'+b.dataset.go,'home → '+b.dataset.go);go(b.dataset.go)}});
 
 function renderEstr(){const u=D.ultime[0];$('estrData').textContent=fmtData(u.d);
   $('estrBalls').innerHTML=`<div class="balls">${u.n.map(n=>ball(n,'',0)).join('')}</div><div class="balls" style="margin-top:8px"><span class="lbl" style="margin-left:0">Jolly</span>${ball(u.j,'j',0)}${u.s?`<span class="lbl">SuperStar</span>${ball(u.s,'s',0)}`:''}</div>`;
@@ -273,7 +317,7 @@ async function init(){
   try{D=await (await fetch('data/superenalotto.json?v='+Date.now())).json();}
   catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
   $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+fmt(D.totale)+' estrazioni dal 2010';
-  renderEstr();renderRit();renderFreq();renderSis();renderGen();loadPayPal();}
+  renderHome();renderEstr();renderRit();renderFreq();renderSis();renderGen();loadPayPal();}
 init();
 </script>
 <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
