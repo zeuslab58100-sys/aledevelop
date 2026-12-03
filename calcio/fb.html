@@ -69,6 +69,7 @@ const mark = r => settled(r) ? ` ${icon(r)} ${score(r)}` : '';
 const FOOT = '\n\n📊 Tutte le partite, classifiche e probabilità: ' + SITE +
   '\nℹ️ 3X e 5X = numero di partite, non quota. Statistiche, non certezze.\n🔞 Il gioco è vietato ai minori e può causare dipendenza. Gioca responsabilmente.';
 function preText(title, blocks, tags, key){
+LAST = {head: title, blocks};
   let t = `🔒 ${title}\nMultipla CONGELATA: non cambia più fino al fischio finale.\n`;
   for (const b of blocks){
     if (!b.sel || !b.sel.length) continue;
@@ -77,6 +78,7 @@ function preText(title, blocks, tags, key){
   return t + FOOT + `\n\n${tags} #PREDICT #calcio #statistiche\nRif. ${key}`;
 }
 function resText(title, blocks, tags, key){
+LAST = {head: title, blocks};
   let t = `📋 Com'è andata – ${title}\n`;
   for (const b of blocks){
     if (!b.sel || !b.sel.length) continue;
@@ -118,12 +120,77 @@ const allSettled = blocks => blocks.every(b => !b.sel || !b.sel.length || b.sel.
 const lastAt = sels => Math.max(...sels.map(s => Date.parse(s.date)));
 const recent = blocks => { const all = [].concat(...blocks.map(b => b.sel || [])); return all.length && NOW - lastAt(all) < RES_WINDOW; };
 
+const IMG = new URLSearchParams(location.search).get('img');
+let LAST = null;
+// ---------- immagine del post (1080x1080) ----------
+function cardCanvas(it){
+const W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W;
+const x = c.getContext('2d');
+const g = x.createLinearGradient(0, 0, W, W); g.addColorStop(0, '#0B1A33'); g.addColorStop(1, '#2A1B5C'); x.fillStyle = g; x.fillRect(0, 0, W, W);
+const F = (w, s) => `${w} ${s}px Inter, "Segoe UI", system-ui, sans-serif`;
+const fit = (t, max) => { t = String(t); if (x.measureText(t).width <= max) return t; while (t.length > 1 && x.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+const rr = (X, Y, w, h, r, col) => { x.beginPath(); x.roundRect(X, Y, w, h, r); x.fillStyle = col; x.fill(); };
+// logo
+rr(56, 48, 84, 84, 20, '#5B4BFF'); x.fillStyle = '#fff'; x.font = F(900, 60); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('P', 98, 92);
+x.textAlign = 'left'; x.font = F(900, 54); x.fillStyle = '#fff'; x.fillText('PREDICT', 160, 80);
+x.font = F(600, 26); x.fillStyle = '#AAA5FF'; x.fillText('Statistiche Calcio', 162, 120);
+const res = it.kind === 'risultato';
+const lab = res ? "COM'È ANDATA" : 'MULTIPLA CONGELATA';
+x.font = F(800, 26); const lw = x.measureText(lab).width + 44;
+rr(W - 56 - lw, 66, lw, 52, 26, res ? '#1F9D63' : '#5B4BFF'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(lab, W - 56 - lw / 2, 93);
+// titolo
+const head = String(it.head || it.title).replace(/^\S*\s*/, m => /[A-Za-z0-9]/.test(m) ? m : '');
+x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = F(800, 40); x.fillText(fit(head, W - 112), 56, 190);
+// righe
+const blocks = (it.blocks || []).filter(b => b.sel && b.sel.length);
+const nRows = blocks.reduce((a, b) => a + b.sel.length, 0);
+const top = 232, bottom = 975, dense = nRows > 10, hdr = dense ? 46 : 60, gap = dense ? 4 : 10, rg = dense ? 4 : 6;
+const rh = Math.min(104, (bottom - top - blocks.length * (hdr + gap)) / Math.max(1, nRows) - rg);
+const fs = Math.round(Math.min(34, rh * 0.45));
+let y = top + Math.max(0, (bottom - top - blocks.length * (hdr + gap) - nRows * (rh + rg)) / 2);
+for (const b of blocks){
+  const won = b.sel.filter(s => s.result && s.result.status === 'won').length, ok = won === b.sel.length;
+  x.font = F(800, dense ? 26 : 30); x.fillStyle = '#AAA5FF'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(b.name, 56, y + hdr / 2 - 4);
+  if (res){ const t = ok ? '✔ PRESA' : `✘ NON PRESA · ${won} su ${b.sel.length}`; x.font = F(800, 26); const tw = x.measureText(t).width + 36;
+    rr(W - 56 - tw, y + hdr / 2 - 26, tw, 44, 22, ok ? '#1F9D63' : '#C23B4A'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(t, W - 56 - tw / 2, y + hdr / 2 - 3); }
+  y += hdr;
+  for (const s of b.sel){
+    const r = s.result, st = r && r.status;
+    rr(56, y, W - 112, rh, 16, st === 'won' ? 'rgba(31,157,99,.22)' : st === 'lost' ? 'rgba(194,59,74,.22)' : 'rgba(255,255,255,.08)');
+    const cy = y + rh / 2, cr = Math.min(18, rh * 0.3);
+    x.beginPath(); x.arc(56 + 18 + cr, cy, cr, 0, 7); x.fillStyle = st === 'won' ? '#2BD17E' : st === 'lost' ? '#FF5A6A' : '#6B7591'; x.fill();
+    x.fillStyle = '#fff'; x.font = F(900, Math.round(cr * 1.3)); x.textAlign = 'center'; x.fillText(st === 'won' ? '✓' : st === 'lost' ? '✗' : '•', 56 + 18 + cr, cy + 1);
+    const sc = settled(r) ? score(r) : '';
+    const pick = s.pick ? s.pick.label + (res ? '' : ' · ' + pct(s.pick.probability)) : '';
+    x.font = F(800, fs); const pw = x.measureText(pick).width;
+    x.textAlign = 'right'; x.fillStyle = st === 'won' ? '#7CF2B4' : st === 'lost' ? '#FF9AA5' : '#C9C6FF'; x.fillText(pick, W - 80, cy + 1);
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = F(700, fs);
+    const match = sc ? `${nm(s.homeTeam)} ${sc} ${nm(s.awayTeam)}` : `${nm(s.homeTeam)} – ${nm(s.awayTeam)}`;
+    x.fillText(fit(match, W - 112 - 2 * cr - 70 - pw - 40), 56 + 36 + 2 * cr, cy + 1);
+    y += rh + rg;
+  }
+  y += gap;
+}
+// piede
+x.textAlign = 'center'; x.font = F(600, 24); x.fillStyle = '#AAB3C8';
+x.fillText('zeuslab58100-sys.github.io/aledevelop/calcio · Statistiche, non certezze · 18+', W / 2, 1030);
+return c;
+}
+function showImg(){
+const it = items.find(i => i.key === IMG);
+document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;cursor:none;max-width:none;padding:0';
+if (!it){ document.body.dataset.img = 'missing'; return; }
+const c = cardCanvas(it), s = Math.min(innerWidth, innerHeight);
+c.style.cssText = `position:fixed;left:0;top:0;width:${s}px;height:${s}px`;
+document.body.append(c); document.body.dataset.img = '1';
+}
+
 const items = [];
 function add(key, kind, title, text, preKey){
-  if (posted[key]) return;
+  if (posted[key] && !IMG) return;
   // i risultati si pubblicano solo per pronostici già pubblicati sulla pagina
-  if (kind === 'risultato' && !posted[preKey]) return;
-  items.push({key, kind, title, text});
+  if (kind === 'risultato' && !posted[preKey] && !IMG) return;
+  { const it = {key, kind, title, text}; Object.defineProperty(it, 'head', {value: LAST && LAST.head}); Object.defineProperty(it, 'blocks', {value: LAST && LAST.blocks}); items.push(it); }
 }
 
 async function domestic(lg){
@@ -257,6 +324,7 @@ async function multigolResults(){
   window.PREDICT_FB = items;
   document.getElementById('out').textContent = JSON.stringify(items);
   document.getElementById('items').innerHTML = items.map(it => `<div class="it"><div class="k">${it.kind.toUpperCase()} · ${it.key}</div><b>${it.title}</b><textarea readonly>${it.text.replace(/</g, '&lt;')}</textarea></div>`).join('') || '<p>Niente da pubblicare adesso.</p>';
+if (IMG) showImg();
 })();
 </script>
 </body>
