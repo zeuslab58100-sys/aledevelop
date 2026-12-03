@@ -120,12 +120,12 @@ footer a{color:inherit}
     <div id="sisOut"></div>
   </div>
   <div class="card">
-    <h2>✅ Com'è andata</h2>
+    <h2 id="verTit">✅ Com'è andata</h2>
     <div class="muted">Le stesse giocate, controllate da sole dopo ogni estrazione. Verde = numero uscito.</div>
     <div id="verOut"></div>
   </div>
   <div class="card">
-    <h2>📈 Il punteggio dal 2011</h2>
+    <h2 id="puntiTit">📈 Il punteggio dal 2011</h2>
     <div class="muted" id="puntiInfo"></div>
     <div id="puntiOut"></div>
   </div>
@@ -217,19 +217,19 @@ function renderFreq(){chips($('freqChips'),[['n','6 numeri'],['j','Jolly'],['s',
 function sisBox(titolo,desc,nums,k){const c=comb(nums.length,6);return `<div class="sis"><div class="t">${titolo}</div><div class="muted" style="margin-bottom:8px">${desc}</div><div class="balls">${nums.map(n=>ball(n,'',0)).join('')}</div>
   <div class="cost">${nums.length===6?'1 combinazione':`<b>Sistema integrale di ${nums.length} numeri</b> = ${fmt(c)} combinazioni`} · costo <b>${euro(c*D.costo)}</b> <span class="muted">(+ ${euro(c*D.costoStar)} con SuperStar)</span></div>
   <div class="muted" style="font-size:13px;margin-top:4px">Probabilità di fare 6: 1 su ${fmt(Math.round(622614630/c))}</div></div>`}
-function renderSis(){const g=D.prossima.g;$('sisProx').innerHTML='Per l\'estrazione di <b>'+fmtData(D.prossima.data)+'</b>. Calcolati solo dalle estrazioni passate.';
-  chips($('sisChips'),[[6,'6 numeri'],[7,'7 numeri'],[8,'8 numeri'],[10,'10 numeri']],st.sis,k=>{st.sis=+k;ev('sistema-'+k,'sistema '+k);renderSis()});
-  const k=st.sis,R=k===6?g.R:g.R10.slice(0,k).sort((a,b)=>a-b),F=k===6?g.F:g.F10.slice(0,k).sort((a,b)=>a-b);
-  // per 7 e 8 numeri prendiamo i più in ritardo / più frequenti in ordine di classifica
-  const rk=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>D.rit[b-1]-D.rit[a-1]||a-b).slice(0,k).sort((a,b)=>a-b);
-  const fk=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>D.f100[b-1]-D.f100[a-1]||a-b).slice(0,k).sort((a,b)=>a-b);
-  $('sisOut').innerHTML=sisBox('⏳ Sistema dei ritardatari',`I ${k} numeri che non escono da più estrazioni.`,rk,k)+sisBox('🔥 Sistema dei frequenti',`I ${k} numeri usciti più spesso nelle ultime 100 estrazioni.`,fk,k)
+function renderSis(){const g=D.prossima.g,k=st.sis,top=a=>a.slice(0,k).sort((x,y)=>x-y);
+  $('sisProx').innerHTML='Per l\'estrazione di <b>'+fmtData(D.prossima.data)+'</b>. Calcolati solo dalle estrazioni passate. Scegli quanti numeri: cambiano anche "Com\'è andata" e il punteggio.';
+  chips($('sisChips'),[[6,'6 numeri'],[7,'7 numeri'],[8,'8 numeri'],[10,'10 numeri']],k,v=>{st.sis=+v;ev('sistema-'+v,'sistema '+v);renderSis()});
+  $('sisOut').innerHTML=sisBox('⏳ Sistema dei ritardatari',`I ${k} numeri che non escono da più estrazioni.`,top(g.R),k)+sisBox('🔥 Sistema dei frequenti',`I ${k} numeri usciti più spesso nelle ultime 100 estrazioni.`,top(g.F),k)
    +`<div class="muted">Un sistema integrale gioca tutte le combinazioni da 6 dei numeri scelti. Più numeri = più combinazioni = più costo.</div>`;
-  $('verOut').innerHTML=D.verifiche.map(v=>{const u=new Set(v.n);const line=(t,arr)=>{const h=arr[0].filter(n=>u.has(n)).length;return `<div style="margin:6px 0"><div class="muted" style="font-size:13px">${t} · <b style="color:var(--ink)">${h} su ${arr[0].length}</b></div><div class="balls">${arr[0].map(n=>ball(n,u.has(n)?'hit':'off')).join('')}</div></div>`};
-    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${fmtData(v.d)}</b><div style="margin:6px 0">${drawBalls(v)}</div>${line('Ritardatari (6)',v.g.R)}${line('Frequenti (6)',v.g.F)}</div>`}).join('');
-  const P=D.punti,lab={R:'Ritardatari',F:'Frequenti',C:'Numeri a caso'};
-  $('puntiInfo').innerHTML=`Se si fosse giocata 1 combinazione di ogni tipo a ogni estrazione, su ${fmt(D.prove)} estrazioni. Il confronto con i <b>numeri a caso</b> mostra che le statistiche non danno un vantaggio: servono a conoscere il passato.`;
-  $('puntiOut').innerHTML=`<table class="tight"><thead><tr><th></th>${[2,3,4,5,6].map(h=>`<th class="r">${h} punti</th>`).join('')}</tr></thead><tbody>${'RFC'.split('').map(m=>`<tr><td><b>${lab[m]}</b></td>${[2,3,4,5,6].map(h=>`<td class="r">${P[m][h]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+  $('verTit').textContent=`✅ Com'è andata · sistemi da ${k} numeri`;
+  $('verOut').innerHTML=D.verifiche.map(v=>{const u=new Set(v.n);const line=(t,arr)=>{const nums=top(arr);const h=nums.filter(n=>u.has(n)).length;return `<div style="margin:6px 0"><div class="muted" style="font-size:13px">${t} · <b style="color:var(--ink)">${h} su ${k}</b></div><div class="balls">${nums.map(n=>ball(n,u.has(n)?'hit':'off')).join('')}</div></div>`};
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${fmtData(v.d)}</b><div style="margin:6px 0">${drawBalls(v)}</div>${line('Ritardatari',v.g.R)}${line('Frequenti',v.g.F)}</div>`}).join('');
+  const P=D.punti,lab={R:'Ritardatari',F:'Frequenti',C:'Numeri a caso'},cols=[2,3,4,5,6];
+  const cnt=(m,h)=>{const a=P[m][k];return h<6?a[h]:a.slice(6).reduce((x,y)=>x+y,0)};
+  $('puntiTit').textContent=`📈 Il punteggio dal 2011 · ${k} numeri`;
+  $('puntiInfo').innerHTML=`Quante volte, su ${fmt(D.prove)} estrazioni, il sistema da <b>${k} numeri</b> ne avrebbe presi 2, 3, 4, 5 o 6. Il confronto con i <b>numeri a caso</b> mostra che le statistiche non danno un vantaggio: servono a conoscere il passato.`;
+  $('puntiOut').innerHTML=`<table class="tight"><thead><tr><th></th>${cols.map(h=>`<th class="r">${h} presi</th>`).join('')}</tr></thead><tbody>${'RFC'.split('').map(m=>`<tr><td><b>${lab[m]}</b></td>${cols.map(h=>`<td class="r">${cnt(m,h)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 
 function renderGen(){chips($('genChips'),[['R','⏳ Dai ritardatari'],['F','🔥 Dai frequenti'],['M','⚖️ Misto'],['C','🎲 A caso']],st.gen,k=>{st.gen=k;renderGen()});
   chips($('genQta'),[[1,'1 schedina'],[3,'3 schedine'],[5,'5 schedine']],st.qta,k=>{st.qta=+k;renderGen()});}
