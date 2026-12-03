@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SuperEnalotto Statistiche – ritardatari, frequenze e sistemi</title>
+<meta name="description" content="Statistiche del SuperEnalotto: ultima estrazione, numeri ritardatari e frequenti, Jolly e SuperStar, coppie, sistemi con il costo, generatore di schedine e controllo dopo ogni estrazione. Solo statistiche, gratis.">
+<meta name="theme-color" content="#1e2a78">
+<link rel="icon" href="../superenalotto.png">
+<style>
+:root{--bg:#f3f4f9;--card:#fff;--ink:#1b1f33;--grey:#636a80;--line:#e0e3ee;--main:#1e2a78;--main2:#3046c9;--gold:#f2b705;--jolly:#d62027;--star:#7c3aed;--chip:#eceffa;--ok:#16a34a}
+@media (prefers-color-scheme:dark){:root{--bg:#10131f;--card:#191d2c;--ink:#eef0f7;--grey:#a2a8bd;--line:#2b3046;--chip:#242a40}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--main),#3a1f78);color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:22px;display:flex;align-items:center;gap:8px}
+header .sub{font-size:14px;opacity:.88;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:12px 16px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:19px;margin:4px 0 10px}
+h3{font-size:16px;margin:14px 0 6px}
+.muted{color:var(--grey);font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 8px}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:15px;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--main2);color:#fff;border-color:var(--main2)}
+.balls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ball{width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;background:var(--gold);color:#1b1f33;font-size:16px}
+.ball.sm{width:31px;height:31px;font-size:14px}
+.ball.j{background:var(--jolly);color:#fff}.ball.s{background:var(--star);color:#fff}
+.ball.hit{background:var(--ok);color:#fff}.ball.off{background:var(--chip);color:var(--grey)}
+.lbl{font-size:11px;color:var(--grey);margin:0 2px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--grey);font-weight:600}
+td.r,th.r{text-align:right}
+.bar{height:8px;background:var(--chip);border-radius:6px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--main2)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:9}
+nav button{flex:1;background:none;border:0;color:var(--grey);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;font-family:inherit}
+nav button b{font-size:21px;line-height:1}
+nav button.on{color:var(--main2);font-weight:700}
+.sec{display:none}.sec.on{display:block}
+input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.btn{display:inline-block;background:var(--main2);color:#fff;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}
+.note{background:#fff7e0;border:1px solid #f1d39a;color:#5a4500;border-radius:12px;padding:10px 12px;font-size:14px}
+@media (prefers-color-scheme:dark){.note{background:#2e2710;border-color:#5f4d1c;color:#f3dfa3}}
+.drow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.drow .w{width:150px;font-weight:600;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--chip);border-radius:12px;padding:10px}
+.stat .k{font-size:13px;color:var(--grey)}.stat .v{font-size:22px;font-weight:800}
+.sis{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.sis .t{font-weight:700;margin-bottom:6px}
+.cost{font-size:14px;margin-top:8px}
+.amts{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;justify-content:center}
+#caffe{text-align:center;position:relative;z-index:0;isolation:isolate}
+#paypal{max-width:340px;margin:0 auto}
+footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎰 SuperEnalotto Statistiche</h1>
+  <div class="sub" id="upd">Caricamento dati…</div>
+</header>
+<main>
+
+<!-- ESTRAZIONE -->
+<section class="sec on" id="s-estr">
+  <div class="card">
+    <h2>Ultima estrazione</h2>
+    <div class="muted" id="estrData"></div>
+    <div id="estrBalls" style="margin-top:10px"></div>
+    <div class="muted" id="prox" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Estrazioni precedenti</h2>
+    <div id="prevList"></div>
+  </div>
+</section>
+
+<!-- RITARDI -->
+<section class="sec" id="s-rit">
+  <div class="card">
+    <h2>⏳ Numeri ritardatari</h2>
+    <div class="chips" id="ritChips"></div>
+    <div class="muted" id="ritInfo"></div>
+    <table><thead><tr><th>Numero</th><th class="r">Ritardo</th><th class="r">Record</th><th></th></tr></thead><tbody id="ritBody"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>👫 Coppie</h2>
+    <div class="chips" id="copChips"></div>
+    <div id="copOut"></div>
+  </div>
+</section>
+
+<!-- FREQUENZE -->
+<section class="sec" id="s-freq">
+  <div class="card">
+    <h2>📊 Numeri più e meno frequenti</h2>
+    <div class="chips" id="freqChips"></div>
+    <div class="chips" id="freqWin"></div>
+    <h3>🔥 Usciti più spesso</h3><div id="freqTop"></div>
+    <h3>❄️ Usciti meno spesso</h3><div id="freqLow"></div>
+  </div>
+  <div class="card">
+    <h2>🧩 Terzine più frequenti</h2>
+    <div class="muted">Gruppi di 3 numeri usciti più spesso insieme nelle ultime 1000 estrazioni.</div>
+    <div id="terOut"></div>
+  </div>
+</section>
+
+<!-- SISTEMI -->
+<section class="sec" id="s-sis">
+  <div class="card">
+    <h2>🎯 Sistemi dalle statistiche</h2>
+    <div class="muted" id="sisProx"></div>
+    <div class="chips" id="sisChips" style="margin-top:8px"></div>
+    <div id="sisOut"></div>
+  </div>
+  <div class="card">
+    <h2>✅ Com'è andata</h2>
+    <div class="muted">Le stesse giocate, controllate da sole dopo ogni estrazione. Verde = numero uscito.</div>
+    <div id="verOut"></div>
+  </div>
+  <div class="card">
+    <h2>📈 Il punteggio dal 2011</h2>
+    <div class="muted" id="puntiInfo"></div>
+    <div id="puntiOut"></div>
+  </div>
+</section>
+
+<!-- GENERATORE -->
+<section class="sec" id="s-gen">
+  <div class="card">
+    <h2>🎲 Genera una schedina</h2>
+    <div class="muted">Scegli da dove prendere i numeri.</div>
+    <div class="chips" id="genChips" style="margin-top:8px"></div>
+    <div class="chips" id="genQta"></div>
+    <div style="margin:8px 0"><button class="btn" id="genBtn">Genera</button></div>
+    <div id="genOut"></div>
+  </div>
+</section>
+
+<!-- NUMERO -->
+<section class="sec" id="s-num">
+  <div class="card">
+    <h2>🔢 Scheda di un numero</h2>
+    <input id="numIn" type="number" min="1" max="90" inputmode="numeric" placeholder="Scrivi un numero da 1 a 90">
+    <div id="numOut" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- CAFFE -->
+<div class="card" id="caffe">
+  <h2>☕ Ti piace SuperEnalotto Statistiche?</h2>
+  <div class="muted">L'app è gratis. Se vuoi, offrimi un caffè!</div>
+  <div class="amts" id="amts"></div>
+  <div id="liberaBox" hidden style="max-width:260px;margin:0 auto 10px"><input id="libera" type="text" inputmode="decimal" placeholder="Scrivi la cifra, es. 5 €"></div>
+  <div id="paypal"></div>
+  <div class="muted" id="ppMsg"></div>
+</div>
+
+<div class="note">ℹ️ <b>Solo statistiche, nessuna previsione.</b> Ogni estrazione è indipendente: un numero in ritardo non ha più probabilità di uscire. La probabilità di fare 6 con una combinazione è 1 su 622.614.630.<br>Il gioco è vietato ai minori e può causare dipendenza patologica. Gioca responsabilmente.</div>
+<footer>Dati: archivio pubblico delle estrazioni dal 2010. SuperEnalotto Statistiche non è collegato a Sisal né ad ADM.<br><a href="../">Le altre app di AleDevelop</a> · <a href="../lotto/">Lotto Statistiche</a><br>© AleDevelop</footer>
+</main>
+
+<nav id="nav">
+  <button data-s="estr" class="on"><b>🎰</b>Estrazione</button>
+  <button data-s="rit"><b>⏳</b>Ritardi</button>
+  <button data-s="freq"><b>📊</b>Frequenze</button>
+  <button data-s="sis"><b>🎯</b>Sistemi</button>
+  <button data-s="gen"><b>🎲</b>Genera</button>
+  <button data-s="num"><b>🔢</b>Numero</button>
+</nav>
+
+<script>
+let D=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('it-IT');
+const euro=v=>v.toLocaleString('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:v%1?2:0});
+const ball=(n,c,sm=1)=>`<span class="ball${sm?' sm':''}${c?' '+c:''}">${n}</span>`;
+const fmtData=s=>{const [y,m,d]=s.split('/');return new Date(+y,m-1,+d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const st={rit:'n',cop:'f',freq:'n',win:'f100',sis:6,gen:'R',qta:1};
+const ev=(p,t)=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'se-'+p,title:'SuperEnalotto: '+t,event:true})}catch(_){}};
+function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="chip${String(k)===String(cur)?' on':''}" data-k="${k}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};}
+const drawBalls=x=>`<span class="balls">${x.n.map(n=>ball(n)).join('')}<span class="lbl">Jolly</span>${ball(x.j,'j')}${x.s?`<span class="lbl">SuperStar</span>${ball(x.s,'s')}`:''}</span>`;
+
+function renderEstr(){const u=D.ultime[0];$('estrData').textContent=fmtData(u.d);
+  $('estrBalls').innerHTML=`<div class="balls">${u.n.map(n=>ball(n,'',0)).join('')}</div><div class="balls" style="margin-top:8px"><span class="lbl" style="margin-left:0">Jolly</span>${ball(u.j,'j',0)}${u.s?`<span class="lbl">SuperStar</span>${ball(u.s,'s',0)}`:''}</div>`;
+  $('prox').innerHTML='📅 Prossima estrazione: <b>'+fmtData(D.prossima.data)+'</b> alle 20:00';
+  $('prevList').innerHTML=D.ultime.slice(1,15).map(x=>`<div class="drow"><span class="w">${fmtData(x.d).replace(/ \d{4}$/,'')}</span>${drawBalls(x)}</div>`).join('');}
+
+function renderRit(){const src={n:['Numeri',D.rit,D.maxRit,D.totale],j:['Jolly',D.jolly.rit,D.jolly.maxRit,D.totale],s:['SuperStar',D.star.rit,D.star.maxRit,D.star.n]};
+  chips($('ritChips'),[['n','6 numeri'],['j','Jolly'],['s','SuperStar']],st.rit,k=>{st.rit=k;renderRit()});
+  const [nome,rit,mx]=src[st.rit];const ord=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>rit[b-1]-rit[a-1]).slice(0,20);const top=rit[ord[0]-1]||1;
+  $('ritInfo').textContent=`${nome}: da quante estrazioni non escono, e il ritardo più lungo dal 2010.`;
+  $('ritBody').innerHTML=ord.map(n=>`<tr><td>${ball(n,st.rit==='j'?'j':st.rit==='s'?'s':'')}</td><td class="r"><b>${rit[n-1]}</b></td><td class="r muted">${mx[n-1]}</td><td><div class="bar"><i style="width:${Math.round(rit[n-1]/top*100)}%"></i></div></td></tr>`).join('');
+  chips($('copChips'),[['f','Più frequenti'],['r','Più in ritardo']],st.cop,k=>{st.cop=k;renderRit()});
+  $('copOut').innerHTML=st.cop==='f'
+    ?`<div class="muted">Le coppie uscite più spesso insieme nelle ultime 1000 estrazioni.</div><table><thead><tr><th>Coppia</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${D.coppieFreq.map(c=>`<tr><td class="balls">${ball(c[0])}${ball(c[1])}</td><td class="r"><b>${c[2]}</b></td><td class="r muted">${c[3]}</td></tr>`).join('')}</tbody></table>`
+    :`<div class="muted">Le coppie che non escono insieme da più tempo.</div><table><thead><tr><th>Coppia</th><th class="r">Ritardo</th></tr></thead><tbody>${D.coppieRit.map(c=>`<tr><td class="balls">${ball(c[0])}${ball(c[1])}</td><td class="r"><b>${c[2]>=D.totale?'mai dal 2010':c[2]}</b></td></tr>`).join('')}</tbody></table>`;}
+
+function renderFreq(){chips($('freqChips'),[['n','6 numeri'],['j','Jolly'],['s','SuperStar']],st.freq,k=>{st.freq=k;renderFreq()});
+  const wins=st.freq==='n'?[['f100','Ultime 100'],['f500','Ultime 500'],['f1000','Ultime 1000'],['fAll','Dal 2010']]:[['fAll','Dal 2010']];
+  if(!wins.some(w=>w[0]===st.win))st.win=wins[0][0];
+  chips($('freqWin'),wins,st.win,k=>{st.win=k;renderFreq()});
+  const f=st.freq==='n'?D[st.win]:st.freq==='j'?D.jolly.fAll:D.star.fAll;const cls=st.freq==='j'?'j':st.freq==='s'?'s':'';
+  const ord=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>f[b-1]-f[a-1]||a-b);const mx=f[ord[0]-1]||1;
+  const row=n=>`<div class="drow">${ball(n,cls)}<b style="width:44px;text-align:right">${f[n-1]}</b><span class="muted">volte</span><div class="bar" style="flex:1"><i style="width:${Math.round(f[n-1]/mx*100)}%"></i></div></div>`;
+  $('freqTop').innerHTML=ord.slice(0,10).map(row).join('');$('freqLow').innerHTML=ord.slice(-10).reverse().map(row).join('');
+  $('terOut').innerHTML=`<table><tbody>${D.terzineFreq.map(t=>`<tr><td class="balls">${ball(t[0])}${ball(t[1])}${ball(t[2])}</td><td class="r"><b>${t[3]}</b> volte</td></tr>`).join('')}</tbody></table>`;}
+
+function sisBox(titolo,desc,nums,k){const c=comb(nums.length,6);return `<div class="sis"><div class="t">${titolo}</div><div class="muted" style="margin-bottom:8px">${desc}</div><div class="balls">${nums.map(n=>ball(n,'',0)).join('')}</div>
+  <div class="cost">${nums.length===6?'1 combinazione':`<b>Sistema integrale di ${nums.length} numeri</b> = ${fmt(c)} combinazioni`} · costo <b>${euro(c*D.costo)}</b> <span class="muted">(+ ${euro(c*D.costoStar)} con SuperStar)</span></div>
+  <div class="muted" style="font-size:13px;margin-top:4px">Probabilità di fare 6: 1 su ${fmt(Math.round(622614630/c))}</div></div>`}
+function renderSis(){const g=D.prossima.g;$('sisProx').innerHTML='Per l\'estrazione di <b>'+fmtData(D.prossima.data)+'</b>. Calcolati solo dalle estrazioni passate.';
+  chips($('sisChips'),[[6,'6 numeri'],[7,'7 numeri'],[8,'8 numeri'],[10,'10 numeri']],st.sis,k=>{st.sis=+k;ev('sistema-'+k,'sistema '+k);renderSis()});
+  const k=st.sis,R=k===6?g.R:g.R10.slice(0,k).sort((a,b)=>a-b),F=k===6?g.F:g.F10.slice(0,k).sort((a,b)=>a-b);
+  // per 7 e 8 numeri prendiamo i più in ritardo / più frequenti in ordine di classifica
+  const rk=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>D.rit[b-1]-D.rit[a-1]||a-b).slice(0,k).sort((a,b)=>a-b);
+  const fk=[...Array(90).keys()].map(i=>i+1).sort((a,b)=>D.f100[b-1]-D.f100[a-1]||a-b).slice(0,k).sort((a,b)=>a-b);
+  $('sisOut').innerHTML=sisBox('⏳ Sistema dei ritardatari',`I ${k} numeri che non escono da più estrazioni.`,rk,k)+sisBox('🔥 Sistema dei frequenti',`I ${k} numeri usciti più spesso nelle ultime 100 estrazioni.`,fk,k)
+   +`<div class="muted">Un sistema integrale gioca tutte le combinazioni da 6 dei numeri scelti. Più numeri = più combinazioni = più costo.</div>`;
+  $('verOut').innerHTML=D.verifiche.map(v=>{const u=new Set(v.n);const line=(t,arr)=>{const h=arr[0].filter(n=>u.has(n)).length;return `<div style="margin:6px 0"><div class="muted" style="font-size:13px">${t} · <b style="color:var(--ink)">${h} su ${arr[0].length}</b></div><div class="balls">${arr[0].map(n=>ball(n,u.has(n)?'hit':'off')).join('')}</div></div>`};
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${fmtData(v.d)}</b><div style="margin:6px 0">${drawBalls(v)}</div>${line('Ritardatari (6)',v.g.R)}${line('Frequenti (6)',v.g.F)}</div>`}).join('');
+  const P=D.punti,lab={R:'Ritardatari',F:'Frequenti',C:'Numeri a caso'};
+  $('puntiInfo').innerHTML=`Se si fosse giocata 1 combinazione di ogni tipo a ogni estrazione, su ${fmt(D.prove)} estrazioni. Il confronto con i <b>numeri a caso</b> mostra che le statistiche non danno un vantaggio: servono a conoscere il passato.`;
+  $('puntiOut').innerHTML=`<table class="tight"><thead><tr><th></th>${[2,3,4,5,6].map(h=>`<th class="r">${h} punti</th>`).join('')}</tr></thead><tbody>${'RFC'.split('').map(m=>`<tr><td><b>${lab[m]}</b></td>${[2,3,4,5,6].map(h=>`<td class="r">${P[m][h]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+
+function renderGen(){chips($('genChips'),[['R','⏳ Dai ritardatari'],['F','🔥 Dai frequenti'],['M','⚖️ Misto'],['C','🎲 A caso']],st.gen,k=>{st.gen=k;renderGen()});
+  chips($('genQta'),[[1,'1 schedina'],[3,'3 schedine'],[5,'5 schedine']],st.qta,k=>{st.qta=+k;renderGen()});}
+function genera(){const all=[...Array(90).keys()].map(i=>i+1);const pool20=a=>all.slice().sort((x,y)=>a[y-1]-a[x-1]||x-y).slice(0,20);
+  const pick=(arr,k)=>{const a=arr.slice(),o=[];while(o.length<k){o.push(a.splice(Math.floor(Math.random()*a.length),1)[0])}return o};
+  const R=pool20(D.rit),F=pool20(D.f100);let out=[];
+  for(let i=0;i<st.qta;i++){let s;if(st.gen==='R')s=pick(R,6);else if(st.gen==='F')s=pick(F,6);else if(st.gen==='M'){s=pick(R,3);s=s.concat(pick(F.filter(n=>!s.includes(n)),3))}else s=pick(all,6);
+    out.push({n:s.sort((a,b)=>a-b),j:pick(all.filter(n=>!s.includes(n)),1)[0],ss:pick(all,1)[0]})}
+  ev('genera-'+st.gen,'genera '+st.gen);
+  $('genOut').innerHTML=out.map((x,i)=>`<div class="sis"><div class="t">Schedina ${i+1}</div><div class="balls">${x.n.map(n=>ball(n,'',0)).join('')}<span class="lbl">SuperStar</span>${ball(x.ss,'s',0)}</div></div>`).join('')+
+   `<div class="cost">Costo: <b>${euro(st.qta*D.costo)}</b> <span class="muted">(${euro(st.qta*(D.costo+D.costoStar))} con SuperStar)</span></div><div class="muted" style="margin-top:6px">${st.gen==='C'?'Numeri del tutto casuali.':'Scelti a caso tra i 20 numeri '+(st.gen==='R'?'più in ritardo':st.gen==='F'?'più frequenti (ultime 100)':'più in ritardo e più frequenti')+'.'} Nessun metodo aumenta la probabilità di vincita.</div>`;}
+
+function renderNum(){const n=parseInt($('numIn').value);if(!(n>=1&&n<=90)){$('numOut').innerHTML='';return}
+  const ult=D.ultime.find(x=>x.n.includes(n));
+  $('numOut').innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">${ball(n,'',0)}<b style="font-size:20px">Il numero ${n}</b></div><div class="grid2">
+   <div class="stat"><div class="k">Ritardo attuale</div><div class="v">${D.rit[n-1]}</div></div><div class="stat"><div class="k">Ritardo record</div><div class="v">${D.maxRit[n-1]}</div></div>
+   <div class="stat"><div class="k">Uscite dal 2010</div><div class="v">${D.fAll[n-1]}</div></div><div class="stat"><div class="k">Uscite ultime 100</div><div class="v">${D.f100[n-1]}</div></div>
+   <div class="stat"><div class="k">Ritardo come Jolly</div><div class="v">${D.jolly.rit[n-1]}</div></div><div class="stat"><div class="k">Ritardo come SuperStar</div><div class="v">${D.star.rit[n-1]}</div></div></div>
+   <div class="muted" style="margin-top:10px">${ult?'Ultima volta tra i 6 numeri: '+fmtData(ult.d):'Non è uscito nelle ultime 30 estrazioni.'} In media un numero esce 1 volta ogni 15 estrazioni.</div>`;}
+
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;ev('pagina-'+b.dataset.s,'pagina '+b.dataset.s);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));window.scrollTo(0,0)};
+$('numIn').oninput=renderNum;$('genBtn').onclick=genera;
+
+// ---- Caffè con PayPal: 1, 2, 3 € oppure offerta libera ----
+let amount='2.00',libera=false;
+function renderAmts(){$('amts').innerHTML=['1.00','2.00','3.00'].map(a=>`<button class="chip${!libera&&a===amount?' on':''}" data-a="${a}">${parseInt(a)} €</button>`).join('')+`<button class="chip${libera?' on':''}" data-a="libera">🎁 Offerta libera</button>`;$('liberaBox').hidden=!libera;}
+$('amts').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.a==='libera'){libera=true}else{libera=false;amount=b.dataset.a}$('ppMsg').textContent='';renderAmts();if(libera)$('libera').focus()};
+function ppValue(){if(!libera)return amount;const v=parseFloat(String($('libera').value).replace('€','').replace(',','.').trim());return v>=1&&v<=500?v.toFixed(2):null}
+async function loadPayPal(){renderAmts();
+  try{const html=await (await fetch('../kanjigo/index.html',{cache:'no-store'})).text();
+    const m=html.match(/paypalClientId\s*:\s*["']([^"']+)["']/);if(!m)throw 0;
+    await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(m[1])+'&currency=EUR&locale=it_IT';s.setAttribute('data-namespace','ppsdk');s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+    ppsdk.Buttons({style:{layout:'vertical',shape:'pill',label:'paypal'},
+      onClick:(d,a)=>{if(!ppValue()){$('ppMsg').textContent='Scrivi una cifra da 1 a 500 €.';return a.reject()}$('ppMsg').textContent='';return a.resolve()},
+      createOrder:(d,a)=>a.order.create({purchase_units:[{amount:{currency_code:'EUR',value:ppValue()||'2.00'},description:'Un caffè per SuperEnalotto Statistiche'}]}),
+      onApprove:(d,a)=>a.order.capture().then(()=>{ev('caffe','caffe offerto');$('ppMsg').innerHTML='<b>Grazie di cuore per il caffè! ☕</b>'}),
+      onError:()=>{$('ppMsg').textContent='Pagamento non riuscito, riprova più tardi.'}}).render('#paypal');
+  }catch(e){$('ppMsg').textContent='Il pulsante PayPal non è disponibile in questo momento.'}}
+
+async function init(){
+  try{D=await (await fetch('data/superenalotto.json?v='+Date.now())).json();}
+  catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
+  $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+fmt(D.totale)+' estrazioni dal 2010';
+  renderEstr();renderRit();renderFreq();renderSis();renderGen();loadPayPal();}
+init();
+</script>
+<script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
