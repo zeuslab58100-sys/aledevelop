@@ -99,8 +99,9 @@ def scelte(prima, data):
     rit = sorted(range(1, 91), key=lambda n: (-(N - 1 - last[n]), n))
     f = collections.Counter(n for x in prima[-100:] for n in x["n"])
     fre = sorted(range(1, 91), key=lambda n: (-f[n], n))
-    caso = sorted(random.Random("se" + data).sample(range(1, 91), 6))
-    return {"R": sorted(rit[:6]), "F": sorted(fre[:6]), "C": caso, "R10": sorted(rit[:10]), "F10": sorted(fre[:10])}
+    caso = random.Random("se" + data).sample(range(1, 91), 10)
+    # liste di 10 numeri in ordine di classifica: i primi k sono il sistema da k numeri
+    return {"R": rit[:10], "F": fre[:10], "C": caso}
 
 
 def prossima_data(ultima):
@@ -140,18 +141,17 @@ def main():
 
     # verifica delle giocate: punti (numeri presi su 6) per ogni estrazione, dal 2011
     WARM = 150
-    punti = {m: [0] * 7 for m in "RFC"}
+    KS = (6, 7, 8, 10)
+    punti = {m: {str(k): [0] * (k + 1) for k in KS} for m in "RFC"}
     verifiche = []
     for i in range(WARM, N):
         g = scelte(arch[:i], arch[i]["d"])
         u = set(arch[i]["n"])
         rec = {"d": arch[i]["d"], "n": arch[i]["n"], "j": arch[i]["j"], "s": arch[i].get("s"), "g": {}}
         for m in "RFC":
-            h = sum(1 for n in g[m] if n in u)
-            punti[m][h] += 1
-            rec["g"][m] = [g[m], h, arch[i]["j"] in g[m]]
-        for m in ("R10", "F10"):
-            rec["g"][m] = [g[m], sum(1 for n in g[m] if n in u)]
+            for k in KS:
+                punti[m][str(k)][sum(1 for n in g[m][:k] if n in u)] += 1
+            rec["g"][m] = g[m]
         if i >= N - 12:
             verifiche.append(rec)
     verifiche.reverse()
