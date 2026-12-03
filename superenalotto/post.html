@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SuperEnalotto Statistiche – immagini post</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#151a33;color:#fff;font:16px system-ui,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 10px}
+a.b,button{display:inline-block;background:#f2b705;color:#1b1f33;border:0;border-radius:10px;padding:9px 14px;font-weight:700;text-decoration:none;margin:0 6px 8px 0;cursor:pointer;font-size:15px}
+canvas{width:360px;max-width:100%;display:block;margin:8px 0;border-radius:8px}
+textarea{width:100%;max-width:720px;height:330px;font:14px/1.4 system-ui;border-radius:8px;padding:8px}
+#stato{font-weight:700;margin:6px 0}
+</style>
+</head>
+<body>
+<h1>Immagini per Facebook – SuperEnalotto</h1>
+<a class="b" href="?tipo=mattina">Mattina: sistemi</a><a class="b" href="?tipo=sera">Sera: com'è andata</a>
+<div id="stato">Caricamento…</div>
+<canvas id="c" width="1080" height="1350"></canvas>
+<button id="dl">Scarica immagine</button>
+<div>Testo del post:</div>
+<textarea id="testo"></textarea>
+<script>
+const URL_SITO='https://zeuslab58100-sys.github.io/aledevelop/superenalotto/';
+const tipo=new URLSearchParams(location.search).get('tipo')||'mattina';
+const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const fmt=s=>{const [y,m,d]=s.split('/').map(Number);return GIORNI[new Date(y,m-1,d).getDay()]+' '+d+' '+MESI[m-1]+' '+y};
+const Fmt=s=>fmt(s).replace(/^./,c=>c.toUpperCase());
+const num=n=>n.toLocaleString('it-IT');
+const GOLD='#f2b705',INK='#1b1f33',GREEN='#3ddc84',GREY='#5d6487';
+const c=document.getElementById('c'),x=c.getContext('2d');const W=1080,H=1350;let nomeFile='superenalotto.png';
+function bg(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1e2a78');g.addColorStop(1,'#3a1f78');x.fillStyle=g;x.fillRect(0,0,W,H)}
+function t(s,X,Y,size,col,w=800,al='center'){x.font=w+' '+size+'px Inter, system-ui, sans-serif';x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y)}
+function rr(X,Y,w,h,r,col){x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=col;x.fill()}
+function ball(X,Y,n,fill,tc,r=29){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,r*0.95,tc,900)}
+const KS=[6,7,8,10],COSTO={6:1,7:7,8:28,10:210};
+const topK=(a,k)=>a.slice(0,k).sort((p,q)=>p-q);
+async function main(){
+  await document.fonts.load('900 40px Inter').catch(()=>{});await document.fonts.load('700 30px Inter').catch(()=>{});
+  const D=await (await fetch('data/superenalotto.json?v='+Date.now())).json();
+  bg();t('SUPERENALOTTO STATISTICHE',W/2,62,36,GOLD,800);
+  if(tipo==='mattina'){
+    const data=D.prossima.data,g=D.prossima.g;nomeFile='superenalotto_mattina_'+data.replaceAll('/','-')+'.png';
+    t('I sistemi di stasera',W/2,130,80,'#fff',900);t(Fmt(data)+' · estrazione delle 20:00',W/2,205,32,'#dce1f5',600);
+    if(D.jackpot)t('Jackpot: '+num(D.jackpot)+' €',W/2,252,34,GOLD,800);
+    let y=300;
+    for(const [nome,a] of [['Ritardatari',g.R],['Frequenti',g.F]]){t(nome,60,y+20,44,GOLD,900,'left');y+=56;
+      for(const k of KS){rr(50,y,980,76,22,'#fff');t(k+' numeri',75,y+38,30,INK,700,'left');let X=272;for(const n of topK(a,k)){ball(X,y+38,n,GOLD,INK,28);X+=64}t(COSTO[k]+' €',1008,y+38,30,'#1e2a78',800,'right');y+=86}
+      y+=14}
+    t('Costo del sistema integrale (1 € a combinazione)',W/2,y+12,27,'#d2d7eb',600);
+    t('Statistiche, non previsioni: ogni estrazione è indipendente. 18+',W/2,y+52,27,'#d2d7eb',600);
+    t('zeuslab58100-sys.github.io/aledevelop/superenalotto',W/2,y+94,30,GOLD,700);
+    const riga=(a,k)=>`${k} numeri: ${topK(a,k).join(' ')} → ${COSTO[k]} €`;
+    document.getElementById('testo').value=`🎯 I sistemi statistici di stasera – ${fmt(data)}
+${D.jackpot?'💰 Jackpot: '+num(D.jackpot)+' €\n':''}
+⏳ RITARDATARI (i numeri che non escono da più estrazioni)
+${KS.map(k=>riga(g.R,k)).join('\n')}
+
+🔥 FREQUENTI (usciti più spesso nelle ultime 100 estrazioni)
+${KS.map(k=>riga(g.F,k)).join('\n')}
+
+Il costo è quello del sistema integrale (1 € a combinazione). Vuoi spendere meno? Con i sistemi ridotti scegli i numeri e la garanzia e vedi subito il costo 👇
+${URL_SITO}
+
+Dopo l'estrazione delle 20:00 pubblichiamo com'è andata.
+
+ℹ️ Statistiche, non previsioni: ogni estrazione è indipendente.
+18+ Il gioco può causare dipendenza. Gioca responsabilmente.`;
+    document.getElementById('stato').textContent='Sistemi per: '+data;document.getElementById('stato').dataset.data=data;
+  } else {
+    const v=D.verifiche[0],data=v.d,u=new Set(v.n);nomeFile='superenalotto_sera_'+data.replaceAll('/','-')+'.png';
+    t("Com'è andata",W/2,130,80,'#fff',900);t(Fmt(data),W/2,205,34,'#dce1f5',600);
+    // numeri estratti
+    let X=W/2-((6*72+150)/2)+36;for(const n of v.n){ball(X,282,n,GOLD,INK,32);X+=72}
+    X+=10;ball(X+30,282,v.j,'#d62027','#fff',32);t('Jolly',X+30,330,20,'#dce1f5',700);
+    if(v.s){ball(X+110,282,v.s,'#7c3aed','#fff',32);t('SuperStar',X+110,330,20,'#dce1f5',700)}
+    let y=360;const res={};
+    for(const [nome,key] of [['Ritardatari','R'],['Frequenti','F']]){t(nome,60,y+20,44,GOLD,900,'left');y+=56;res[key]={};
+      for(const k of KS){const nums=topK(v.g[key],k),h=nums.filter(n=>u.has(n)).length;res[key][k]=h;
+        rr(50,y,980,72,22,'#fff');t(k+' numeri',75,y+36,28,INK,700,'left');let X2=262;for(const n of nums){ball(X2,y+36,n,u.has(n)?GREEN:'#dfe2ee',u.has(n)?'#063':GREY,27);X2+=62}
+        t(h+' su '+k,1008,y+36,28,h?'#138a43':'#8a90a8',800,'right');y+=80}
+      y+=14}
+    t('Verde = numero uscito · Statistiche, non previsioni. 18+',W/2,y+14,27,'#d2d7eb',600);
+    t('zeuslab58100-sys.github.io/aledevelop/superenalotto',W/2,y+56,30,GOLD,700);
+    const best=Math.max(...['R','F'].flatMap(m=>KS.map(k=>res[m][k])));
+    const riga=(key,k)=>{const nums=topK(v.g[key],k);const h=res[key][k];return `${k} numeri: ${nums.map(n=>u.has(n)?'✅'+n:n).join(' ')} → ${h} su ${k}`};
+    document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
+
+Numeri estratti: ${v.n.join(' ')}
+Jolly: ${v.j}${v.s?' · SuperStar: '+v.s:''}
+
+⏳ RITARDATARI
+${KS.map(k=>riga('R',k)).join('\n')}
+
+🔥 FREQUENTI
+${KS.map(k=>riga('F',k)).join('\n')}
+
+${best>=2?'Il risultato migliore: '+best+' numeri presi.':best===1?'Stasera i sistemi statistici hanno preso al massimo 1 numero.':'Stasera nessuno dei numeri statistici è uscito.'} ${D.jackpot?'Il jackpot per la prossima estrazione è di '+num(D.jackpot)+' €.':''}
+
+Tutte le statistiche e i sistemi ridotti 👇
+${URL_SITO}
+
+ℹ️ Lo diciamo sempre: sono statistiche, non previsioni. Ogni estrazione è indipendente.
+18+ Il gioco può causare dipendenza. Gioca responsabilmente.`;
+    document.getElementById('stato').textContent='Risultati di: '+data;document.getElementById('stato').dataset.data=data;
+    window.SE_MIGLIORE=best;
+  }
+  document.getElementById('stato').dataset.done='1';
+}
+document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.download=nomeFile;a.href=c.toDataURL('image/png');a.click()};
+main().catch(e=>{document.getElementById('stato').textContent='Errore: '+e.message;document.getElementById('stato').dataset.done='error'});
+</script>
+</body>
+</html>
