@@ -186,7 +186,7 @@ footer a{color:inherit}
 <section class="sec" id="s-rid">
   <div class="card" id="ridCard">
     <h2>🧮 Sistemi ridotti</h2>
-    <div class="muted">Scegli i tuoi numeri (da 7 a 20) e la garanzia: l'app calcola le combinazioni da giocare e il costo. La garanzia vale <b>se i 6 numeri estratti sono tutti tra quelli che hai scelto</b>.</div>
+    <div class="muted">Scegli i tuoi numeri (da 7 a 20) toccandoli, oppure aggiungi i ritardatari e/o i frequenti con i tasti, poi scegli la garanzia: l'app calcola le combinazioni da giocare e il costo. La garanzia vale <b>se i 6 numeri estratti sono tutti tra quelli che hai scelto</b>.</div>
     <div class="row2">
       <button class="btn2" data-rq="R">⏳ 10 ritardatari</button><button class="btn2" data-rq="F">🔥 10 frequenti</button><button class="btn2" data-rq="X">✖️ Cancella</button>
     </div>
@@ -344,9 +344,13 @@ const rid={sel:new Set(),g:4};
 const GINFO={5:'Se escono 6 dei tuoi numeri, fai almeno 5. Più combinazioni, più costo.',4:'Se escono 6 dei tuoi numeri, fai almeno 4. Buon equilibrio tra costo e garanzia.',3:'Se escono 6 dei tuoi numeri, fai almeno 3. Costa pochissimo.'};
 function renderRid(){$('ridGrid').innerHTML=Array.from({length:90},(_,i)=>`<button class="${rid.sel.has(i+1)?'on':''}" data-n="${i+1}">${i+1}</button>`).join('');
   const n=rid.sel.size;$('ridCount').innerHTML=n?`Hai scelto <b>${n}</b> numeri${n<7?' · ne servono almeno 7':n>20?' · massimo 20':''} · l'integrale sarebbe ${fmt(comb(n,6))} combinazioni (${euro(comb(n,6)*D.costo)})`:'Tocca i numeri per sceglierli.';
-  chips($('ridG'),[[5,'Garanzia 5'],[4,'Garanzia 4'],[3,'Garanzia 3']],rid.g,k=>{rid.g=+k;renderRid()});$('ridGInfo').textContent=GINFO[rid.g];}
+  chips($('ridG'),[[5,'Garanzia 5'],[4,'Garanzia 4'],[3,'Garanzia 3']],rid.g,k=>{rid.g=+k;renderRid()});
+  document.querySelectorAll('#ridCard [data-rq]').forEach(b=>{const q=b.dataset.rq;if(q==='X')return;const on=D.prossima.g[q].slice(0,10).every(n=>rid.sel.has(n));b.style.background=on?'var(--main2)':'';b.style.color=on?'#fff':'';b.style.borderColor=on?'var(--main2)':''});$('ridGInfo').textContent=GINFO[rid.g];}
 $('ridGrid').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;if(rid.sel.has(n))rid.sel.delete(n);else if(rid.sel.size<20)rid.sel.add(n);$('ridRes').innerHTML='';renderRid()};
-document.querySelector('#ridCard .row2').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;const q=b.dataset.rq;rid.sel=new Set(q==='X'?[]:D.prossima.g[q].slice(0,10));$('ridRes').innerHTML='';renderRid()};
+document.querySelector('#ridCard .row2').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;const q=b.dataset.rq;
+  if(q==='X')rid.sel=new Set();
+  else{const grp=D.prossima.g[q].slice(0,10);if(grp.every(n=>rid.sel.has(n)))grp.forEach(n=>rid.sel.delete(n));else for(const n of grp){if(rid.sel.size>=20)break;rid.sel.add(n)}}
+  $('ridRes').innerHTML='';renderRid()};
 function ridCombos(arr,k){const out=[];const r=(s,a)=>{if(a.length===k){out.push(a.slice());return}for(let i=s;i<=arr.length-(k-a.length);i++){a.push(arr[i]);r(i+1,a);a.pop()}};r(0,[]);return out}
 function ridCalcola(N,g){let seed=7;const rand=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
   const idx=[...Array(N).keys()],bit=a=>a.reduce((m,i)=>m|(1<<i),0);
