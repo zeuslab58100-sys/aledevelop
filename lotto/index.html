@@ -51,6 +51,19 @@ textarea{min-height:110px;resize:vertical}
 .sm-item{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .amts{display:flex;gap:8px;margin:10px 0}
 table.tight{font-size:14px}table.tight td,table.tight th{padding:7px 3px}
+.hero{background:linear-gradient(135deg,#0f5132,#14281e);color:#fff;border-radius:20px;padding:22px 18px;text-align:center;margin:12px 0}
+.hero .k{font-size:14px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+.hero .dt{font-size:clamp(26px,7vw,38px);font-weight:900;line-height:1.1;margin:8px 0 2px;color:var(--gold)}
+.hero .when{font-size:15px;opacity:.9}
+.cd{display:flex;justify-content:center;gap:8px;margin:16px 0 6px}
+.cd div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px;min-width:62px}
+.cd b{display:block;font-size:24px}.cd span{font-size:11px;opacity:.85}
+.bigbtn{display:block;width:100%;background:var(--gold);color:#1d2421;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;margin-top:14px}
+.qbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.qbtns button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.selink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.selink img{width:52px;height:52px;border-radius:12px}
+nav button{font-size:11px}
 footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </style>
 </head>
@@ -61,8 +74,31 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </header>
 <main>
 
+<!-- HOME -->
+<section class="sec on" id="s-home">
+  <div class="hero">
+    <div class="k">🎱 Prossima estrazione</div>
+    <div class="dt" id="hDate">—</div>
+    <div class="when">alle 20:00 · si gioca fino alle 19:00 circa</div>
+    <div class="cd" id="cd"></div>
+    <button class="bigbtn" data-go="estr">🎱 Vai all'ultima estrazione</button>
+  </div>
+  <div class="notizia"></div>
+  <div class="card">
+    <h2>Ultima estrazione</h2>
+    <div class="muted" id="hUltima"></div>
+    <div class="drow"><span class="w">Napoli</span><span class="balls" id="hNapoli"></span></div>
+    <div class="drow"><span class="w">Roma</span><span class="balls" id="hRoma"></span></div>
+    <div class="drow"><span class="w">Milano</span><span class="balls" id="hMilano"></span></div>
+    <div class="qbtns"><button data-go="rit">⏳ Ritardi</button><button data-go="ambi">🔮 Giocate</button><button data-go="sogni">🌙 Sogni</button></div>
+  </div>
+  <div class="card">
+    <a class="selink" href="../superenalotto/" data-follow="superenalotto"><img src="../superenalotto.png" alt=""><div><b>Prova anche SuperEnalotto Statistiche</b><div class="muted">Jackpot, ritardatari, sistemi e sistemi ridotti. Gratis.</div></div></a>
+  </div>
+</section>
+
 <!-- ULTIMA ESTRAZIONE -->
-<section class="sec on" id="s-estr">
+<section class="sec" id="s-estr">
   <div class="notizia"></div>
   <div class="card">
     <h2>Ultima estrazione</h2>
@@ -176,7 +212,8 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 </main>
 
 <nav id="nav">
-  <button data-s="estr" class="on"><b>🎱</b>Estrazione</button>
+  <button data-s="home" class="on"><b>🏠</b>Home</button>
+  <button data-s="estr"><b>🎱</b>Estrazione</button>
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
   <button data-s="ambi"><b>🔮</b>Giocate</button>
@@ -196,6 +233,17 @@ function chips(el,list,cur,cb){el.innerHTML=list.map(([k,l])=>`<button class="ch
   el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cb(b.dataset.k)};
   const on=el.querySelector('.chip.on');if(on)el.scrollLeft=on.offsetLeft-el.offsetLeft-40;}
 const ruoteChips=extra=>[...(extra||[]),...D.ruote.map(r=>[r,D.nomi[r]])];
+
+function renderHome(){const u=D.ultime[0],pd=D.giocate&&D.giocate.prossima?D.giocate.prossima.data:null;
+  $('hUltima').textContent=fmtData(u.data);
+  [['NA','hNapoli'],['RM','hRoma'],['MI','hMilano']].forEach(([r,id])=>{$(id).innerHTML=(u.r[r]||[]).map(n=>ball(n,1)).join('')});
+  if(!pd)return;$('hDate').textContent=fmtData(pd).replace(/^./,c=>c.toUpperCase());
+  const [y,m,d]=pd.split('/').map(Number);const target=new Date(y,m-1,d,20,0,0);
+  const tick=()=>{const ms=target-Date.now();if(ms<=0){$('cd').innerHTML='<div style="min-width:auto;padding:8px 14px"><b style="font-size:17px">Estrazione in corso o appena fatta</b><span>i numeri arrivano in serata</span></div>';return}
+    const g=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,mi=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;
+    $('cd').innerHTML=(g?`<div><b>${g}</b><span>giorni</span></div>`:'')+`<div><b>${h}</b><span>ore</span></div><div><b>${String(mi).padStart(2,'0')}</b><span>minuti</span></div><div><b>${String(se).padStart(2,'0')}</b><span>secondi</span></div>`};
+  tick();setInterval(tick,1000);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;try{window.goatcounter.count({path:'lotto-home-'+b.dataset.go,title:'Lotto: home → '+b.dataset.go,event:true})}catch(_){}const n=document.querySelector(`nav button[data-s="${b.dataset.go}"]`);if(n)n.click()});
 
 function renderEstr(){const u=D.ultime[0];$('estrData').textContent=fmtData(u.data);
   $('estrList').innerHTML=D.ruote.filter(r=>u.r[r]).map(r=>`<div class="drow"><span class="w">${D.nomi[r]}</span><span class="balls">${u.r[r].map(n=>ball(n,1)).join('')}</span></div>`).join('');
@@ -309,7 +357,7 @@ async function init(){
   try{D=window.LOTTO_DATA||await (await fetch('data/lotto.json?v='+Date.now())).json();}
   catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
   $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+D.totaleEstrazioni+' estrazioni dal 2001';
-  renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();renderNotizia();}
+  renderHome();renderEstr();renderGioc();renderRit();renderFreq();renderAmbi();renderGiocate();renderSmorfiaList();loadPayPal();renderNotizia();}
 async function renderNotizia(){try{const N=await (await fetch('data/notizia.json?v='+Date.now())).json();if(!N||!N.n||!N.n.length)return;
   const [y,m,g]=N.data.split('/').map(Number);if((Date.now()-new Date(y,m-1,g))/864e5>3)return;
   let best=null,bv=-1;for(const r of D.ruote.slice(0,10)){const v=N.n.reduce((a,n)=>a+D.stat[r].rit[n-1],0)/N.n.length;if(v>bv){bv=v;best=r}}
