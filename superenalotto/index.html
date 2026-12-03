@@ -65,7 +65,29 @@ input{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-r
 .bigbtn{display:block;width:100%;background:var(--gold);color:#1b1f33;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:18px;cursor:pointer;margin-top:14px}
 .qbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .qbtns button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
-nav button{font-size:11px}
+nav button{font-size:10px;min-width:0}nav button b{font-size:19px}
+.ng{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:8px 0}
+.ng button{aspect-ratio:1;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:50%;font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer}
+.ng button.on{background:var(--gold);border-color:var(--gold);color:#1b1f33}
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin-top:10px}
+.combo{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.combo i{font-style:normal;font-size:12px;color:var(--grey);width:26px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn2{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+#ridPrintHead{display:none}
+@media print{
+  body *{visibility:hidden}
+  #ridRes,#ridRes *{visibility:visible}
+  #ridRes{position:absolute;left:0;top:0;width:100%;padding:0 10mm}
+  #ridPrintHead{display:block}
+  .noprint{display:none!important}
+  .combo{break-inside:avoid;border-color:#999}
+  .ball{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .combos{grid-template-columns:repeat(3,1fr)}
+  .combo .ball{width:25px;height:25px;font-size:11px}
+  .combo .balls{flex-wrap:nowrap;gap:3px}
+  body{background:#fff;color:#000}
+}
 footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 footer a{color:inherit}
 </style>
@@ -90,7 +112,7 @@ footer a{color:inherit}
     <h2>Ultima estrazione</h2>
     <div class="muted" id="homeData"></div>
     <div id="homeBalls" style="margin-top:8px"></div>
-    <div class="qbtns"><button data-go="sis">🎯 Sistemi</button><button data-go="rit">⏳ Ritardi</button><button data-go="gen">🎲 Genera</button></div>
+    <div class="qbtns"><button data-go="sis">🎯 Sistemi</button><button data-go="rid">🧮 Ridotti</button><button data-go="gen">🎲 Genera</button></div>
   </div>
   <div class="muted" id="jpFonte" style="text-align:center;font-size:12px"></div>
 </section>
@@ -160,6 +182,28 @@ footer a{color:inherit}
   </div>
 </section>
 
+<!-- SISTEMI RIDOTTI -->
+<section class="sec" id="s-rid">
+  <div class="card" id="ridCard">
+    <h2>🧮 Sistemi ridotti</h2>
+    <div class="muted">Scegli i tuoi numeri (da 7 a 20) e la garanzia: l'app calcola le combinazioni da giocare e il costo. La garanzia vale <b>se i 6 numeri estratti sono tutti tra quelli che hai scelto</b>.</div>
+    <div class="row2">
+      <button class="btn2" data-rq="R">⏳ 10 ritardatari</button><button class="btn2" data-rq="F">🔥 10 frequenti</button><button class="btn2" data-rq="X">✖️ Cancella</button>
+    </div>
+    <div class="ng" id="ridGrid"></div>
+    <div class="muted" id="ridCount"></div>
+    <h3>Garanzia</h3>
+    <div class="chips" id="ridG"></div>
+    <div class="muted" id="ridGInfo"></div>
+    <div style="margin-top:10px"><button class="btn" id="ridBtn">Calcola il sistema</button></div>
+    <div id="ridRes" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>ℹ️ Come funziona</h2>
+    <div class="muted">Un <b>sistema integrale</b> gioca tutte le combinazioni da 6 dei numeri scelti. Un <b>sistema ridotto</b> ne gioca solo una parte, scelta con un calcolo matematico: costa molto meno, ma invece del 6 sicuro ti garantisce un punteggio più basso (5, 4 o 3), e solo se i 6 numeri estratti sono tutti tra i tuoi. Il ridotto non aumenta la probabilità di vincere: fa spendere meno.<br><br>Con <b>🖨️ Stampa</b> ottieni un foglio con tutte le combinazioni numerate, da portare in ricevitoria. Con <b>📋 Copia</b> le copi come testo.</div>
+  </div>
+</section>
+
 <!-- GENERATORE -->
 <section class="sec" id="s-gen">
   <div class="card">
@@ -201,6 +245,7 @@ footer a{color:inherit}
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
   <button data-s="sis"><b>🎯</b>Sistemi</button>
+  <button data-s="rid"><b>🧮</b>Ridotti</button>
   <button data-s="gen"><b>🎲</b>Genera</button>
   <button data-s="num"><b>🔢</b>Numero</button>
 </nav>
@@ -294,6 +339,42 @@ function renderNum(){const n=parseInt($('numIn').value);if(!(n>=1&&n<=90)){$('nu
    <div class="stat"><div class="k">Ritardo come Jolly</div><div class="v">${D.jolly.rit[n-1]}</div></div><div class="stat"><div class="k">Ritardo come SuperStar</div><div class="v">${D.star.rit[n-1]}</div></div></div>
    <div class="muted" style="margin-top:10px">${ult?'Ultima volta tra i 6 numeri: '+fmtData(ult.d):'Non è uscito nelle ultime 30 estrazioni.'} In media un numero esce 1 volta ogni 15 estrazioni.</div>`;}
 
+// ---- Sistema ridotto ----
+const rid={sel:new Set(),g:4};
+const GINFO={5:'Se escono 6 dei tuoi numeri, fai almeno 5. Più combinazioni, più costo.',4:'Se escono 6 dei tuoi numeri, fai almeno 4. Buon equilibrio tra costo e garanzia.',3:'Se escono 6 dei tuoi numeri, fai almeno 3. Costa pochissimo.'};
+function renderRid(){$('ridGrid').innerHTML=Array.from({length:90},(_,i)=>`<button class="${rid.sel.has(i+1)?'on':''}" data-n="${i+1}">${i+1}</button>`).join('');
+  const n=rid.sel.size;$('ridCount').innerHTML=n?`Hai scelto <b>${n}</b> numeri${n<7?' · ne servono almeno 7':n>20?' · massimo 20':''} · l'integrale sarebbe ${fmt(comb(n,6))} combinazioni (${euro(comb(n,6)*D.costo)})`:'Tocca i numeri per sceglierli.';
+  chips($('ridG'),[[5,'Garanzia 5'],[4,'Garanzia 4'],[3,'Garanzia 3']],rid.g,k=>{rid.g=+k;renderRid()});$('ridGInfo').textContent=GINFO[rid.g];}
+$('ridGrid').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;if(rid.sel.has(n))rid.sel.delete(n);else if(rid.sel.size<20)rid.sel.add(n);$('ridRes').innerHTML='';renderRid()};
+document.querySelector('#ridCard .row2').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;const q=b.dataset.rq;rid.sel=new Set(q==='X'?[]:D.prossima.g[q].slice(0,10));$('ridRes').innerHTML='';renderRid()};
+function ridCombos(arr,k){const out=[];const r=(s,a)=>{if(a.length===k){out.push(a.slice());return}for(let i=s;i<=arr.length-(k-a.length);i++){a.push(arr[i]);r(i+1,a);a.pop()}};r(0,[]);return out}
+function ridCalcola(N,g){let seed=7;const rand=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
+  const idx=[...Array(N).keys()],bit=a=>a.reduce((m,i)=>m|(1<<i),0);
+  const Ws=ridCombos(idx,6).map(bit),pos=new Map(Ws.map((m,i)=>[m,i])),cov=new Uint8Array(Ws.length);let left=Ws.length;
+  const coveredBy=T=>{const a=idx.filter(i=>T>>i&1),b=idx.filter(i=>!(T>>i&1)),res=[];for(let k=g;k<=6;k++)for(const keep of ridCombos(a,k)){const km=bit(keep);for(const add of ridCombos(b,6-k))res.push(bit(add)|km)}return res};
+  const T=[];let p=0;
+  while(left>0){while(cov[p])p++;const W=Ws[p],cands=[W],inW=idx.filter(i=>W>>i&1),outW=idx.filter(i=>!(W>>i&1));
+    for(let t=0;t<120;t++){let x=W;const a=inW.slice(),b=outW.slice(),sw=1+Math.floor(rand()*Math.min(6-g,b.length));for(let s=0;s<sw;s++){const i=Math.floor(rand()*a.length),j=Math.floor(rand()*b.length);x&=~(1<<a[i]);x|=1<<b[j];a.splice(i,1);b.splice(j,1)}cands.push(x)}
+    let best=W,bg=-1;for(const c of cands){let gain=0;for(const m of coveredBy(c))if(!cov[pos.get(m)])gain++;if(gain>bg){bg=gain;best=c}}
+    T.push(best);for(const m of coveredBy(best)){const i=pos.get(m);if(!cov[i]){cov[i]=1;left--}}}
+  return T.map(t=>idx.filter(i=>t>>i&1));}
+$('ridBtn').onclick=()=>{const nums=[...rid.sel].sort((a,b)=>a-b),N=nums.length,g=rid.g;
+  if(N<7){$('ridRes').innerHTML='<div class="note">Scegli almeno 7 numeri.</div>';return}
+  $('ridRes').innerHTML='<div class="muted">⏳ Calcolo in corso…</div>';ev('ridotto-'+N+'-g'+g,'ridotto '+N+' numeri garanzia '+g);
+  setTimeout(()=>{const C=ridCalcola(N,g).map(t=>t.map(i=>nums[i])).sort((a,b)=>a.join(',').localeCompare(b.join(','),undefined,{numeric:true}));
+    const n=C.length,integ=comb(N,6);
+    $('ridRes').innerHTML=`<div id="ridPrintHead"><h2>SuperEnalotto Statistiche – Sistema ridotto</h2><div>Per l'estrazione di ${fmtData(D.prossima.data)}</div></div>
+     <div class="sis"><div class="t">Sistema ridotto: ${N} numeri, garanzia ${g}</div><div class="balls" style="margin-bottom:8px">${nums.map(x=>ball(x)).join('')}</div>
+     <div class="cost"><b>${fmt(n)} combinazioni</b> · costo <b>${euro(n*D.costo)}</b> <span class="muted">(${euro(n*(D.costo+D.costoStar))} con SuperStar)</span></div>
+     <div class="muted" style="margin-top:4px">L'integrale degli stessi numeri costerebbe ${euro(integ*D.costo)} (${fmt(integ)} combinazioni): risparmi ${euro((integ-n)*D.costo)}.</div>
+     <div class="muted" style="margin-top:4px">Garanzia: se i 6 numeri estratti sono tutti tra i tuoi ${N}, almeno una combinazione ne prende ${g}.</div></div>
+     <div class="row2 noprint"><button class="btn" id="ridPrint">🖨️ Stampa</button><button class="btn2" id="ridCopy">📋 Copia</button></div>
+     <div class="combos">${C.map((c,i)=>`<div class="combo"><i>${i+1}.</i><span class="balls">${c.map(x=>ball(x)).join('')}</span></div>`).join('')}</div>
+     <div class="muted" style="margin-top:10px;font-size:12px">Statistiche e calcolo delle combinazioni: nessuna previsione. Gioca responsabilmente. 18+</div>`;
+    $('ridPrint').onclick=()=>{ev('ridotto-stampa','stampa ridotto');window.print()};
+    $('ridCopy').onclick=async()=>{const txt=`Sistema ridotto ${N} numeri, garanzia ${g} – ${n} combinazioni (${euro(n*D.costo)})\n`+C.map((c,i)=>`${i+1}) ${c.join(' - ')}`).join('\n');try{await navigator.clipboard.writeText(txt);$('ridCopy').textContent='✅ Copiato'}catch(_){$('ridCopy').textContent='Copia non riuscita'}};
+  },30);};
+
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;ev('pagina-'+b.dataset.s,'pagina '+b.dataset.s);document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));window.scrollTo(0,0)};
 $('numIn').oninput=renderNum;$('genBtn').onclick=genera;
 
@@ -317,7 +398,7 @@ async function init(){
   try{D=await (await fetch('data/superenalotto.json?v='+Date.now())).json();}
   catch(e){$('upd').textContent='Impossibile caricare i dati. Riprova più tardi.';return}
   $('upd').textContent='Aggiornato all\'estrazione di '+fmtData(D.ultima)+' · '+fmt(D.totale)+' estrazioni dal 2010';
-  renderHome();renderEstr();renderRit();renderFreq();renderSis();renderGen();loadPayPal();}
+  renderHome();renderEstr();renderRit();renderFreq();renderSis();renderRid();renderGen();loadPayPal();}
 init();
 </script>
 <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
