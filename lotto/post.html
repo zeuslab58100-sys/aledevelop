@@ -70,8 +70,8 @@ Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
  if(tipo==='mattina'){
   const data=G.prossima.data;nomeFile='lotto_mattina_'+data.replaceAll('/','-')+'.png';
   t('Le giocate di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
-  t('I 5 numeri più in ritardo per ogni ruota, in ordine',540,232,26,'#ffd600',700);
-  t('Estratto = 1° · Ambo = 1°+2° · Terno = primi 3 · Quaterna = primi 4 · Cinquina = tutti',540,268,21,'#cfe',600);
+  t('I 5 numeri più in ritardo per ogni ruota',540,232,26,'#ffd600',700);
+  t('Vinci se escono: Estratto 1 dei 5 · Ambo 2 · Terno 3 · Quaterna 4 · Cinquina tutti e 5',540,268,21,'#cfe',600);
   R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
    G.prossima.g[r].R.forEach((n,j)=>{const X=420+j*120;ball(X,cy,n,'#ffd600','#222')});
   });
@@ -79,8 +79,8 @@ Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
   const na=G.prossima.g.NA.R;
   document.getElementById('testo').value=`📊 Le giocate di oggi – ${fmt(data)}
 
-Per ogni ruota i 5 numeri più in ritardo, in ordine:
-🎯 Estratto: il 1° · Ambo: 1° e 2° · Terno: i primi 3 · Quaterna: i primi 4 · Cinquina: tutti e 5.
+Per ogni ruota i 5 numeri più in ritardo:
+🎯 Si vince se escono: Estratto = 1 dei 5 numeri (uno qualsiasi) · Ambo = 2 dei 5 · Terno = 3 dei 5 · Quaterna = 4 dei 5 · Cinquina = tutti e 5.
 Esempio Napoli: ${na.join(' ')}
 
 Stasera dopo l'estrazione pubblichiamo com'è andata, ruota per ruota.
@@ -97,14 +97,14 @@ Sono statistiche, non previsioni: ogni numero ha sempre la stessa probabilità. 
   R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
    const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);
    nums.forEach((n,j)=>ball(300+j*66,cy,n,es.has(n)?'#3ddc84':'#55665d',es.has(n)?'#062':'#dde',26));
-   let k=0;while(k<5&&es.has(nums[k]))k++;for(let j=0;j<k;j++)vinte[j]++;
+   let k=nums.filter(n=>es.has(n)).length;for(let j=0;j<k;j++)vinte[j]++;
    const h=nums.filter(n=>es.has(n)).length;
    t(k?('✅ '+SORTI[k-1]):'❌',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
    t(h+' su 5 usciti',1020,cy,22,'#cfe',600,'right');
   });
   t(`Vinte oggi: estratto su ${ru(vinte[0])} · ambo su ${ru(vinte[1])} · terno su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
   footer(1240);
-  const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=0;while(k<5&&es.has(nums[k]))k++;
+  const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
    return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+SORTI[k-1]:'❌'}`}).join('\n');
   document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
 
