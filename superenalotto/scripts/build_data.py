@@ -26,6 +26,7 @@ def fetch(url):
 
 
 BLOCK = re.compile(r'<div class="boxarchiveDate">\s*(\d+)\s+(\w+)\s+(\d{4})\s*</div>(.*?)(?=<div class="boxarchiveDate">|</body>)', re.S)
+JACK = re.compile(r'topBarJackpotValueNumber">\s*([\d.]+)\s*<')
 NUM = re.compile(r'<div class="boxArchiveNumber( [^"]*)?">\s*(\d+)')
 
 
@@ -52,11 +53,16 @@ def update_archive():
     arch = json.load(open(ARCH)) if os.path.exists(ARCH) else []
     have = {x["d"] for x in arch}
     nuove = []
+    jackpot = None
     anno = datetime.date.today().year
     for url in ("https://www.superenalotto.com/archivio",
                 f"https://www.superenalotto.com/archivio/estrazioni-{anno}"):
         try:
-            for x in parse_page(fetch(url)):
+            text = fetch(url)
+            m = JACK.search(text)
+            if m and jackpot is None:
+                jackpot = int(m.group(1).replace(".", ""))
+            for x in parse_page(text):
                 if x["d"] not in have:
                     have.add(x["d"]); nuove.append(x)
         except Exception as e:  # il sito non risponde: si usa l'archivio
@@ -66,8 +72,8 @@ def update_archive():
         arch.sort(key=lambda x: x["d"])
         with open(ARCH, "w") as f:
             json.dump(arch, f, separators=(",", ":"))
-    print("Nuove estrazioni:", len(nuove))
-    return arch
+    print("Nuove estrazioni:", len(nuove), "- Jackpot:", jackpot)
+    return arch, jackpot
 
 
 def ritardi(seqs, N):
@@ -113,7 +119,14 @@ def prossima_data(ultima):
 
 
 def main():
-    arch = update_archive()
+    arch, jackpot = update_archive()
+    jack_agg = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    if not jackpot and os.path.exists(OUT):  # sito non raggiungibile: tengo l'ultimo valore noto
+        try:
+            old = json.load(open(OUT))
+            jackpot, jack_agg = old.get("jackpot"), old.get("jackpotAgg")
+        except Exception:
+            pass
     if not arch:
         sys.exit("Archivio vuoto")
     N = len(arch)
@@ -160,6 +173,7 @@ def main():
     out = {
         "dal": arch[0]["d"], "ultima": arch[-1]["d"], "totale": N,
         "costo": COSTO, "costoStar": COSTO_STAR,
+        "jackpot": jackpot, "jackpotAgg": jack_agg,
         "ultime": arch[-30:][::-1],
         "rit": rit, "maxRit": mx,
         "fAll": freq(seqs), "f100": freq(seqs[-100:]), "f500": freq(seqs[-500:]), "f1000": freq(seqs[-1000:]),
