@@ -178,6 +178,7 @@ td img{width:22px;height:22px}
     <h2 style="margin:4px 0 6px">☕ Ti piace PREDICT?</h2>
     <div style="color:var(--muted);font-size:14px">La web app è gratis. Se vuoi, offrimi un caffè!</div>
     <div class="days" id="amts" style="justify-content:center;margin:12px 0 10px"></div>
+    <div id="liberaBox" hidden style="max-width:260px;margin:0 auto 10px"><input id="libera" type="text" inputmode="decimal" placeholder="Scrivi la cifra, es. 5 €" style="width:100%;font:inherit;padding:12px;border:1px solid rgba(140,150,160,.5);border-radius:12px;background:transparent;color:inherit;text-align:center"></div>
     <div id="paypal" style="max-width:340px;margin:0 auto"></div>
     <div id="ppMsg" style="color:var(--muted);font-size:13px;margin-top:6px"></div>
   </div>
@@ -878,10 +879,10 @@ function render(){
 }
 // ---- Caffè con PayPal (stesso collegamento della pagina KanjiGo e di Lotto Statistiche) ----
 let ppAmount = '2.00';
-function renderAmts(){
-  $('#amts').innerHTML = ['1.00','2.00','3.00'].map(a => `<button class="chip ${a === ppAmount ? 'on' : ''}" data-a="${a}">${parseInt(a)} €</button>`).join('');
-}
-$('#amts').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; ppAmount = b.dataset.a; renderAmts(); };
+let ppLibera=false;
+function renderAmts(){ $('#amts').innerHTML = ['1.00','2.00','3.00'].map(a => `<button class="chip${!ppLibera && a === ppAmount ? ' on' : ''}" data-a="${a}">${parseInt(a)} €</button>`).join('') + `<button class="chip${ppLibera ? ' on' : ''}" data-a="libera">🎁 Offerta libera</button>`; $('#liberaBox').hidden = !ppLibera; }
+$('#amts').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'libera') ppLibera = true; else { ppLibera = false; ppAmount = b.dataset.a; } $('#ppMsg').textContent = ''; renderAmts(); if (ppLibera) $('#libera').focus(); };
+function ppValue(){ if (!ppLibera) return ppAmount; const v = parseFloat(String($('#libera').value).replace('€','').replace(',','.').trim()); return v >= 1 && v <= 500 ? v.toFixed(2) : null; }
 async function loadPayPal(){
   renderAmts();
   try{
@@ -889,7 +890,8 @@ async function loadPayPal(){
     const m = html.match(/paypalClientId\s*:\s*["']([^"']+)["']/); if (!m) throw 0;
     await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(m[1]) + '&currency=EUR&locale=it_IT'; s.setAttribute('data-namespace', 'ppsdk'); s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
     ppsdk.Buttons({style:{layout:'vertical', shape:'pill', label:'paypal'},
-      createOrder:(d, a) => a.order.create({purchase_units:[{amount:{currency_code:'EUR', value:ppAmount}, description:'Un caffè per PREDICT'}]}),
+      onClick:(d, a) => { if (!ppValue()) { $('#ppMsg').textContent = 'Scrivi una cifra da 1 a 500 €.'; return a.reject(); } $('#ppMsg').textContent = ''; return a.resolve(); },
+      createOrder:(d, a) => a.order.create({purchase_units:[{amount:{currency_code:'EUR', value:ppValue() || '2.00'}, description:'Un caffè per PREDICT'}]}),
       onApprove:(d, a) => a.order.capture().then(() => { try{ window.goatcounter.count({path:'calcio-caffe', title:'Calcio: caffe offerto', event:true}); }catch(_){} $('#ppMsg').innerHTML = '<b>Grazie di cuore per il caffè! ☕</b>'; }),
       onError:() => { $('#ppMsg').textContent = 'Pagamento non riuscito, riprova più tardi.'; }}).render('#paypal');
   }catch(e){ $('#ppMsg').textContent = 'Il pulsante PayPal non è disponibile in questo momento.'; }
