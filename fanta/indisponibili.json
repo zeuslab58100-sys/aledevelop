@@ -1,13 +1,13 @@
 {
-"aggiornato": "2026-12-03T15:51",
+"aggiornato": "2026-12-04T08:10",
 "giornata": 14,
-"fonte": "Notizie sportive del 2-3 dicembre 2026",
+"fonte": "Notizie sportive del 3-4 dicembre 2026",
 "giocatori": [
 {
 "t": "Atalanta",
 "n": "De Ketelaere",
 "s": "dubbio",
-"m": "Contusione al ginocchio, possibile recupero"
+"m": "Contusione al ginocchio, possibile recupero per la Lazio"
 },
 {
 "t": "Atalanta",
@@ -26,7 +26,7 @@
 "t": "Atalanta",
 "n": "Raspadori",
 "s": "out",
-"m": "Sovraccarico al flessore, verso il forfait",
+"m": "Elongazione al flessore, solo terapie, a forte rischio",
 "r": "da rivalutare"
 },
 {
@@ -53,7 +53,7 @@
 "t": "Atalanta",
 "n": "Pompei",
 "s": "out",
-"m": "Frattura a un dito",
+"m": "Dito fratturato, di nuovo in parte col gruppo",
 "r": "metà dicembre"
 },
 {
@@ -98,14 +98,15 @@
 {
 "t": "Cagliari",
 "n": "Kofler",
-"s": "dubbio",
-"m": "Ginocchio, forte dubbio per la Fiorentina"
+"s": "out",
+"m": "Ginocchio, salta la Fiorentina"
 },
 {
 "t": "Cagliari",
 "n": "Mina",
 "s": "out",
-"m": "Lesione al quadricipite, salta la Fiorentina"
+"m": "Lesione al quadricipite, salta la Fiorentina",
+"r": "fine dicembre"
 },
 {
 "t": "Cagliari",
@@ -163,7 +164,7 @@
 "t": "Fiorentina",
 "n": "De Gea",
 "s": "dubbio",
-"m": "Polpaccio, verso il recupero"
+"m": "Polpaccio, favorito per giocare"
 },
 {
 "t": "Fiorentina",
@@ -225,8 +226,8 @@
 {
 "t": "Genoa",
 "n": "Ostigard",
-"s": "out",
-"m": "Uscito dall'ospedale, salta il Torino"
+"s": "dubbio",
+"m": "Influenza, dimesso dall'ospedale, difficile che giochi col Torino"
 },
 {
 "t": "Genoa",
@@ -272,7 +273,7 @@
 "t": "Juventus",
 "n": "Kolo Muani",
 "s": "squal",
-"m": "Squalificato 2 turni, salta l'Udinese"
+"m": "Squalificato 2 turni, salta Udinese e Monza"
 },
 {
 "t": "Juventus",
@@ -324,7 +325,7 @@
 "t": "Lazio",
 "n": "Taylor",
 "s": "dubbio",
-"m": "In parte col gruppo, possibile riposo"
+"m": "Edema muscolare, migliora, decisione alla rifinitura"
 },
 {
 "t": "Lazio",
@@ -336,15 +337,16 @@
 {
 "t": "Lazio",
 "n": "Tavares",
-"s": "dubbio",
-"m": "Flessore, in parte col gruppo, possibile riposo"
+"s": "out",
+"m": "Flessore, punta al derby, verso il forfait con l'Atalanta",
+"r": "derby"
 },
 {
 "t": "Lazio",
 "n": "Sutalo",
 "s": "out",
 "m": "Flessore",
-"r": "Supercoppa (22 dicembre)"
+"r": "gennaio 2027"
 },
 {
 "t": "Lecce",
@@ -356,7 +358,7 @@
 "t": "Lecce",
 "n": "Fatah",
 "s": "dubbio",
-"m": "Contusione alla tibia, da valutare"
+"m": "Contusione alla tibia, forte dubbio"
 },
 {
 "t": "Lecce",
@@ -413,7 +415,7 @@
 "t": "AC Milan",
 "n": "Modric",
 "s": "dubbio",
-"m": "Retto femorale, verso il rientro in gruppo, cauto ottimismo"
+"m": "Retto femorale, vicino al rientro in gruppo, punta il Parma"
 },
 {
 "t": "AC Milan",
@@ -432,7 +434,7 @@
 "t": "AC Milan",
 "n": "Loftus-Cheek",
 "s": "out",
-"m": "Flessore, verso il forfait"
+"m": "Flessore, salta il Parma"
 },
 {
 "t": "AC Milan",
@@ -490,8 +492,8 @@
 {
 "t": "Napoli",
 "n": "De Bruyne",
-"s": "out",
-"m": "Ancora lavoro a parte, assenza quasi certa"
+"s": "dubbio",
+"m": "Lavoro personalizzato, al massimo in panchina, decisione venerdì"
 },
 {
 "t": "Napoli",
@@ -570,7 +572,7 @@
 "t": "AS Roma",
 "n": "Malen",
 "s": "ok",
-"m": "Caviglia, tornato in gruppo"
+"m": "Recuperato e convocato, probabile panchina"
 },
 {
 "t": "AS Roma",
@@ -590,7 +592,7 @@
 "t": "AS Roma",
 "n": "Kone",
 "s": "ok",
-"m": "Tornato in gruppo"
+"m": "Guarito dall'influenza, verso il posto da titolare"
 },
 {
 "t": "Sassuolo",
@@ -630,7 +632,7 @@
 "t": "Torino",
 "n": "Belghali",
 "s": "dubbio",
-"m": "Ginocchio, vicino al recupero"
+"m": "Ginocchio, verso il forfait col Genoa"
 },
 {
 "t": "Torino",
