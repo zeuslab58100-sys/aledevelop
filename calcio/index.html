@@ -528,6 +528,8 @@ async function viewMultiple(){
 // ===== Tab: ⭐ Scelte per te — la migliore di ogni tipo tra tutti i campionati =====
 const combProb = m => (m && m.selections || []).reduce((p, s) => p * (((s.pick && s.pick.probability) || 0) / 100), 1);
 const isClosed = m => m && m.result && (m.result.status === 'won' || m.result.status === 'lost');
+// valida solo se TUTTE le partite devono ancora iniziare
+const allFuture = m => { const sel = (m && m.selections) || []; return sel.length > 0 && sel.every(s => s.date && Date.parse(s.date) > Date.now()); };
 async function viewScelte(){
   const v = $('#view');
   v.innerHTML = `<h2>⭐ Scelte per te</h2><div class="note">Tra tutte le analisi dei 5 campionati e delle coppe europee (Champions, Europa e Conference League) abbiamo scelto la più probabile di ogni tipo.</div><div id="list">${loading()}</div>`;
@@ -584,7 +586,7 @@ async function viewScelte(){
   const mg = await mgHistReq;
   const mgRecs = (mg.ok && mg.data && mg.data.records) || [];
   if (S.tab !== 'scelte') return;
-  const best = arr => arr.filter(c => (c.m.selections||[]).length).sort((a,b) => combProb(b.m) - combProb(a.m))[0];
+  const best = arr => arr.filter(c => allFuture(c.m)).sort((a,b) => combProb(b.m) - combProb(a.m))[0];
   const card = (title, c, histTxt) => {
     if (!c) return `<div class="card"><b>${esc(title)}</b><div class="note">Al momento non ci sono analisi di questo tipo da giocare. Torna più tardi.</div></div>`;
     const p = Math.round(combProb(c.m) * 1000) / 10;
@@ -602,7 +604,7 @@ async function viewScelte(){
     + `<h3>Multigol</h3>`
     + card('Migliore Multigol 3X', g3, mgSum(g3, 3))
     + card('Migliore Multigol 5X', g5, mgSum(g5, 5))
-    + `<div class="note">ℹ️ Per ogni tipo confrontiamo le analisi ancora da giocare di tutti i campionati e delle coppe (le coppe hanno solo Multipla 3X e 5X) e mostriamo quella con la probabilità combinata più alta. Le multiple internazionali sono già una selezione dei campionati: le trovi nella scheda 🌍 Internazionali. Statistiche, non certezze · 18+</div>`;
+    + `<div class="note">ℹ️ Per ogni tipo confrontiamo le analisi con tutte le partite ancora da giocare di tutti i campionati e delle coppe (le coppe hanno solo Multipla 3X e 5X) e mostriamo quella con la probabilità combinata più alta. Le multiple internazionali sono già una selezione dei campionati: le trovi nella scheda 🌍 Internazionali. Statistiche, non certezze · 18+</div>`;
   $('#list').innerHTML = html;
 }
 
