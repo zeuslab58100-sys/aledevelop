@@ -59,6 +59,7 @@ nav.tabs .wrap{display:flex;padding:0}
 nav.tabs button{flex:1;background:none;border:0;padding:9px 2px 10px;font-size:11.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 nav.tabs button .ic{font-size:19px;line-height:1}
 nav.tabs button.on{color:#fff}
+.card.best{border-color:#f5c518;box-shadow:0 0 0 1px rgba(245,197,24,.35)}
 nav.tabs button.on .ic{filter:drop-shadow(0 0 6px var(--primary))}
 main{padding:14px 0 20px}
 h2{font-size:17px;margin:6px 0 12px}
@@ -199,6 +200,7 @@ td img{width:22px;height:22px}
     <button data-tab="classifica"><span class="ic">🏆</span>Classifica</button>
     <button data-tab="pronostici"><span class="ic">📊</span>Probabilità</button>
     <button data-tab="multiple"><span class="ic">🧩</span>Multiple</button>
+    <button data-tab="scelte"><span class="ic">⭐</span>Per te</button>
     <button data-tab="intl"><span class="ic">🌍</span>Internazionali</button>
     <button data-tab="storico"><span class="ic">📜</span>Storico</button>
   </div>
@@ -522,6 +524,66 @@ async function viewMultiple(){
   $('#list').innerHTML = html;
 }
 
+
+// ===== Tab: ⭐ Scelte per te — la migliore di ogni tipo tra tutti i campionati =====
+const combProb = m => (m && m.selections || []).reduce((p, s) => p * (((s.pick && s.pick.probability) || 0) / 100), 1);
+const isClosed = m => m && m.result && (m.result.status === 'won' || m.result.status === 'lost');
+async function viewScelte(){
+  const v = $('#view');
+  v.innerHTML = `<h2>⭐ Scelte per te</h2><div class="note">Tra tutte le analisi dei 5 campionati (Serie A, Premier, La Liga, Bundesliga, Ligue 1) abbiamo scelto la più probabile di ogni tipo.</div><div id="list">${loading()}</div>`;
+  const cand = {m3:[], m5:[], g3:[], g5:[]};
+  const hist = {};
+  const mgHistReq = api('multigoal-history', {refresh:0}, 300000);
+  await Promise.all(LEAGUES.filter(l => l.domestic).map(async lg => {
+    try{
+      const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
+      const [dm, g, sum] = await Promise.all([
+        api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000),
+        api('multigoal-preview', Object.assign({mode:'national', allowProvider:0}, base)),
+        api('multiples-summary', base, 300000)
+      ]);
+      hist[lg.name] = sum.ok && sum.data;
+      const rd = (dm.ok && dm.data && dm.data.round) || 1;
+      const r = await api('matchday-picks', Object.assign({round:rd, refresh:0}, base));
+      const mu = r.ok && enrichMultiples(r.data) && r.data.multiples;
+      const info = {lg, rd, st: multipleStatus(mu)};
+      if (mu && mu.available){
+        if (mu.multipla3 && mu.multipla3.ready && !isClosed(mu.multipla3)) cand.m3.push(Object.assign({m:mu.multipla3}, info));
+        if (mu.multipla5 && mu.multipla5.ready && !isClosed(mu.multipla5)) cand.m5.push(Object.assign({m:mu.multipla5}, info));
+      }
+      const gd = g.ok && g.data;
+      if (gd && gd.available){
+        const gi = {lg, rd: gd.round || rd};
+        if (gd.multigol3 && gd.multigol3.ready !== false && !isClosed(gd.multigol3)) cand.g3.push(Object.assign({m:gd.multigol3, st:multipleStatus(gd.multigol3)}, gi));
+        if (gd.multigol5 && gd.multigol5.ready !== false && !isClosed(gd.multigol5)) cand.g5.push(Object.assign({m:gd.multigol5, st:multipleStatus(gd.multigol5)}, gi));
+      }
+    }catch(e){}
+  }));
+  const mg = await mgHistReq;
+  const mgRecs = (mg.ok && mg.data && mg.data.records) || [];
+  if (S.tab !== 'scelte') return;
+  const best = arr => arr.filter(c => (c.m.selections||[]).length).sort((a,b) => combProb(b.m) - combProb(a.m))[0];
+  const card = (title, c, histTxt) => {
+    if (!c) return `<div class="card"><b>${esc(title)}</b><div class="note">Al momento non ci sono analisi di questo tipo da giocare. Torna più tardi.</div></div>`;
+    const p = Math.round(combProb(c.m) * 1000) / 10;
+    return `<div class="card best"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">⭐ ${esc(title)}</b><span>${c.st && c.st.txt ? `<span class="tag ${c.st.cls}">${c.st.txt}</span>` : ''}</span></div>
+      <div style="margin:2px 0 6px">⚽ <b>${esc(c.lg.name)}</b> · Giornata ${esc(c.rd)}</div>
+      <div class="note" style="margin:0 0 6px">🎯 Probabilità che entrino tutte: <b>${pct(p)}</b>${histTxt ? ' · ' + histTxt : ''}</div>
+      ${selectionsList(c.m.selections)}</div>`;
+  };
+  const hTxt = s => s && s.verified ? `storico di questo tipo: ${s.won} ${s.won === 1 ? 'presa' : 'prese'} su ${s.verified}` : '';
+  const b3 = best(cand.m3), b5 = best(cand.m5), g3 = best(cand.g3), g5 = best(cand.g5);
+  const mgSum = (c, n) => c ? hTxt(sumFromRecords(mgRecs.filter(r => r.mode === 'national' && r.leagueName === c.lg.name), n)) : '';
+  let html = `<h3>Multiple</h3>`
+    + card('Migliore Multipla 3X', b3, b3 && hTxt(hist[b3.lg.name] && hist[b3.lg.name].multipla3))
+    + card('Migliore Multipla 5X', b5, b5 && hTxt(hist[b5.lg.name] && hist[b5.lg.name].multipla5))
+    + `<h3>Multigol</h3>`
+    + card('Migliore Multigol 3X', g3, mgSum(g3, 3))
+    + card('Migliore Multigol 5X', g5, mgSum(g5, 5))
+    + `<div class="note">ℹ️ Per ogni tipo confrontiamo le analisi ancora da giocare di tutti i campionati e mostriamo quella con la probabilità combinata più alta. Le multiple internazionali sono già una selezione dei campionati: le trovi nella scheda 🌍 Internazionali. Statistiche, non certezze · 18+</div>`;
+  $('#list').innerHTML = html;
+}
+
 // ===== Tab: Storico multiple e multigol =====
 function multTag(r){
   const s = r && r.status;
@@ -826,7 +888,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMatch()
 $('#view').addEventListener('click', e => { const c = e.target.closest('[data-match]'); if (c) openMatch(c.dataset.match); });
 
 // ===== Navigazione =====
-const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple, intl:viewIntl, storico:viewStorico};
+const VIEWS = {partite:viewPartite, live:viewLive, classifica:viewClassifica, pronostici:viewPronostici, multiple:viewMultiple, scelte:viewScelte, intl:viewIntl, storico:viewStorico};
 // Partite di oggi per campionato (etichetta verde sotto ogni pulsante, non cliccabile)
 const TODAY = {};
 function todayLabel(l){
@@ -874,7 +936,7 @@ $('#leagues').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) r
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); };
 function render(){
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  $('#leagues').style.display = (S.tab === 'live' || S.tab === 'intl') ? 'none' : '';
+  $('#leagues').style.display = (S.tab === 'live' || S.tab === 'intl' || S.tab === 'scelte') ? 'none' : '';
   if (S.tab !== 'live') clearInterval(S.liveTimer);
   (VIEWS[S.tab] || viewPartite)();
 }
