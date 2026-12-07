@@ -530,7 +530,7 @@ const combProb = m => (m && m.selections || []).reduce((p, s) => p * (((s.pick &
 const isClosed = m => m && m.result && (m.result.status === 'won' || m.result.status === 'lost');
 async function viewScelte(){
   const v = $('#view');
-  v.innerHTML = `<h2>⭐ Scelte per te</h2><div class="note">Tra tutte le analisi dei 5 campionati (Serie A, Premier, La Liga, Bundesliga, Ligue 1) abbiamo scelto la più probabile di ogni tipo.</div><div id="list">${loading()}</div>`;
+  v.innerHTML = `<h2>⭐ Scelte per te</h2><div class="note">Tra tutte le analisi dei 5 campionati e delle coppe europee (Champions, Europa e Conference League) abbiamo scelto la più probabile di ogni tipo.</div><div id="list">${loading()}</div>`;
   const cand = {m3:[], m5:[], g3:[], g5:[]};
   const hist = {};
   const mgHistReq = api('multigoal-history', {refresh:0}, 300000);
@@ -559,6 +559,28 @@ async function viewScelte(){
       }
     }catch(e){}
   }));
+  // Coppe europee: multiple del prossimo giorno di gara (entro 7 giorni)
+  await Promise.all(LEAGUES.filter(l => !l.domestic && !l.intl).map(async lg => {
+    try{
+      const base = {season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country};
+      const days = []; for (let i = 0; i <= 7; i++){ const d = new Date(); d.setDate(d.getDate() + i); days.push(ymd(d)); }
+      const found = await Promise.all(days.map(d => api('matches', {date:d, leagueName:lg.name, countryName:lg.country, season:SEASON, limit:100}, 600000)));
+      const sum = api('multiples-summary', base, 300000);
+      for (let i = 0; i < days.length; i++){
+        if (!(found[i].ok && found[i].data && (found[i].data.data||[]).length)) continue;
+        const r = await api('matchday-picks', Object.assign({date:days[i], refresh:0}, base));
+        const mu = r.ok && enrichMultiples(r.data) && r.data.multiples;
+        if (!mu || !mu.available) continue;
+        const sd = await sum; hist[lg.name] = sd.ok && sd.data;
+        const info = {lg, day: days[i], st: multipleStatus(mu)};
+        const open3 = mu.multipla3 && mu.multipla3.ready && !isClosed(mu.multipla3);
+        const open5 = mu.multipla5 && mu.multipla5.ready && !isClosed(mu.multipla5);
+        if (open3) cand.m3.push(Object.assign({m:mu.multipla3}, info));
+        if (open5) cand.m5.push(Object.assign({m:mu.multipla5}, info));
+        if (open3 || open5) break;
+      }
+    }catch(e){}
+  }));
   const mg = await mgHistReq;
   const mgRecs = (mg.ok && mg.data && mg.data.records) || [];
   if (S.tab !== 'scelte') return;
@@ -567,7 +589,7 @@ async function viewScelte(){
     if (!c) return `<div class="card"><b>${esc(title)}</b><div class="note">Al momento non ci sono analisi di questo tipo da giocare. Torna più tardi.</div></div>`;
     const p = Math.round(combProb(c.m) * 1000) / 10;
     return `<div class="card best"><div class="meta" style="margin:0 0 4px"><b style="color:var(--text);font-size:15px">⭐ ${esc(title)}</b><span>${c.st && c.st.txt ? `<span class="tag ${c.st.cls}">${c.st.txt}</span>` : ''}</span></div>
-      <div style="margin:2px 0 6px">⚽ <b>${esc(c.lg.name)}</b> · Giornata ${esc(c.rd)}</div>
+      <div style="margin:2px 0 6px">${c.day ? '🏆' : '⚽'} <b>${esc(c.lg.name)}</b> · ${c.day ? esc(new Date(c.day+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'})) : 'Giornata ' + esc(c.rd)}</div>
       <div class="note" style="margin:0 0 6px">🎯 Probabilità che entrino tutte: <b>${pct(p)}</b>${histTxt ? ' · ' + histTxt : ''}</div>
       ${selectionsList(c.m.selections)}</div>`;
   };
@@ -580,7 +602,7 @@ async function viewScelte(){
     + `<h3>Multigol</h3>`
     + card('Migliore Multigol 3X', g3, mgSum(g3, 3))
     + card('Migliore Multigol 5X', g5, mgSum(g5, 5))
-    + `<div class="note">ℹ️ Per ogni tipo confrontiamo le analisi ancora da giocare di tutti i campionati e mostriamo quella con la probabilità combinata più alta. Le multiple internazionali sono già una selezione dei campionati: le trovi nella scheda 🌍 Internazionali. Statistiche, non certezze · 18+</div>`;
+    + `<div class="note">ℹ️ Per ogni tipo confrontiamo le analisi ancora da giocare di tutti i campionati e delle coppe (le coppe hanno solo Multipla 3X e 5X) e mostriamo quella con la probabilità combinata più alta. Le multiple internazionali sono già una selezione dei campionati: le trovi nella scheda 🌍 Internazionali. Statistiche, non certezze · 18+</div>`;
   $('#list').innerHTML = html;
 }
 
