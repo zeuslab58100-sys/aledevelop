@@ -1,0 +1,5 @@
+{
+  "nota": "Giorni senza estrazione (salta) ed estrazioni straordinarie o di recupero (extra), formato AAAA/MM/GG. Aggiornato l'08/12/2026: Immacolata, Lotto recuperato mercoledi 9/12, SuperEnalotto spostato a giovedi 10, venerdi 11, sabato 12 e lunedi 14 dicembre.",
+  "lotto": {"salta": ["2026/12/08"], "extra": ["2026/12/09"]},
+  "superenalotto": {"salta": ["2026/12/08"], "extra": ["2026/12/14"]}
+}
