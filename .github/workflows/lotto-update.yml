@@ -2,11 +2,12 @@ name: Aggiorna dati Lotto Stat
 
 on:
   schedule:
-    # Estrazioni: martedì, giovedì, venerdì e sabato sera. Controllo più volte (orari UTC).
-    - cron: "30 20 * * 2,4,5,6"
-    - cron: "30 22 * * 2,4,5,6"
-    - cron: "0 7 * * 0,3,5,6"
-    - cron: "0 19 * * 0,3,5,6"
+    # Estrazioni di solito martedì, giovedì, venerdì e sabato sera, ma ci sono anche estrazioni
+    # straordinarie o di recupero (calendario-estrazioni.json): controllo OGNI giorno (orari UTC).
+    - cron: "30 20 * * *"
+    - cron: "30 22 * * *"
+    - cron: "0 7 * * *"
+    - cron: "0 19 * * *"
   workflow_dispatch: {}
 
 permissions:
