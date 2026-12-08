@@ -334,6 +334,7 @@ async function viewPartite(){
     if (!r.ok){ $('#list').innerHTML = `<div class="empty">⏳ ${esc(r.error || 'Dati non disponibili in questo momento')}.<br>Riprova tra poco.</div>`; return; }
     if (!list.length){ $('#list').innerHTML = `<div class="empty">Nessuna partita di ${esc(lg.name)} in questo giorno.</div>`; return; }
     list.sort((a,b) => Date.parse(a.date) - Date.parse(b.date));
+    if (!lg.domestic){ await loadCupPicks(lg, S.day); if (S.tab !== 'partite' || lg.key !== S.league) return; }
     $('#list').innerHTML = list.map(m => matchCard(m, pickRow(S.pickIndex.get(String(m.id))) || `<div class="meta"><span>${esc(m.round||'')}</span><span>Tocca per i dettagli</span></div>`)).join('');
   };
   $('#days').onclick = e => { const el = e.target.closest('[data-day]'); if (!el) return; S.day = el.dataset.day; S.dayChosen = true; showDay(); };
@@ -348,6 +349,27 @@ async function viewPartite(){
   if (lg.domestic) await preloadPicks(lg);
   if (S.tab!=='partite' || lg.key!==S.league) return;
   await showDay();
+}
+
+// Coppe (Champions, Europa, Conference): i pronostici si chiedono per data
+async function loadCupPicks(lg, day){
+  const p = await api('matchday-picks', {round:1, date:day, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
+  const picks = (p.ok && p.data && p.data.picks) || [];
+  picks.forEach(x => x.pick && S.pickIndex.set(String(x.matchId), Object.assign({}, x.pick, {result:x.result})));
+  return p;
+}
+async function cupDayHasMatches(lg, day){
+  const r = await api('matches', {date:day, leagueName:lg.name, countryName:lg.country, season:SEASON, limit:100});
+  return r.ok && ((r.data && r.data.data) || []).length > 0;
+}
+async function findCupDay(lg, from, dir, maxDays){
+  const d0 = new Date(from+'T12:00:00');
+  for (let i = 0; i <= maxDays; i++){
+    const d = new Date(d0); d.setDate(d.getDate() + dir*i);
+    const s = ymd(d);
+    if (await cupDayHasMatches(lg, s)) return s;
+  }
+  return null;
 }
 
 async function preloadPicks(lg){
@@ -401,19 +423,36 @@ async function viewClassifica(){
 // ===== Tab: Probabilità (pronostici della giornata) =====
 async function viewPronostici(){
   const v = $('#view'), lg = L();
-  if (!lg.domestic){ v.innerHTML = `<h2>${esc(lg.name)}</h2><div class="empty">Le probabilità per giornata sono disponibili per i 5 campionati.<br>Scegli Serie A, Premier, La Liga, Bundesliga o Ligue 1.</div>`; return; }
   v.innerHTML = `<h2>Probabilità ${esc(lg.name)}</h2><div id="list">${loading()}</div>`;
-  if (!S.round[lg.key]){
+  let cupDay = null, cupPrev = null, cupNext = null;
+  if (!lg.domestic){
+    S.cupDay = S.cupDay || {};
+    if (!S.cupDay[lg.key]) S.cupDay[lg.key] = await findCupDay(lg, ymd(new Date()), 1, 30) || await findCupDay(lg, ymd(new Date()), -1, 30);
+    cupDay = S.cupDay[lg.key];
+    if (S.tab !== 'pronostici' || lg.key !== S.league) return;
+    if (!cupDay){ $('#list').innerHTML = `<div class="empty">Nessuna partita di ${esc(lg.name)} in programma nelle prossime settimane.</div>`; return; }
+  }
+  if (lg.domestic && !S.round[lg.key]){
     const dm = await api('default-matchday', {season:SEASON, leagueName:lg.name, countryName:lg.country}, 300000);
     S.round[lg.key] = (dm.ok && dm.data && dm.data.round) || 1;
   }
-  const rd = S.round[lg.key];
-  const r = await api('matchday-picks', {round:rd, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0});
+  const rd = lg.domestic ? S.round[lg.key] : 1;
+  const r = lg.domestic
+    ? await api('matchday-picks', {round:rd, season:SEASON, historicalSeason:HIST, leagueName:lg.name, countryName:lg.country, refresh:0})
+    : await loadCupPicks(lg, cupDay);
   if (S.tab !== 'pronostici' || lg.key !== S.league) return;
+  if (!lg.domestic){
+    const step = (s, k) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+k); return ymd(d); };
+    [cupPrev, cupNext] = await Promise.all([findCupDay(lg, step(cupDay,-1), -1, 30), findCupDay(lg, step(cupDay,1), 1, 30)]);
+    if (S.tab !== 'pronostici' || lg.key !== S.league) return;
+  }
   const picks = (r.ok && r.data && r.data.picks) || [];
   picks.forEach(x => x.pick && S.pickIndex.set(String(x.matchId), Object.assign({}, x.pick, {result:x.result})));
   const max = /Premier|Serie|Liga/.test(lg.name) ? 38 : 34;
-  let html = `<div class="navrow"><button class="btn" id="prev" ${rd<=1?'disabled':''}>‹ Giornata ${rd-1}</button><b>Giornata ${rd}</b><button class="btn" id="next" ${rd>=max?'disabled':''}>Giornata ${rd+1} ›</button></div>`;
+  const dLab = s => new Date(s+'T12:00:00').toLocaleDateString('it-IT',{weekday:'short', day:'numeric', month:'short'});
+  let html = lg.domestic
+    ? `<div class="navrow"><button class="btn" id="prev" ${rd<=1?'disabled':''}>‹ Giornata ${rd-1}</button><b>Giornata ${rd}</b><button class="btn" id="next" ${rd>=max?'disabled':''}>Giornata ${rd+1} ›</button></div>`
+    : `<div class="navrow"><button class="btn" id="prev" ${cupPrev?'':'disabled'}>‹ ${cupPrev?dLab(cupPrev):''}</button><b>${dLab(cupDay)}</b><button class="btn" id="next" ${cupNext?'':'disabled'}>${cupNext?dLab(cupNext):''} ›</button></div>`;
   if (!r.ok || !picks.length){ html += `<div class="empty">⏳ ${esc((r.data&&r.data.error)||'Probabilità non ancora disponibili per questa giornata')}.</div>`; }
   else {
     const settled = picks.filter(p => p.pick && (p.result && (p.result.status==='won'||p.result.status==='lost')));
@@ -429,7 +468,7 @@ async function viewPronostici(){
     html += `<div class="note">ℹ️ Per ogni partita PREDICT mostra il segnale statistico più forte tra 1X2, Goal/No Goal e Over/Under, con la sua probabilità stimata. Una probabilità del 65% vuol dire che in casi simili l'esito si è verificato circa 2 volte su 3, non che è sicuro.</div>`;
   }
   $('#list').innerHTML = html;
-  const go = d => { S.round[lg.key] = rd + d; viewPronostici(); window.scrollTo(0,0); };
+  const go = d => { if (lg.domestic) S.round[lg.key] = rd + d; else S.cupDay[lg.key] = d < 0 ? cupPrev : cupNext; viewPronostici(); window.scrollTo(0,0); };
   $('#prev') && ($('#prev').onclick = () => go(-1));
   $('#next') && ($('#next').onclick = () => go(1));
 }
