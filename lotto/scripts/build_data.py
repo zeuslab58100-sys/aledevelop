@@ -135,15 +135,34 @@ def sorti_alte(seq, dates):
     return res
 
 
+GIOCO = "lotto"
 GIORNI_ESTR = (1, 3, 4, 5)  # martedi, giovedi, venerdi, sabato (0 = lunedi)
 
 
+# Calendario speciale (chiesto da Alessandro l'08/12/2026): giorni festivi senza estrazione ("salta")
+# ed estrazioni straordinarie o di recupero in giorni diversi dal solito ("extra").
+# Il file e' calendario-estrazioni.json nella cartella principale del sito.
+CAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "calendario-estrazioni.json")
+
+
+def calendario(gioco):
+    try:
+        c = json.load(open(CAL)).get(gioco, {})
+    except Exception:
+        c = {}
+    return set(c.get("salta", [])), set(c.get("extra", []))
+
+
 def prossima_data(ultima):
+    salta, extra = calendario(GIOCO)
     d = datetime.date(*map(int, ultima.split("/")))
-    while True:
+    for _ in range(60):
         d += datetime.timedelta(days=1)
-        if d.weekday() in GIORNI_ESTR:
-            return d.strftime("%Y/%m/%d")
+        s = d.strftime("%Y/%m/%d")
+        if s in salta:
+            continue
+        if d.weekday() in GIORNI_ESTR or s in extra:
+            return s
 
 
 def scelte(seq_prima, data, ruota):
