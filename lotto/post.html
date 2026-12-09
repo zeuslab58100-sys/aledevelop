@@ -11,7 +11,7 @@ textarea{width:100%;max-width:540px;height:220px;font:14px Arial}
 #stato{font-weight:700}
 </style></head><body>
 <h2>Immagini per Facebook</h2>
-<div><a href="?tipo=mattina"><button>Mattina: giocate</button></a><a href="?tipo=sera"><button>Sera: risultati</button></a><a href="?tipo=notizia&titolo=Esempio%20di%20notizia&n=1,20,90&w=italia|festa|paura"><button>Notizia (esempio)</button></a></div>
+<div><a href="?tipo=mattina"><button>Mattina: ritardatari</button></a><a href="?tipo=sera"><button>Sera: risultati</button></a><a href="?tipo=notizia&titolo=Esempio%20di%20notizia&n=1,20,90&w=italia|festa|paura"><button>Notizia (esempio)</button></a></div>
 <p id="stato">Carico i dati…</p>
 <canvas id="c" width="1080" height="1350"></canvas>
 <button id="scarica">Scarica immagine</button>
@@ -64,14 +64,14 @@ ${ns.map((n,i)=>`${n} – ${window.SMORFIA[n][0]}${ws[i]?' («'+ws[i]+'»)':''}`
 📊 Ruota dove questi numeri sono più in ritardo: ${N[best]}
 
 Prova la Smorfia con i tuoi sogni, gratis: ${URL_SITO}
-Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
+Solo tradizione popolare, non previsioni. 18+`;
   document.getElementById('stato').textContent='Notizia: '+tit;return;
  }
  if(tipo==='mattina'){
   const data=G.prossima.data;nomeFile='lotto_mattina_'+data.replaceAll('/','-')+'.png';
   t('I ritardatari di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
   t('I 5 numeri più in ritardo per ogni ruota',540,232,26,'#ffd600',700);
-  t('Vinci se escono: Estratto 1 dei 5 · Ambo 2 · Terno 3 · Quaterna 4 · Cinquina tutti e 5',540,268,21,'#cfe',600);
+  t('Da quante estrazioni mancano · solo statistiche, non previsioni',540,268,21,'#cfe',600);
   R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
    G.prossima.g[r].R.forEach((n,j)=>{const X=420+j*120;ball(X,cy,n,'#ffd600','#222')});
   });
@@ -79,41 +79,40 @@ Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
   const na=G.prossima.g.NA.R;
   document.getElementById('testo').value=`📊 I ritardatari di oggi – ${fmt(data)}
 
-Per ogni ruota i 5 numeri più in ritardo:
-🎯 Si vince se escono: Estratto = 1 dei 5 numeri (uno qualsiasi) · Ambo = 2 dei 5 · Terno = 3 dei 5 · Quaterna = 4 dei 5 · Cinquina = tutti e 5.
+Per ogni ruota i 5 numeri che mancano da più estrazioni.
 Esempio Napoli: ${na.join(' ')}
 
-Stasera dopo l'estrazione pubblichiamo com'è andata, ruota per ruota.
+Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono usciti, ruota per ruota.
 Tutte le statistiche e la Smorfia dei sogni, gratis: ${URL_SITO}
 
-Sono statistiche, non previsioni: ogni numero ha sempre la stessa probabilità. 18+ Gioca responsabilmente.`;
+Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità di uscire. 18+`;
   document.getElementById('stato').textContent='Giocate per: '+data;
   document.getElementById('stato').dataset.data=data;
  } else {
   const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
   t("Com'è andata",540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
-  t('Le nostre 5 giocate (ritardatari): verde = uscito',540,232,26,'#ffd600',700);
+  t('I 5 ritardatari di stamattina: verde = uscito',540,232,26,'#ffd600',700);
   const vinte=[0,0,0,0,0];
   R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
    const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);
    nums.forEach((n,j)=>ball(300+j*66,cy,n,es.has(n)?'#3ddc84':'#55665d',es.has(n)?'#062':'#dde',26));
    let k=nums.filter(n=>es.has(n)).length;for(let j=0;j<k;j++)vinte[j]++;
    const h=nums.filter(n=>es.has(n)).length;
-   t(k?('✅ '+SORTI[k-1]):'❌',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
+   t(k?('✅ '+k+(k>1?' usciti':' uscito')):'—',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
    t(h+' su 5 usciti',1020,cy,22,'#cfe',600,'right');
   });
-  t(`Vinte oggi: estratto su ${ru(vinte[0])} · ambo su ${ru(vinte[1])} · terno su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
+  t(`Ritardatari usciti: almeno 1 su ${ru(vinte[0])} · almeno 2 su ${ru(vinte[1])} · almeno 3 su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
   footer(1240);
   const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
-   return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+SORTI[k-1]:'❌'}`}).join('\n');
+   return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
   document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
 
-Numeri usciti e risultato delle giocate di stamattina (ritardatari):
+I numeri usciti e quanti dei 5 ritardatari di stamattina sono usciti, ruota per ruota:
 ${righe}
 
-Estratto preso su ${ru(vinte[0])} su 11, ambo su ${ru(vinte[1])}, terno su ${ru(vinte[2])}.
+Almeno 1 ritardatario uscito su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
 Lo diciamo sempre: sono statistiche, non previsioni. Tutto lo storico su ${URL_SITO}
-18+ Gioca responsabilmente.`;
+18+`;
   document.getElementById('stato').textContent='Risultati di: '+data;
   document.getElementById('stato').dataset.data=data;
  }
