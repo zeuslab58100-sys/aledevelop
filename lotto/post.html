@@ -31,7 +31,7 @@ function t(s,X,Y,size,col,w=700,al='center'){x.font=w+' '+size+'px Montserrat';x
 function ball(X,Y,n,fill,txt,r=27){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,Math.round(r*0.9),txt,900)}
 function rr(X,Y,W,H,R,f){x.beginPath();x.roundRect(X,Y,W,H,R);x.fillStyle=f;x.fill()}
 function footer(y){t("Dati dell'archivio ufficiale dal 2001. Ogni numero ha sempre 5 possibilità su 90.",540,y,23,'#dcefe1',600);
- t('Statistiche, non previsioni. 18+ Il gioco può causare dipendenza.',540,y+34,22,'#ffbebe',600);
+ t('Solo statistiche, non previsioni. 18+',540,y+34,22,'#ffbebe',600);
  t('zeuslab58100-sys.github.io/aledevelop/lotto',540,y+74,28,'#ffd600',700)}
 let nomeFile='lotto.png';
 const ru=n=>n+(n===1?' ruota':' ruote');
