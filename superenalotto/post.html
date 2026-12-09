@@ -17,7 +17,7 @@ textarea{width:100%;max-width:720px;height:330px;font:14px/1.4 system-ui;border-
 </head>
 <body>
 <h1>Immagini per Facebook – SuperEnalotto</h1>
-<a class="b" href="?tipo=mattina">Mattina: sistemi</a><a class="b" href="?tipo=sera">Sera: com'è andata</a>
+<a class="b" href="?tipo=mattina">Mattina: numeri</a><a class="b" href="?tipo=sera">Sera: com'è andata</a>
 <div id="stato">Caricamento…</div>
 <canvas id="c" width="1080" height="1350"></canvas>
 <button id="dl">Scarica immagine</button>
@@ -45,31 +45,28 @@ async function main(){
   bg();t('SUPERENALOTTO STATISTICHE',W/2,62,36,GOLD,800);
   if(tipo==='mattina'){
     const data=D.prossima.data,g=D.prossima.g;nomeFile='superenalotto_mattina_'+data.replaceAll('/','-')+'.png';
-    t('I sistemi di stasera',W/2,130,80,'#fff',900);t(Fmt(data)+' · estrazione delle 20:00',W/2,205,32,'#dce1f5',600);
-    if(D.jackpot)t('Jackpot: '+num(D.jackpot)+' €',W/2,252,34,GOLD,800);
+    t('I numeri statistici di oggi',W/2,130,72,'#fff',900);t(Fmt(data)+' · estrazione delle 20:00',W/2,205,32,'#dce1f5',600);
     let y=300;
     for(const [nome,a] of [['Ritardatari',g.R],['Frequenti',g.F]]){t(nome,60,y+20,44,GOLD,900,'left');y+=56;
-      for(const k of KS){rr(50,y,980,76,22,'#fff');t(k+' numeri',75,y+38,30,INK,700,'left');let X=272;for(const n of topK(a,k)){ball(X,y+38,n,GOLD,INK,28);X+=64}t(COSTO[k]+' €',1008,y+38,30,'#1e2a78',800,'right');y+=86}
+      for(const k of KS){rr(50,y,980,76,22,'#fff');t(k+' numeri',75,y+38,30,INK,700,'left');let X=272;for(const n of topK(a,k)){ball(X,y+38,n,GOLD,INK,28);X+=64}y+=86}
       y+=14}
-    t('Costo del sistema integrale (1 € a combinazione)',W/2,y+12,27,'#d2d7eb',600);
     t('Statistiche, non previsioni: ogni estrazione è indipendente. 18+',W/2,y+52,27,'#d2d7eb',600);
     t('zeuslab58100-sys.github.io/aledevelop/superenalotto',W/2,y+94,30,GOLD,700);
-    const riga=(a,k)=>`${k} numeri: ${topK(a,k).join(' ')} → ${COSTO[k]} €`;
-    document.getElementById('testo').value=`🎯 I sistemi statistici di stasera – ${fmt(data)}
-${D.jackpot?'💰 Jackpot: '+num(D.jackpot)+' €\n':''}
+    const riga=(a,k)=>`${k} numeri: ${topK(a,k).join(' ')}`;
+    document.getElementById('testo').value=`📊 I numeri statistici di oggi – ${fmt(data)}
+
 ⏳ RITARDATARI (i numeri che non escono da più estrazioni)
 ${KS.map(k=>riga(g.R,k)).join('\n')}
 
 🔥 FREQUENTI (usciti più spesso nelle ultime 100 estrazioni)
 ${KS.map(k=>riga(g.F,k)).join('\n')}
 
-Il costo è quello del sistema integrale (1 € a combinazione). Vuoi spendere meno? Con i sistemi ridotti scegli i numeri e la garanzia e vedi subito il costo 👇
+Tutte le statistiche gratis 👇
 ${URL_SITO}
 
-Dopo l'estrazione delle 20:00 pubblichiamo com'è andata.
+Dopo l'estrazione delle 20:00 vediamo quanti di questi numeri sono usciti.
 
-ℹ️ Statistiche, non previsioni: ogni estrazione è indipendente.
-18+ Il gioco può causare dipendenza. Gioca responsabilmente.`;
+ℹ️ Solo statistiche, non previsioni: ogni estrazione è indipendente. 18+`;
     document.getElementById('stato').textContent='Sistemi per: '+data;document.getElementById('stato').dataset.data=data;
   } else {
     const v=D.verifiche[0],data=v.d,u=new Set(v.n);nomeFile='superenalotto_sera_'+data.replaceAll('/','-')+'.png';
@@ -99,13 +96,12 @@ ${KS.map(k=>riga('R',k)).join('\n')}
 🔥 FREQUENTI
 ${KS.map(k=>riga('F',k)).join('\n')}
 
-${best>=2?'Il risultato migliore: '+best+' numeri presi.':best===1?'Stasera i sistemi statistici hanno preso al massimo 1 numero.':'Stasera nessuno dei numeri statistici è uscito.'} ${D.jackpot?'Il jackpot per la prossima estrazione è di '+num(D.jackpot)+' €.':''}
+${best>=2?'Il risultato migliore: '+best+' numeri usciti nello stesso gruppo.':best===1?'Stasera è uscito al massimo 1 numero per gruppo.':'Stasera nessuno dei numeri statistici è uscito.'}
 
-Tutte le statistiche e i sistemi ridotti 👇
+Tutte le statistiche gratis 👇
 ${URL_SITO}
 
-ℹ️ Lo diciamo sempre: sono statistiche, non previsioni. Ogni estrazione è indipendente.
-18+ Il gioco può causare dipendenza. Gioca responsabilmente.`;
+ℹ️ Lo diciamo sempre: sono statistiche, non previsioni. Ogni estrazione è indipendente. 18+`;
     document.getElementById('stato').textContent='Risultati di: '+data;document.getElementById('stato').dataset.data=data;
     window.SE_MIGLIORE=best;
   }
