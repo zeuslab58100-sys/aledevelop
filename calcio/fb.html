@@ -67,7 +67,7 @@ const mark = r => settled(r) ? ` ${icon(r)} ${score(r)}` : '';
 
 // ---------- testi ----------
 const FOOT = '\n\n📊 Tutte le partite, classifiche e probabilità: ' + SITE +
-  '\nℹ️ 3X e 5X = numero di partite, non quota. Statistiche, non certezze.\n🔞 Il gioco è vietato ai minori e può causare dipendenza. Gioca responsabilmente.';
+  '\nℹ️ 3X e 5X = numero di partite analizzate. Solo statistiche, non certezze. 18+';
 function preText(title, blocks, tags, key){
 LAST = {head: title, blocks};
   let t = `🔒 ${title}\nMultipla CONGELATA: non cambia più fino al fischio finale.\n`;
@@ -87,7 +87,7 @@ LAST = {head: title, blocks};
     t += `\n🧩 ${b.name}: ${ok ? '🟢 PRESA' : `❌ non presa (${won} su ${b.sel.length})`}\n` +
       b.sel.map(s => `${icon(s.result)} ${nm(s.homeTeam)} ${score(s.result)} ${nm(s.awayTeam)} → ${s.pick.label}`).join('\n') + '\n';
   }
-  return t + '\n📊 Storico completo: ' + SITE + '\n🔞 Statistiche, non certezze. Gioca responsabilmente.' + `\n\n${tags} #PREDICT #calcio\nRif. ${key}`;
+  return t + '\n📊 Storico completo: ' + SITE + '\nℹ️ Solo statistiche, non certezze. 18+' + `\n\n${tags} #PREDICT #calcio\nRif. ${key}`;
 }
 
 
