@@ -69,7 +69,7 @@ Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
  }
  if(tipo==='mattina'){
   const data=G.prossima.data;nomeFile='lotto_mattina_'+data.replaceAll('/','-')+'.png';
-  t('Le giocate di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
+  t('I ritardatari di oggi',540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
   t('I 5 numeri più in ritardo per ogni ruota',540,232,26,'#ffd600',700);
   t('Vinci se escono: Estratto 1 dei 5 · Ambo 2 · Terno 3 · Quaterna 4 · Cinquina tutti e 5',540,268,21,'#cfe',600);
   R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
@@ -77,7 +77,7 @@ Solo tradizione popolare, non previsioni. 18+ Gioca responsabilmente.`;
   });
   footer(1200);
   const na=G.prossima.g.NA.R;
-  document.getElementById('testo').value=`📊 Le giocate di oggi – ${fmt(data)}
+  document.getElementById('testo').value=`📊 I ritardatari di oggi – ${fmt(data)}
 
 Per ogni ruota i 5 numeri più in ritardo:
 🎯 Si vince se escono: Estratto = 1 dei 5 numeri (uno qualsiasi) · Ambo = 2 dei 5 · Terno = 3 dei 5 · Quaterna = 4 dei 5 · Cinquina = tutti e 5.
