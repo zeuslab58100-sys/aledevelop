@@ -1,11 +1,11 @@
 {
-    "name": "shopping_ai",
-    "short_name": "shopping_ai",
+    "name": "Shopping AI",
+    "short_name": "Shopping AI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2E1065",
+    "theme_color": "#6D28D9",
+    "description": "Il prodotto giusto per il tuo budget su Amazon",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
