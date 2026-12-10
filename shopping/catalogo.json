@@ -1,0 +1,484 @@
+{
+ "versione": "2026-12-10",
+ "nota": "Prezzi indicativi solo per scegliere la fascia: il prezzo vero è su Amazon.",
+ "categorie": {
+  "cuffie": [
+   "cuffie",
+   "cuffia",
+   "headphone",
+   "headset"
+  ],
+  "auricolari": [
+   "auricolari",
+   "auricolare",
+   "cuffiette",
+   "earbuds",
+   "airpods",
+   "in-ear",
+   "true wireless"
+  ],
+  "smartwatch": [
+   "smartwatch",
+   "smart watch",
+   "orologio",
+   "watch",
+   "fitness tracker"
+  ],
+  "friggitrice": [
+   "friggitrice",
+   "friggitrici",
+   "air fryer",
+   "airfryer"
+  ],
+  "robot": [
+   "robot aspirapolvere",
+   "aspirapolvere robot",
+   "robot lavapavimenti",
+   "robot",
+   "roomba"
+  ],
+  "tv": [
+   "fire tv",
+   "firestick",
+   "fire stick",
+   "chiavetta tv",
+   "chiavetta hdmi"
+  ],
+  "echo": [
+   "echo",
+   "alexa",
+   "altoparlante",
+   "smart speaker",
+   "assistente vocale"
+  ],
+  "kindle": [
+   "kindle",
+   "ebook reader",
+   "lettore ebook",
+   "e-reader",
+   "ereader"
+  ],
+  "telecamera": [
+   "telecamera",
+   "videocamera",
+   "campanello",
+   "videosorveglianza"
+  ]
+ },
+ "prodotti": [
+  {
+   "a": "B0C3HCD34R",
+   "n": "Soundcore Q20i",
+   "c": "cuffie",
+   "b": "soundcore anker",
+   "p": 30,
+   "r": 0,
+   "d": "Cuffie con cancellazione del rumore, ottime per spendere poco"
+  },
+  {
+   "a": "B0BTDWPQHZ",
+   "n": "Sony WH-CH720N",
+   "c": "cuffie",
+   "b": "sony",
+   "p": 57,
+   "r": 1,
+   "d": "Leggere e comode, con noise cancelling"
+  },
+  {
+   "a": "B0CSKDX2SQ",
+   "n": "EarFun Tune Pro HP200",
+   "c": "cuffie",
+   "b": "earfun",
+   "p": 60,
+   "r": 2,
+   "d": "Tanta autonomia e buon suono"
+  },
+  {
+   "a": "B0DDXVQ64L",
+   "n": "Baseus Bowie H1i Pro",
+   "c": "cuffie",
+   "b": "baseus",
+   "p": 71,
+   "r": 3,
+   "d": "Noise cancelling e lunga durata"
+  },
+  {
+   "a": "B0CX1TJXKV",
+   "n": "Sony ULT Wear",
+   "c": "cuffie",
+   "b": "sony",
+   "p": 77,
+   "r": 4,
+   "d": "Bassi potenti e cancellazione del rumore"
+  },
+  {
+   "a": "B0CZPM5HSZ",
+   "n": "Beats Solo 4",
+   "c": "cuffie",
+   "b": "beats apple",
+   "p": 109,
+   "r": 5,
+   "d": "Stile Apple, suono energico"
+  },
+  {
+   "a": "B09Y2MYL5C",
+   "n": "Sony WH-1000XM5",
+   "c": "cuffie",
+   "b": "sony",
+   "p": 176,
+   "r": 6,
+   "d": "Tra le migliori per cancellazione del rumore"
+  },
+  {
+   "a": "B0CCZ26B5V",
+   "n": "Bose QuietComfort Headphones",
+   "c": "cuffie",
+   "b": "bose",
+   "p": 187,
+   "r": 7,
+   "d": "Comodissime, silenzio quasi totale"
+  },
+  {
+   "a": "B0CCZ1L489",
+   "n": "Bose QuietComfort Ultra Headphones",
+   "c": "cuffie",
+   "b": "bose",
+   "p": 383,
+   "r": 8,
+   "d": "Top di gamma Bose"
+  },
+  {
+   "a": "B0DBLN4C47",
+   "n": "Sony WF-C510",
+   "c": "auricolari",
+   "b": "sony",
+   "p": 29,
+   "r": 0,
+   "d": "Auricolari piccoli e comodi"
+  },
+  {
+   "a": "B0FL7PZL9J",
+   "n": "Huawei FreeBuds 7i",
+   "c": "auricolari",
+   "b": "huawei",
+   "p": 69,
+   "r": 1,
+   "d": "Noise cancelling a buon prezzo"
+  },
+  {
+   "a": "B0F7QHWRDJ",
+   "n": "realme Air 7 Pro",
+   "c": "auricolari",
+   "b": "realme",
+   "p": 75,
+   "r": 2,
+   "d": "Ottimo rapporto qualità prezzo"
+  },
+  {
+   "a": "B0FF9HZ9T2",
+   "n": "OnePlus Buds 4",
+   "c": "auricolari",
+   "b": "oneplus",
+   "p": 94,
+   "r": 3,
+   "d": "Suono pulito e buona cancellazione"
+  },
+  {
+   "a": "B0BZV4QFP8",
+   "n": "Soundcore Liberty 4 NC",
+   "c": "auricolari",
+   "b": "soundcore anker",
+   "p": 97,
+   "r": 4,
+   "d": "Cancellazione del rumore forte"
+  },
+  {
+   "a": "B0DGHWD7CT",
+   "n": "Apple AirPods 4",
+   "c": "auricolari",
+   "b": "apple airpods",
+   "p": 99,
+   "r": 5,
+   "d": "Perfetti per chi ha l'iPhone"
+  },
+  {
+   "a": "B0DDTHL17B",
+   "n": "OnePlus Buds Pro 3",
+   "c": "auricolari",
+   "b": "oneplus",
+   "p": 150,
+   "r": 6,
+   "d": "Fascia alta, suono ricco"
+  },
+  {
+   "a": "B0CTHY1JNJ",
+   "n": "Sennheiser Momentum True Wireless 4",
+   "c": "auricolari",
+   "b": "sennheiser",
+   "p": 159,
+   "r": 7,
+   "d": "Per chi cerca la qualità audio"
+  },
+  {
+   "a": "B0FQF32239",
+   "n": "Apple AirPods Pro 3",
+   "c": "auricolari",
+   "b": "apple airpods",
+   "p": 189,
+   "r": 8,
+   "d": "I migliori per iPhone"
+  },
+  {
+   "a": "B0F66MS88R",
+   "n": "CMF Watch 3 Pro",
+   "c": "smartwatch",
+   "b": "cmf nothing",
+   "p": 69,
+   "r": 0,
+   "d": "Smartwatch economico con GPS"
+  },
+  {
+   "a": "B0GKNVXKMQ",
+   "n": "Huawei Watch GT Runner 2",
+   "c": "smartwatch",
+   "b": "huawei",
+   "p": 233,
+   "r": 1,
+   "d": "Pensato per chi corre"
+  },
+  {
+   "a": "B0DCBW8NT3",
+   "n": "Amazfit T-Rex 3",
+   "c": "smartwatch",
+   "b": "amazfit",
+   "p": 250,
+   "r": 2,
+   "d": "Robusto, per sport e montagna"
+  },
+  {
+   "a": "B0GWJDWNVW",
+   "n": "Huawei Watch Fit 5 Pro",
+   "c": "smartwatch",
+   "b": "huawei",
+   "p": 259,
+   "r": 3,
+   "d": "Leggero, con tante funzioni salute"
+  },
+  {
+   "a": "B0FQGDB158",
+   "n": "Apple Watch SE 3",
+   "c": "smartwatch",
+   "b": "apple",
+   "p": 279,
+   "r": 4,
+   "d": "L'Apple Watch per chi spende meno"
+  },
+  {
+   "a": "B0H5K7NV3Q",
+   "n": "Samsung Galaxy Watch 9",
+   "c": "smartwatch",
+   "b": "samsung",
+   "p": 374,
+   "r": 5,
+   "d": "Il migliore per Android Samsung"
+  },
+  {
+   "a": "B0H62QD6KF",
+   "n": "Google Pixel Watch 5",
+   "c": "smartwatch",
+   "b": "google pixel",
+   "p": 419,
+   "r": 6,
+   "d": "Elegante, ottimo con Android"
+  },
+  {
+   "a": "B0DGM8MKZB",
+   "n": "Moulinex Easy Fry XL Surface",
+   "c": "friggitrice",
+   "b": "moulinex",
+   "p": 99,
+   "r": 0,
+   "d": "Capiente e semplice da usare"
+  },
+  {
+   "a": "B09W5G56D1",
+   "n": "COSORI Dual Blaze 6,4 L",
+   "c": "friggitrice",
+   "b": "cosori",
+   "p": 160,
+   "r": 1,
+   "d": "Doppia resistenza, cuoce uniforme"
+  },
+  {
+   "a": "B0DTTTWYQT",
+   "n": "COSORI TwinFry 10 L",
+   "c": "friggitrice",
+   "b": "cosori",
+   "p": 177,
+   "r": 2,
+   "d": "Due cestelli per cucinare due cose insieme"
+  },
+  {
+   "a": "B0DKKL9152",
+   "n": "Philips Airfryer Serie 5000 doppio cestello",
+   "c": "friggitrice",
+   "b": "philips",
+   "p": 180,
+   "r": 3,
+   "d": "Doppio cestello, marca affidabile"
+  },
+  {
+   "a": "B0FNWFMRWB",
+   "n": "LEFANT M210P",
+   "c": "robot",
+   "b": "lefant",
+   "p": 120,
+   "r": 0,
+   "d": "Robot aspirapolvere economico"
+  },
+  {
+   "a": "B0FWCZ2Z51",
+   "n": "DREAME D20",
+   "c": "robot",
+   "b": "dreame",
+   "p": 134,
+   "r": 1,
+   "d": "Aspira e lava, buon prezzo"
+  },
+  {
+   "a": "B0FVXWPDD2",
+   "n": "LEFANT M330 Pro",
+   "c": "robot",
+   "b": "lefant",
+   "p": 140,
+   "r": 2,
+   "d": "Con mappatura, aspira e lava"
+  },
+  {
+   "a": "B0DWMPQ337",
+   "n": "roborock Q7 L5+",
+   "c": "robot",
+   "b": "roborock",
+   "p": 170,
+   "r": 3,
+   "d": "Con base che si svuota da sola"
+  },
+  {
+   "a": "B0FBGXW79K",
+   "n": "DREAME D20 Pro Plus",
+   "c": "robot",
+   "b": "dreame",
+   "p": 249,
+   "r": 4,
+   "d": "Base autosvuotante e lavaggio"
+  },
+  {
+   "a": "B0GQTCDX17",
+   "n": "ECOVACS DEEBOT T50 PRO OMNI",
+   "c": "robot",
+   "b": "ecovacs",
+   "p": 299,
+   "r": 5,
+   "d": "Fa quasi tutto da solo"
+  },
+  {
+   "a": "B0GHN3V6BP",
+   "n": "roborock Qrevo S Pro",
+   "c": "robot",
+   "b": "roborock",
+   "p": 600,
+   "r": 6,
+   "d": "Top di gamma, lava e asciuga i panni"
+  },
+  {
+   "a": "B08C1KN5J2",
+   "n": "Fire TV Stick",
+   "c": "tv",
+   "b": "amazon",
+   "p": 31,
+   "r": 0,
+   "d": "Rende smart qualsiasi TV"
+  },
+  {
+   "a": "B0BTFWFRWN",
+   "n": "Fire TV Stick 4K",
+   "c": "tv",
+   "b": "amazon",
+   "p": 40,
+   "r": 1,
+   "d": "Streaming in 4K con Alexa"
+  },
+  {
+   "a": "B0BTFCP86M",
+   "n": "Fire TV Stick 4K Max",
+   "c": "tv",
+   "b": "amazon",
+   "p": 54,
+   "r": 2,
+   "d": "La più veloce, in 4K"
+  },
+  {
+   "a": "B09WX9XBKD",
+   "n": "Echo Pop",
+   "c": "echo",
+   "b": "amazon alexa",
+   "p": 30,
+   "r": 0,
+   "d": "Piccolo altoparlante con Alexa"
+  },
+  {
+   "a": "B09B8RF4PY",
+   "n": "Echo Dot 5ª generazione",
+   "c": "echo",
+   "b": "amazon alexa",
+   "p": 35,
+   "r": 1,
+   "d": "Il più famoso con Alexa"
+  },
+  {
+   "a": "B09B2S8WKD",
+   "n": "Echo Show 5",
+   "c": "echo",
+   "b": "amazon alexa",
+   "p": 65,
+   "r": 2,
+   "d": "Con schermo: sveglia, meteo, video"
+  },
+  {
+   "a": "B0BLS3B3QL",
+   "n": "Echo Show 8",
+   "c": "echo",
+   "b": "amazon alexa",
+   "p": 150,
+   "r": 3,
+   "d": "Schermo grande per videochiamate"
+  },
+  {
+   "a": "B09TMF6742",
+   "n": "Kindle Paperwhite 16 GB",
+   "c": "kindle",
+   "b": "amazon kindle",
+   "p": 140,
+   "r": 0,
+   "d": "Per leggere ovunque, anche al sole"
+  },
+  {
+   "a": "B07X37DT9M",
+   "n": "Blink Mini",
+   "c": "telecamera",
+   "b": "blink amazon",
+   "p": 25,
+   "r": 0,
+   "d": "Telecamera da interno economica"
+  },
+  {
+   "a": "B08SG2QTZS",
+   "n": "Blink Video Doorbell",
+   "c": "telecamera",
+   "b": "blink amazon",
+   "p": 45,
+   "r": 1,
+   "d": "Campanello con video sul telefono"
+  }
+ ]
+}
