@@ -1,1 +1,734 @@
-{"aggiornato":"2026-12-10T15:55","giornata":15,"fonte":"Notizie sportive del 10 dicembre 2026","giocatori":[{"t":"Atalanta","n":"Hien","s":"out","m":"Lesione muscolare operata, salta il Genoa","r":"metà dicembre"},{"t":"Atalanta","n":"Pompei","s":"out","m":"Frattura a un dito della mano, salta il Genoa"},{"t":"Atalanta","n":"Carnesecchi","s":"out","m":"Operato al ginocchio","r":"inizio 2027"},{"t":"Atalanta","n":"Raspadori","s":"out","m":"Problema alla coscia destra, salta il Genoa","r":"dopo metà dicembre"},{"t":"Atalanta","n":"Kessie","s":"dubbio","m":"Mal di schiena, in forte dubbio per il Genoa"},{"t":"Atalanta","n":"Kolasinac","s":"dubbio","m":"Piccolo fastidio muscolare, recuperabile"},{"t":"Atalanta","n":"Zalewski","s":"dubbio","m":"Fastidio al polpaccio, recuperabile"},{"t":"Bologna","n":"Holm","s":"out","m":"Grave lesione alla coscia","r":"marzo-aprile 2027"},{"t":"Bologna","n":"Enem","s":"out","m":"Problema al tendine d'Achille, salta il Como","r":"fine dicembre"},{"t":"Bologna","n":"El Azzouzi","s":"out","m":"Lesione all'adduttore, salta il Como"},{"t":"Bologna","n":"Happonen","s":"out","m":"Problema alla mano, salta il Como","r":"metà dicembre"},{"t":"Bologna","n":"Gillier","s":"out","m":"Problema alla spalla","r":"febbraio 2027"},{"t":"Bologna","n":"Skorupski","s":"ok","m":"Botta al ginocchio, non preoccupa"},{"t":"Cagliari","n":"Felici","s":"out","m":"Rottura del crociato","r":"stagione finita"},{"t":"Cagliari","n":"Liteta","s":"out","m":"Grave distorsione al ginocchio","r":"da definire"},{"t":"Cagliari","n":"Mina","s":"out","m":"Lesione al quadricipite, salta il Venezia","r":"fine dicembre"},{"t":"Cagliari","n":"Kofler","s":"dubbio","m":"Fastidio al ginocchio"},{"t":"Cagliari","n":"Mendy","s":"squal","m":"Squalificato 2 turni: salta Venezia e Torino"},{"t":"Cagliari","n":"Deiola","s":"squal","m":"Squalificato 1 turno: salta il Venezia"},{"t":"Como","n":"Kean","s":"out","m":"Problema osseo alla gamba","r":"gennaio 2027"},{"t":"Como","n":"Rodriguez","s":"out","m":"Infortunio muscolare, rientro previsto col Milan","r":"seconda metà di dicembre"},{"t":"Como","n":"Kambwala","s":"out","m":"Pubalgia, salta il Bologna"},{"t":"Como","n":"Milla","s":"out","m":"Problema muscolare, quasi certamente salta il Bologna","r":"seconda metà di dicembre"},{"t":"Fiorentina","n":"Parisi","s":"out","m":"Rottura del crociato","r":"inizio 2027"},{"t":"Fiorentina","n":"Pongracic","s":"out","m":"Lesione alla coscia, salta il Parma","r":"seconda metà di dicembre"},{"t":"Fiorentina","n":"Viery","s":"out","m":"Lesione alla coscia, salta il Parma","r":"seconda metà di dicembre"},{"t":"Fiorentina","n":"De Gea","s":"dubbio","m":"Indurimento al polpaccio, senza lesioni"},{"t":"Fiorentina","n":"Valdepenas","s":"out","m":"Problema muscolare, salta il Parma"},{"t":"Fiorentina","n":"Viti","s":"dubbio","m":"Segnalato tra gli indisponibili da una fonte"},{"t":"Frosinone","n":"Birligea","s":"out","m":"Infortunio muscolare, salta l'Udinese"},{"t":"Frosinone","n":"Kvernadze","s":"dubbio","m":"Risentimento al polpaccio, forte rischio di saltare l'Udinese"},{"t":"Genoa","n":"Colombo","s":"out","m":"Crociato operato","r":"stagione finita"},{"t":"Genoa","n":"Ostigard","s":"out","m":"Ancora in ripresa, probabile assenza con l'Atalanta","r":"seconda metà di dicembre"},{"t":"Genoa","n":"Baldanzi","s":"dubbio","m":"Piccolo fastidio al polpaccio, recuperabile"},{"t":"Genoa","n":"Otoa","s":"dubbio","m":"Distorsione alla caviglia, possibile rientro"},{"t":"Inter","n":"Calhanoglu","s":"out","m":"Problema ai flessori della coscia","r":"inizio gennaio 2027"},{"t":"Inter","n":"Carlos Augusto","s":"out","m":"Problema al polpaccio, salta il Torino","r":"fine dicembre"},{"t":"Inter","n":"Bastoni","s":"dubbio","m":"Risentimento al quadricipite, rischia di saltare il Torino"},{"t":"Inter","n":"Bisseck","s":"ok","m":"Problema alla caviglia superato, recuperabile"},{"t":"Inter","n":"Zielinski","s":"dubbio","m":"Uscito per un problema al piede sinistro contro il Dortmund, esami in arrivo"},{"t":"Inter","n":"Martinez","i":"J","s":"dubbio","m":"Botta alla coscia, in dubbio col Torino"},{"t":"Inter","n":"Thuram","s":"dubbio","m":"Problema al flessore, a forte rischio per il Torino secondo una fonte"},{"t":"Juventus","n":"Kolo Muani","s":"squal","m":"Ultimo turno di squalifica: salta il Monza","r":"dal 19 dicembre"},{"t":"Juventus","n":"Thuram","s":"out","m":"Problema alla cartilagine del ginocchio","r":"febbraio 2027"},{"t":"Juventus","n":"Locatelli","s":"out","m":"Operato al menisco","r":"marzo-aprile 2027"},{"t":"Juventus","n":"Grabara","s":"out","m":"Rottura del crociato","r":"stagione finita"},{"t":"Juventus","n":"Cabal","s":"out","m":"Problema all'adduttore","r":"marzo 2027"},{"t":"Juventus","n":"Yildiz","s":"dubbio","m":"Si sta riprendendo dal problema al piede","r":"metà-fine dicembre"},{"t":"Juventus","n":"Woltemade","s":"ok","m":"Fastidio al ginocchio, a riposo solo in coppa: recuperabile"},{"t":"Juventus","n":"Pinsoglio","s":"dubbio","m":"Distorsione a un dito della mano, da valutare"},{"t":"Lazio","n":"Dele-Bashiru","s":"squal","m":"Espulso, squalificato 1 turno: salta il derby"},{"t":"Lazio","n":"Sutalo","s":"out","m":"Stiramento alla coscia, salta il derby"},{"t":"Lazio","n":"Marusic","s":"out","m":"Ricaduta muscolare, salta il derby"},{"t":"Lazio","n":"Tavares","s":"dubbio","m":"Piccolo stiramento, sta rientrando ma è a rischio"},{"t":"Lazio","n":"Taylor","s":"dubbio","m":"Fastidio alla coscia, sta rientrando: possibile recupero"},{"t":"Lazio","n":"Furlanetto","s":"out","m":"Rottura del crociato","r":"2027"},{"t":"Lecce","n":"Ilic","s":"out","m":"Lesione alla coscia operata","r":"2027"},{"t":"Lecce","n":"Pierotti","s":"out","m":"Frattura alla caviglia operata","r":"gennaio 2027"},{"t":"Lecce","n":"Kaba","s":"out","m":"Lesione alla coscia","r":"2027"},{"t":"Lecce","n":"Tiago Gabriel","s":"dubbio","m":"Problema quasi smaltito, c'è ottimismo per il Sassuolo"},{"t":"Lecce","n":"Gandelman","s":"out","m":"Problema alla schiena, salta il Sassuolo"},{"t":"Lecce","n":"Berisha","s":"out","m":"Lesione alla coscia, salta il Sassuolo"},{"t":"Lecce","n":"Gaspar","s":"squal","m":"Squalificato: salta il Sassuolo"},{"t":"AC Milan","n":"Saelemaekers","s":"out","m":"Operato alla caviglia","r":"febbraio-marzo 2027"},{"t":"AC Milan","n":"Gabbia","s":"out","m":"Lesione alla coscia","r":"gennaio 2027"},{"t":"AC Milan","n":"Chukwueze","s":"out","m":"Operato all'anca","r":"marzo-aprile 2027"},{"t":"AC Milan","n":"Loftus-Cheek","s":"out","m":"Lesione alla coscia, salta il Napoli"},{"t":"AC Milan","n":"Rabiot","s":"out","m":"Lesione alla coscia, salta il Napoli","r":"gennaio 2027"},{"t":"AC Milan","n":"Gila","s":"dubbio","m":"Infiammazione al ginocchio, recuperabile"},{"t":"AC Milan","n":"Terracciano","s":"out","m":"Problema alla spalla, salta il Napoli"},{"t":"Monza","n":"Folorunsho","s":"dubbio","m":"Problema al polpaccio, forte dubbio"},{"t":"Monza","n":"Maye","s":"dubbio","m":"Problema fisico"},{"t":"Monza","n":"Akinsanmiro","s":"dubbio","m":"Problema fisico, in dubbio per la Juventus"},{"t":"Monza","n":"Ngonge","s":"dubbio","m":"Problema muscolare, da valutare per la Juventus"},{"t":"Monza","n":"Birindelli","s":"out","m":"Botta al piede, salta la Juventus"},{"t":"Monza","n":"Varela","s":"ok","m":"Problema non grave, dovrebbe esserci con la Juventus"},{"t":"Napoli","n":"De Bruyne","s":"ok","m":"Tornato in gruppo, allarme rientrato: occhio però al turnover"},{"t":"Napoli","n":"Buongiorno","s":"out","m":"Operato al menisco","r":"inizio 2027"},{"t":"Napoli","n":"Alisson Santos","s":"out","m":"Lesione alla coscia, salta il Milan","r":"fine dicembre"},{"t":"Napoli","n":"Lobotka","s":"dubbio","m":"Problema alla caviglia, rientro vicino ma a rischio","r":"seconda metà di dicembre"},{"t":"Napoli","n":"Meret","s":"out","m":"Frattura a una vertebra","r":"gennaio 2027"},{"t":"Napoli","n":"Vergara","s":"out","m":"Grave lesione alla coscia","r":"febbraio 2027"},{"t":"Napoli","n":"Neres","s":"out","m":"Ricaduta muscolare, salta il Milan","r":"gennaio 2027"},{"t":"Parma","n":"Fabbian","s":"squal","m":"Squalificato 2 turni: salta Fiorentina e Sassuolo"},{"t":"Parma","n":"Britschgi","s":"out","m":"Piccola distrazione alla coscia","r":"fine dicembre"},{"t":"Parma","n":"Mazzocchi","s":"out","m":"Problema al ginocchio","r":"fine dicembre"},{"t":"AS Roma","n":"Pellegrini","s":"out","m":"Grave lesione alla coscia","r":"febbraio 2027"},{"t":"AS Roma","n":"Rensch","s":"out","m":"Lesione all'adduttore","r":"gennaio 2027"},{"t":"AS Roma","n":"Wesley","s":"out","m":"Lesione all'adduttore, salta il derby","r":"gennaio 2027"},{"t":"AS Roma","n":"Mancini","s":"dubbio","m":"Distorsione alla caviglia in allenamento, a rischio il derby"},{"t":"Sassuolo","n":"Bowie","s":"squal","m":"Espulso, squalificato 1 turno: salta il Lecce"},{"t":"Sassuolo","n":"Kone","s":"out","m":"Frattura di tibia e perone","r":"gennaio 2027"},{"t":"Sassuolo","n":"Boloca","s":"out","m":"Operato al ginocchio, salta il Lecce","r":"gennaio 2027"},{"t":"Sassuolo","n":"Leysen","s":"out","m":"Rottura del crociato","r":"rischio stagione finita"},{"t":"Sassuolo","n":"Adzic","s":"out","m":"Operato al ginocchio","r":"stagione finita"},{"t":"Sassuolo","n":"Turati","s":"out","m":"Infortunato in Coppa Italia, salta il Lecce"},{"t":"Torino","n":"Israel","s":"out","m":"Problema alla spalla","r":"gennaio 2027"},{"t":"Torino","n":"Cacciamani","s":"dubbio","m":"Problema muscolare quasi smaltito, possibile rientro con l'Inter"},{"t":"Torino","n":"Belghali","s":"out","m":"Problema alla spalla","r":"2027"},{"t":"Torino","n":"Biraghi","s":"dubbio","m":"Affaticamento"},{"t":"Torino","n":"Rodriguez","s":"dubbio","m":"Problema ai flessori, forte dubbio per l'Inter"},{"t":"Udinese","n":"Gueye","s":"out","m":"Operato alla caviglia","r":"gennaio-febbraio 2027"},{"t":"Udinese","n":"Bertola","s":"out","m":"Lesione alla coscia, salta il Frosinone","r":"seconda metà di dicembre"},{"t":"Udinese","n":"Piotrowski","s":"out","m":"Problema al polpaccio, salta il Frosinone","r":"seconda metà di dicembre"},{"t":"Udinese","n":"Ebosse","s":"out","m":"Botta alla caviglia, salta il Frosinone"},{"t":"Udinese","n":"Davis","s":"out","m":"Lesione alla coscia, salta il Frosinone","r":"gennaio 2027"},{"t":"Udinese","n":"Zanoli","s":"out","m":"Lesione all'adduttore, salta il Frosinone","r":"gennaio 2027"},{"t":"Venezia","n":"Correia","s":"out","m":"Problema al flessore, salta il Cagliari"},{"t":"Venezia","n":"Sverko","s":"dubbio","m":"Problema all'anca"},{"t":"Venezia","n":"Franjic","s":"dubbio","m":"In recupero dopo l'operazione alla spalla"}]}
+{
+ "aggiornato": "2026-12-11T07:55",
+ "giornata": 15,
+ "fonte": "Notizie sportive dell'11 dicembre 2026",
+ "giocatori": [
+  {
+   "t": "Atalanta",
+   "n": "Hien",
+   "s": "out",
+   "m": "Lesione muscolare operata, salta il Genoa",
+   "r": "metà dicembre"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Pompei",
+   "s": "out",
+   "m": "Frattura a un dito della mano, salta il Genoa"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Carnesecchi",
+   "s": "out",
+   "m": "Operato al ginocchio",
+   "r": "inizio 2027"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Raspadori",
+   "s": "out",
+   "m": "Problema alla coscia destra, salta il Genoa",
+   "r": "dopo metà dicembre"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Kessie",
+   "s": "dubbio",
+   "m": "Mal di schiena, in forte dubbio per il Genoa"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Kolasinac",
+   "s": "dubbio",
+   "m": "Piccolo fastidio muscolare, recuperabile"
+  },
+  {
+   "t": "Atalanta",
+   "n": "Zalewski",
+   "s": "dubbio",
+   "m": "Fastidio al polpaccio, recuperabile"
+  },
+  {
+   "t": "Bologna",
+   "n": "Holm",
+   "s": "out",
+   "m": "Grave lesione alla coscia",
+   "r": "marzo-aprile 2027"
+  },
+  {
+   "t": "Bologna",
+   "n": "Enem",
+   "s": "out",
+   "m": "Problema al tendine d'Achille, salta il Como",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Bologna",
+   "n": "El Azzouzi",
+   "s": "out",
+   "m": "Lesione all'adduttore, salta il Como"
+  },
+  {
+   "t": "Bologna",
+   "n": "Happonen",
+   "s": "out",
+   "m": "Problema alla mano, salta il Como",
+   "r": "metà dicembre"
+  },
+  {
+   "t": "Bologna",
+   "n": "Gillier",
+   "s": "out",
+   "m": "Problema alla spalla",
+   "r": "febbraio 2027"
+  },
+  {
+   "t": "Bologna",
+   "n": "Skorupski",
+   "s": "ok",
+   "m": "Botta al ginocchio, non preoccupa"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Felici",
+   "s": "out",
+   "m": "Rottura del crociato",
+   "r": "stagione finita"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Liteta",
+   "s": "out",
+   "m": "Grave distorsione al ginocchio",
+   "r": "da definire"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Mina",
+   "s": "out",
+   "m": "Lesione al quadricipite, salta il Venezia",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Kofler",
+   "s": "dubbio",
+   "m": "Fastidio al ginocchio"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Mendy",
+   "s": "squal",
+   "m": "Squalificato 2 turni: salta Venezia e Torino"
+  },
+  {
+   "t": "Cagliari",
+   "n": "Deiola",
+   "s": "squal",
+   "m": "Squalificato 1 turno: salta il Venezia"
+  },
+  {
+   "t": "Como",
+   "n": "Kean",
+   "s": "out",
+   "m": "Problema osseo alla gamba",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Como",
+   "n": "Rodriguez",
+   "s": "out",
+   "m": "Infortunio muscolare, rientro previsto col Milan",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Como",
+   "n": "Kambwala",
+   "s": "out",
+   "m": "Pubalgia, salta il Bologna"
+  },
+  {
+   "t": "Como",
+   "n": "Milla",
+   "s": "out",
+   "m": "Problema muscolare, quasi certamente salta il Bologna",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "Parisi",
+   "s": "out",
+   "m": "Rottura del crociato",
+   "r": "inizio 2027"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "Pongracic",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Parma",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "Viery",
+   "s": "dubbio",
+   "m": "Problema alla coscia, ultime notizie lo danno in dubbio per il Parma",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "De Gea",
+   "s": "dubbio",
+   "m": "Indurimento al polpaccio, senza lesioni: previsto titolare"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "Valdepenas",
+   "s": "out",
+   "m": "Problema muscolare, salta il Parma"
+  },
+  {
+   "t": "Fiorentina",
+   "n": "Viti",
+   "s": "dubbio",
+   "m": "Segnalato tra gli indisponibili da una fonte"
+  },
+  {
+   "t": "Frosinone",
+   "n": "Birligea",
+   "s": "out",
+   "m": "Infortunio muscolare, salta l'Udinese"
+  },
+  {
+   "t": "Frosinone",
+   "n": "Kvernadze",
+   "s": "dubbio",
+   "m": "Risentimento al polpaccio, forte rischio di saltare l'Udinese"
+  },
+  {
+   "t": "Genoa",
+   "n": "Colombo",
+   "s": "out",
+   "m": "Crociato operato",
+   "r": "stagione finita"
+  },
+  {
+   "t": "Genoa",
+   "n": "Ostigard",
+   "s": "out",
+   "m": "Ancora in ripresa, salta l'Atalanta",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Genoa",
+   "n": "Baldanzi",
+   "s": "dubbio",
+   "m": "Piccolo fastidio al polpaccio, recuperabile"
+  },
+  {
+   "t": "Genoa",
+   "n": "Otoa",
+   "s": "dubbio",
+   "m": "Distorsione alla caviglia, possibile rientro"
+  },
+  {
+   "t": "Inter",
+   "n": "Calhanoglu",
+   "s": "out",
+   "m": "Problema ai flessori della coscia",
+   "r": "inizio gennaio 2027"
+  },
+  {
+   "t": "Inter",
+   "n": "Carlos Augusto",
+   "s": "out",
+   "m": "Problema al polpaccio, salta il Torino",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Inter",
+   "n": "Bastoni",
+   "s": "out",
+   "m": "Problema al quadricipite, salta il Torino",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Inter",
+   "n": "Bisseck",
+   "s": "ok",
+   "m": "Problema alla caviglia superato, recuperabile"
+  },
+  {
+   "t": "Inter",
+   "n": "Zielinski",
+   "s": "out",
+   "m": "Torna il dolore al piede sinistro, salta il Torino",
+   "r": "dalla prossima giornata"
+  },
+  {
+   "t": "Inter",
+   "n": "Martinez",
+   "i": "J",
+   "s": "dubbio",
+   "m": "Botta alla coscia, verso il recupero per il Torino"
+  },
+  {
+   "t": "Inter",
+   "n": "Thuram",
+   "s": "out",
+   "m": "Problema muscolare a Dortmund, salta il Torino",
+   "r": "forse 2027"
+  },
+  {
+   "t": "Inter",
+   "n": "Bonny",
+   "s": "out",
+   "m": "Infortunato, salta il Torino"
+  },
+  {
+   "t": "Juventus",
+   "n": "Kolo Muani",
+   "s": "squal",
+   "m": "Ultimo turno di squalifica: salta il Monza",
+   "r": "dal 19 dicembre"
+  },
+  {
+   "t": "Juventus",
+   "n": "Thuram",
+   "s": "out",
+   "m": "Problema alla cartilagine del ginocchio",
+   "r": "febbraio 2027"
+  },
+  {
+   "t": "Juventus",
+   "n": "Locatelli",
+   "s": "out",
+   "m": "Operato al menisco",
+   "r": "marzo-aprile 2027"
+  },
+  {
+   "t": "Juventus",
+   "n": "Grabara",
+   "s": "out",
+   "m": "Rottura del crociato",
+   "r": "stagione finita"
+  },
+  {
+   "t": "Juventus",
+   "n": "Cabal",
+   "s": "out",
+   "m": "Problema all'adduttore",
+   "r": "marzo 2027"
+  },
+  {
+   "t": "Juventus",
+   "n": "Yildiz",
+   "s": "out",
+   "m": "Operato al piede, non ancora pronto per il Monza",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Juventus",
+   "n": "Woltemade",
+   "s": "ok",
+   "m": "Fastidio al ginocchio, a riposo solo in coppa: recuperabile"
+  },
+  {
+   "t": "Juventus",
+   "n": "Pinsoglio",
+   "s": "dubbio",
+   "m": "Distorsione a un dito della mano, da valutare"
+  },
+  {
+   "t": "Lazio",
+   "n": "Dele-Bashiru",
+   "s": "squal",
+   "m": "Espulso, squalificato 1 turno: salta il derby"
+  },
+  {
+   "t": "Lazio",
+   "n": "Sutalo",
+   "s": "out",
+   "m": "Stiramento alla coscia, salta il derby"
+  },
+  {
+   "t": "Lazio",
+   "n": "Marusic",
+   "s": "out",
+   "m": "Ricaduta muscolare, salta il derby",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Lazio",
+   "n": "Tavares",
+   "s": "ok",
+   "m": "Recuperato, torna a disposizione per il derby"
+  },
+  {
+   "t": "Lazio",
+   "n": "Taylor",
+   "s": "ok",
+   "m": "Recuperato, torna a disposizione per il derby"
+  },
+  {
+   "t": "Lazio",
+   "n": "Furlanetto",
+   "s": "out",
+   "m": "Rottura del crociato",
+   "r": "2027"
+  },
+  {
+   "t": "Lecce",
+   "n": "Ilic",
+   "s": "out",
+   "m": "Lesione alla coscia operata",
+   "r": "2027"
+  },
+  {
+   "t": "Lecce",
+   "n": "Pierotti",
+   "s": "out",
+   "m": "Frattura alla caviglia operata",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Lecce",
+   "n": "Kaba",
+   "s": "out",
+   "m": "Lesione alla coscia",
+   "r": "2027"
+  },
+  {
+   "t": "Lecce",
+   "n": "Tiago Gabriel",
+   "s": "dubbio",
+   "m": "Problema quasi smaltito, c'è ottimismo per il Sassuolo"
+  },
+  {
+   "t": "Lecce",
+   "n": "Gandelman",
+   "s": "dubbio",
+   "m": "Problema alla schiena, notizie discordanti sul recupero"
+  },
+  {
+   "t": "Lecce",
+   "n": "Berisha",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Sassuolo",
+   "r": "seconda metà di gennaio"
+  },
+  {
+   "t": "Lecce",
+   "n": "Gaspar",
+   "s": "squal",
+   "m": "Squalificato: salta il Sassuolo"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Saelemaekers",
+   "s": "out",
+   "m": "Operato alla caviglia",
+   "r": "febbraio-marzo 2027"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Gabbia",
+   "s": "out",
+   "m": "Lesione alla coscia",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Chukwueze",
+   "s": "out",
+   "m": "Operato all'anca",
+   "r": "marzo-aprile 2027"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Loftus-Cheek",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Napoli"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Rabiot",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Napoli",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Gila",
+   "s": "dubbio",
+   "m": "Infiammazione al ginocchio, recuperabile"
+  },
+  {
+   "t": "AC Milan",
+   "n": "Terracciano",
+   "s": "out",
+   "m": "Problema alla spalla, salta il Napoli"
+  },
+  {
+   "t": "Monza",
+   "n": "Folorunsho",
+   "s": "dubbio",
+   "m": "Problema al polpaccio, forte dubbio"
+  },
+  {
+   "t": "Monza",
+   "n": "Maye",
+   "s": "dubbio",
+   "m": "Problema fisico"
+  },
+  {
+   "t": "Monza",
+   "n": "Akinsanmiro",
+   "s": "dubbio",
+   "m": "Problema fisico, in dubbio per la Juventus"
+  },
+  {
+   "t": "Monza",
+   "n": "Ngonge",
+   "s": "out",
+   "m": "Problema muscolare, salta la Juventus"
+  },
+  {
+   "t": "Monza",
+   "n": "Birindelli",
+   "s": "out",
+   "m": "Botta al piede, salta la Juventus"
+  },
+  {
+   "t": "Monza",
+   "n": "Varela",
+   "s": "ok",
+   "m": "Problema non grave, dovrebbe esserci con la Juventus"
+  },
+  {
+   "t": "Napoli",
+   "n": "De Bruyne",
+   "s": "ok",
+   "m": "Tornato in gruppo, allarme rientrato: occhio però al turnover"
+  },
+  {
+   "t": "Napoli",
+   "n": "Buongiorno",
+   "s": "out",
+   "m": "Operato al menisco",
+   "r": "inizio 2027"
+  },
+  {
+   "t": "Napoli",
+   "n": "Alisson Santos",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Milan",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Napoli",
+   "n": "Lobotka",
+   "s": "dubbio",
+   "m": "Problema alla caviglia, tornato in gruppo ma da valutare"
+  },
+  {
+   "t": "Napoli",
+   "n": "Meret",
+   "s": "out",
+   "m": "Frattura a una vertebra",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Napoli",
+   "n": "Vergara",
+   "s": "out",
+   "m": "Grave lesione alla coscia",
+   "r": "febbraio 2027"
+  },
+  {
+   "t": "Napoli",
+   "n": "Neres",
+   "s": "out",
+   "m": "Ricaduta muscolare, salta il Milan",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Parma",
+   "n": "Fabbian",
+   "s": "squal",
+   "m": "Squalificato 2 turni: salta Fiorentina e Sassuolo"
+  },
+  {
+   "t": "Parma",
+   "n": "Britschgi",
+   "s": "out",
+   "m": "Piccola distrazione alla coscia",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "Parma",
+   "n": "Mazzocchi",
+   "s": "out",
+   "m": "Problema al ginocchio",
+   "r": "fine dicembre"
+  },
+  {
+   "t": "AS Roma",
+   "n": "Pellegrini",
+   "s": "out",
+   "m": "Grave lesione alla coscia",
+   "r": "febbraio 2027"
+  },
+  {
+   "t": "AS Roma",
+   "n": "Rensch",
+   "s": "out",
+   "m": "Lesione all'adduttore",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "AS Roma",
+   "n": "Wesley",
+   "s": "out",
+   "m": "Lesione all'adduttore, salta il derby",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "AS Roma",
+   "n": "Mancini",
+   "s": "dubbio",
+   "m": "Distorsione alla caviglia, solo terapie: a rischio il derby"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Bowie",
+   "s": "squal",
+   "m": "Espulso, squalificato 1 turno: salta il Lecce"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Kone",
+   "s": "out",
+   "m": "Frattura di tibia e perone",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Boloca",
+   "s": "out",
+   "m": "Operato al ginocchio, salta il Lecce",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Leysen",
+   "s": "out",
+   "m": "Rottura del crociato",
+   "r": "rischio stagione finita"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Adzic",
+   "s": "out",
+   "m": "Operato al ginocchio",
+   "r": "stagione finita"
+  },
+  {
+   "t": "Sassuolo",
+   "n": "Turati",
+   "s": "out",
+   "m": "Infortunato in Coppa Italia, salta il Lecce"
+  },
+  {
+   "t": "Torino",
+   "n": "Israel",
+   "s": "out",
+   "m": "Problema alla spalla",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Torino",
+   "n": "Cacciamani",
+   "s": "dubbio",
+   "m": "Problema muscolare quasi smaltito, possibile rientro con l'Inter"
+  },
+  {
+   "t": "Torino",
+   "n": "Belghali",
+   "s": "out",
+   "m": "Problema alla spalla",
+   "r": "2027"
+  },
+  {
+   "t": "Torino",
+   "n": "Biraghi",
+   "s": "dubbio",
+   "m": "Affaticamento"
+  },
+  {
+   "t": "Torino",
+   "n": "Rodriguez",
+   "s": "out",
+   "m": "Problema ai flessori, salta l'Inter"
+  },
+  {
+   "t": "Udinese",
+   "n": "Gueye",
+   "s": "out",
+   "m": "Operato alla caviglia",
+   "r": "gennaio-febbraio 2027"
+  },
+  {
+   "t": "Udinese",
+   "n": "Bertola",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Frosinone",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Udinese",
+   "n": "Piotrowski",
+   "s": "out",
+   "m": "Problema al polpaccio, salta il Frosinone",
+   "r": "seconda metà di dicembre"
+  },
+  {
+   "t": "Udinese",
+   "n": "Ebosse",
+   "s": "out",
+   "m": "Botta alla caviglia, salta il Frosinone"
+  },
+  {
+   "t": "Udinese",
+   "n": "Davis",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Frosinone",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Udinese",
+   "n": "Zanoli",
+   "s": "out",
+   "m": "Lesione all'adduttore, salta il Frosinone",
+   "r": "gennaio 2027"
+  },
+  {
+   "t": "Venezia",
+   "n": "Correia",
+   "s": "dubbio",
+   "m": "Problema al flessore, notizie discordanti per il Cagliari"
+  },
+  {
+   "t": "Venezia",
+   "n": "Sverko",
+   "s": "dubbio",
+   "m": "Problema all'anca"
+  },
+  {
+   "t": "Venezia",
+   "n": "Franjic",
+   "s": "dubbio",
+   "m": "In recupero dopo l'operazione alla spalla"
+  }
+ ]
+}
