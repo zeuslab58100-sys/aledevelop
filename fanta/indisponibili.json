@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-11T07:55",
+ "aggiornato": "2026-12-11T15:52",
  "giornata": 15,
  "fonte": "Notizie sportive dell'11 dicembre 2026",
  "giocatori": [
@@ -113,7 +113,7 @@
    "t": "Cagliari",
    "n": "Kofler",
    "s": "dubbio",
-   "m": "Fastidio al ginocchio"
+   "m": "Fastidio al ginocchio, si spera di recuperarlo all'ultimo"
   },
   {
    "t": "Cagliari",
@@ -171,8 +171,8 @@
   {
    "t": "Fiorentina",
    "n": "Viery",
-   "s": "dubbio",
-   "m": "Problema alla coscia, ultime notizie lo danno in dubbio per il Parma",
+   "s": "out",
+   "m": "Lesione alla coscia, salta il Parma",
    "r": "seconda metà di dicembre"
   },
   {
@@ -203,7 +203,7 @@
    "t": "Frosinone",
    "n": "Kvernadze",
    "s": "dubbio",
-   "m": "Risentimento al polpaccio, forte rischio di saltare l'Udinese"
+   "m": "Problema al polpaccio in via di guarigione, punta a essere convocato"
   },
   {
    "t": "Genoa",
@@ -275,9 +275,8 @@
   {
    "t": "Inter",
    "n": "Thuram",
-   "s": "out",
-   "m": "Problema muscolare a Dortmund, salta il Torino",
-   "r": "forse 2027"
+   "s": "dubbio",
+   "m": "Esami senza lesioni ai flessori: probabile panchina col Torino"
   },
   {
    "t": "Inter",
@@ -324,7 +323,7 @@
    "t": "Juventus",
    "n": "Yildiz",
    "s": "out",
-   "m": "Operato al piede, non ancora pronto per il Monza",
+   "m": "Operato al piede, difficilmente convocato per il Monza",
    "r": "fine dicembre"
   },
   {
@@ -407,8 +406,8 @@
   {
    "t": "Lecce",
    "n": "Gandelman",
-   "s": "dubbio",
-   "m": "Problema alla schiena, notizie discordanti sul recupero"
+   "s": "out",
+   "m": "Problema alla schiena, salta il Sassuolo"
   },
   {
    "t": "Lecce",
@@ -502,8 +501,8 @@
   {
    "t": "Monza",
    "n": "Varela",
-   "s": "ok",
-   "m": "Problema non grave, dovrebbe esserci con la Juventus"
+   "s": "dubbio",
+   "m": "Problema muscolare in valutazione: se non recupera gioca Cutrone"
   },
   {
    "t": "Napoli",
@@ -521,9 +520,8 @@
   {
    "t": "Napoli",
    "n": "Alisson Santos",
-   "s": "out",
-   "m": "Lesione alla coscia, salta il Milan",
-   "r": "fine dicembre"
+   "s": "dubbio",
+   "m": "Quasi recuperato dalla lesione alla coscia, al massimo dalla panchina col Milan"
   },
   {
    "t": "Napoli",
@@ -596,8 +594,9 @@
   {
    "t": "AS Roma",
    "n": "Mancini",
-   "s": "dubbio",
-   "m": "Distorsione alla caviglia, solo terapie: a rischio il derby"
+   "s": "out",
+   "m": "Lesione ai legamenti della caviglia, salta il derby: lungo stop",
+   "r": "2027"
   },
   {
    "t": "Sassuolo",
@@ -715,8 +714,8 @@
   {
    "t": "Venezia",
    "n": "Correia",
-   "s": "dubbio",
-   "m": "Problema al flessore, notizie discordanti per il Cagliari"
+   "s": "out",
+   "m": "Problema al flessore, salta il Cagliari"
   },
   {
    "t": "Venezia",
