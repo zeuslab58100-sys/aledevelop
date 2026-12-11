@@ -58,13 +58,13 @@ async function main(){
 ⏳ RITARDATARI (i numeri che non escono da più estrazioni)
 ${KS.map(k=>riga(g.R,k)).join('\n')}
 
-🔥 FREQUENTI (usciti più spesso nelle ultime 100 estrazioni)
+🔥 FREQUENTI (estratti più spesso nelle ultime 100 estrazioni)
 ${KS.map(k=>riga(g.F,k)).join('\n')}
 
 Tutte le statistiche gratis 👇
 ${URL_SITO}
 
-Dopo l'estrazione delle 20:00 vediamo quanti di questi numeri sono usciti.
+Dopo l'estrazione delle 20:00 vediamo quanti di questi numeri sono estratti.
 
 ℹ️ Solo statistiche, non previsioni: ogni estrazione è indipendente. 18+`;
     document.getElementById('stato').textContent='Sistemi per: '+data;document.getElementById('stato').dataset.data=data;
@@ -81,7 +81,7 @@ Dopo l'estrazione delle 20:00 vediamo quanti di questi numeri sono usciti.
         rr(50,y,980,72,22,'#fff');t(k+' numeri',75,y+36,28,INK,700,'left');let X2=262;for(const n of nums){ball(X2,y+36,n,u.has(n)?GREEN:'#dfe2ee',u.has(n)?'#063':GREY,27);X2+=62}
         t(h+' su '+k,1008,y+36,28,h?'#138a43':'#8a90a8',800,'right');y+=80}
       y+=14}
-    t('Verde = numero uscito · Statistiche, non previsioni. 18+',W/2,y+14,27,'#d2d7eb',600);
+    t('Verde = numero estratto · Statistiche, non previsioni. 18+',W/2,y+14,27,'#d2d7eb',600);
     t('zeuslab58100-sys.github.io/aledevelop/superenalotto',W/2,y+56,30,GOLD,700);
     const best=Math.max(...['R','F'].flatMap(m=>KS.map(k=>res[m][k])));
     const riga=(key,k)=>{const nums=topK(v.g[key],k);const h=res[key][k];return `${k} numeri: ${nums.map(n=>u.has(n)?'✅'+n:n).join(' ')} → ${h} su ${k}`};
@@ -96,7 +96,7 @@ ${KS.map(k=>riga('R',k)).join('\n')}
 🔥 FREQUENTI
 ${KS.map(k=>riga('F',k)).join('\n')}
 
-${best>=2?'Il risultato migliore: '+best+' numeri usciti nello stesso gruppo.':best===1?'Stasera è uscito al massimo 1 numero per gruppo.':'Stasera nessuno dei numeri statistici è uscito.'}
+${best>=2?'Il risultato migliore: '+best+' numeri estratti nello stesso gruppo.':best===1?'Stasera è stato estratto al massimo 1 numero per gruppo.':'Stasera nessuno dei numeri statistici è stato estratto.'}
 
 Tutte le statistiche gratis 👇
 ${URL_SITO}
