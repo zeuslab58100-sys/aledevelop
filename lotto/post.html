@@ -82,7 +82,7 @@ Solo tradizione popolare, non previsioni. 18+`;
 Per ogni ruota i 5 numeri che mancano da più estrazioni.
 Esempio Napoli: ${na.join(' ')}
 
-Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono usciti, ruota per ruota.
+Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono estratti, ruota per ruota.
 Tutte le statistiche e la Smorfia dei sogni, gratis: ${URL_SITO}
 
 Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità di uscire. 18+`;
@@ -91,26 +91,26 @@ Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità d
  } else {
   const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
   t("Com'è andata",540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
-  t('I 5 ritardatari di stamattina: verde = uscito',540,232,26,'#ffd600',700);
+  t('I 5 ritardatari di stamattina: verde = estratto',540,232,26,'#ffd600',700);
   const vinte=[0,0,0,0,0];
   R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
    const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);
    nums.forEach((n,j)=>ball(300+j*66,cy,n,es.has(n)?'#3ddc84':'#55665d',es.has(n)?'#062':'#dde',26));
    let k=nums.filter(n=>es.has(n)).length;for(let j=0;j<k;j++)vinte[j]++;
    const h=nums.filter(n=>es.has(n)).length;
-   t(k?('✅ '+k+(k>1?' usciti':' uscito')):'—',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
-   t(h+' su 5 usciti',1020,cy,22,'#cfe',600,'right');
+   t(k?('✅ '+k+(k>1?' estratti':' estratto')):'—',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
+   t(h+' su 5 estratti',1020,cy,22,'#cfe',600,'right');
   });
-  t(`Ritardatari usciti: almeno 1 su ${ru(vinte[0])} · almeno 2 su ${ru(vinte[1])} · almeno 3 su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
+  t(`Ritardatari estratti: almeno 1 su ${ru(vinte[0])} · almeno 2 su ${ru(vinte[1])} · almeno 3 su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
   footer(1240);
   const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
    return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
   document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
 
-I numeri usciti e quanti dei 5 ritardatari di stamattina sono usciti, ruota per ruota:
+I numeri estratti e quanti dei 5 ritardatari di stamattina sono estratti, ruota per ruota:
 ${righe}
 
-Almeno 1 ritardatario uscito su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
+Almeno 1 ritardatario estratto su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
 Lo diciamo sempre: sono statistiche, non previsioni. Tutto lo storico su ${URL_SITO}
 18+`;
   document.getElementById('stato').textContent='Risultati di: '+data;
