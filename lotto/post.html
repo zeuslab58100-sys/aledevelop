@@ -82,7 +82,7 @@ Solo tradizione popolare, non previsioni. 18+`;
 Per ogni ruota i 5 numeri che mancano da più estrazioni.
 Esempio Napoli: ${na.join(' ')}
 
-Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono estratti, ruota per ruota.
+Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono stati estratti, ruota per ruota.
 Tutte le statistiche e la Smorfia dei sogni, gratis: ${URL_SITO}
 
 Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità di uscire. 18+`;
@@ -107,7 +107,7 @@ Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità d
    return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
   document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
 
-I numeri estratti e quanti dei 5 ritardatari di stamattina sono estratti, ruota per ruota:
+I numeri estratti e quanti dei 5 ritardatari di stamattina sono stati estratti, ruota per ruota:
 ${righe}
 
 Almeno 1 ritardatario estratto su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
