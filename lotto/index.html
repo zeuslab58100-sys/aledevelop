@@ -80,7 +80,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <div class="hero">
     <div class="k">🎱 Prossima estrazione</div>
     <div class="dt" id="hDate">—</div>
-    <div class="when">alle 20:00 · si gioca fino alle 19:00 circa</div>
+    <div class="when">alle 20:00</div>
     <div class="cd" id="cd"></div>
     <button class="bigbtn" data-go="estr">🎱 Vai all'ultima estrazione</button>
   </div>
@@ -91,7 +91,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
     <div class="drow"><span class="w">Napoli</span><span class="balls" id="hNapoli"></span></div>
     <div class="drow"><span class="w">Roma</span><span class="balls" id="hRoma"></span></div>
     <div class="drow"><span class="w">Milano</span><span class="balls" id="hMilano"></span></div>
-    <div class="qbtns"><button data-go="rit">⏳ Ritardi</button><button data-go="ambi">🔮 Giocate</button><button data-go="sogni">🌙 Sogni</button></div>
+    <div class="qbtns"><button data-go="rit">⏳ Ritardi</button><button data-go="ambi">🔮 Analisi</button><button data-go="sogni">🌙 Sogni</button></div>
   </div>
   <div class="card">
     <a class="selink" href="../superenalotto/" data-follow="superenalotto"><img src="../superenalotto.png" alt=""><div><b>Prova anche SuperEnalotto Statistiche</b><div class="muted">Jackpot, ritardatari, sistemi e sistemi ridotti. Gratis.</div></div></a>
@@ -116,7 +116,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 <!-- RITARDATARI -->
 <section class="sec" id="s-rit">
   <div class="card" id="giocCard">
-    <h2>🎯 Le giocate dei ritardatari</h2>
+    <h2>🎯 I numeri dei ritardatari</h2>
     <div class="chips wrap" id="giocChips"></div>
     <div class="muted" style="margin-bottom:6px">I numeri più in ritardo sulla ruota, raggruppati per estratto, ambo, terno, quaterna e cinquina, con la probabilità vera di uscita.</div>
     <div id="giocOut"></div>
@@ -143,19 +143,19 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
 <!-- AMBI E TERNI -->
 <section class="sec" id="s-ambi">
   <div class="card">
-    <h2>🔮 Le giocate di oggi</h2>
+    <h2>🔮 I numeri di oggi</h2>
     <div class="muted" id="gioProx"></div>
     <div class="chips wrap" id="gioChips" style="margin-top:8px"></div>
     <div id="gioOut"></div>
   </div>
   <div class="card">
     <h2>✅ Com'è andata</h2>
-    <div class="muted">Le stesse giocate, controllate da sole dopo ogni estrazione.</div>
+    <div class="muted">Gli stessi numeri, controllati da soli dopo ogni estrazione.</div>
     <div id="verOut"></div>
   </div>
   <div class="card">
     <h2>📈 Il punteggio dal 2001</h2>
-    <div class="muted">Se queste giocate si fossero fatte a ogni estrazione, su tutte le ruote, dal 2001 a oggi.</div>
+    <div class="muted">Se questi numeri si fossero seguiti a ogni estrazione, su tutte le ruote, dal 2001 a oggi.</div>
     <div id="puntiOut"></div>
   </div>
   <div class="card">
@@ -208,7 +208,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <div class="muted" id="ppMsg"></div>
 </div>
 
-<div class="note">ℹ️ Ogni estrazione è indipendente: le statistiche descrivono il passato e <b>non prevedono</b> i numeri futuri. La Smorfia è una tradizione popolare, solo per divertimento.<br>Il gioco è vietato ai minori e può causare dipendenza patologica. Gioca responsabilmente.</div>
+<div class="note">ℹ️ Ogni estrazione è indipendente: le statistiche descrivono il passato e <b>non prevedono</b> i numeri futuri. La Smorfia è una tradizione popolare, solo per divertimento.<br>Solo statistiche, non previsioni. Vietato ai minori di 18 anni.</div>
 <footer>Dati: archivio ufficiale delle estrazioni del Lotto (Brightstar Lottery). Lotto Statistiche non è collegato al Lotto né ad ADM.<br>© AleDevelop</footer>
 </main>
 
@@ -217,7 +217,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <button data-s="estr"><b>🎱</b>Estrazione</button>
   <button data-s="rit"><b>⏳</b>Ritardi</button>
   <button data-s="freq"><b>📊</b>Frequenze</button>
-  <button data-s="ambi"><b>🔮</b>Giocate</button>
+  <button data-s="ambi"><b>🔮</b>Analisi</button>
   <button data-s="num"><b>🔢</b>Numero</button>
   <button data-s="sogni"><b>🌙</b>Sogni</button>
 </nav>
@@ -261,8 +261,8 @@ function renderGioc(){chips($('giocChips'),ruoteChips(),st.gioc,k=>{st.gioc=k;re
   $('giocOut').innerHTML=SORTE.map((nome,k)=>{const p=1/PROB[k];const p10=1-Math.pow(1-p,10),p50=1-Math.pow(1-p,50);const att=h.prove*p;
     return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${nome}</b><span class="balls">${top.slice(0,k+1).map(n=>ball(n,1)).join('')}</span></div>
     <div style="margin-top:4px">Probabilità: <b>1 su ${num(PROB[k])}</b> a estrazione · ${pct(p10)} in 10 estrazioni · ${pct(p50)} in 50</div>
-    <div class="muted">Dal 2001, giocando ogni volta ${k?'i '+(k+1)+' numeri più':'il numero più'} in ritardo: uscit${k?'o':'o'} <b>${h.vinte[k]} volte</b> su ${num(h.prove)} estrazioni (per puro caso ci si aspettava circa ${att>=1?Math.round(att).toLocaleString('it-IT'):att.toFixed(1).replace('.',',')}).</div></div>`}).join('')+
-  `<div class="note" style="margin-top:10px">Le probabilità sono uguali per qualsiasi gruppo di numeri, in ritardo o no. Come vedi dalla storia, giocare i ritardatari dà gli stessi risultati del caso.</div>`;}
+    <div class="muted">Dal 2001, seguendo ogni volta ${k?'i '+(k+1)+' numeri più':'il numero più'} in ritardo: uscit${k?'o':'o'} <b>${h.vinte[k]} volte</b> su ${num(h.prove)} estrazioni (per puro caso ci si aspettava circa ${att>=1?Math.round(att).toLocaleString('it-IT'):att.toFixed(1).replace('.',',')}).</div></div>`}).join('')+
+  `<div class="note" style="margin-top:10px">Le probabilità sono uguali per qualsiasi gruppo di numeri, in ritardo o no. Come vedi dalla storia, seguire i ritardatari dà gli stessi risultati del caso.</div>`;}
 
 function renderRit(){chips($('ritChips'),ruoteChips([['TT','Tutte']]),st.rit,k=>{st.rit=k;renderRit()});
   const s=st.rit==='TT'?D.tutte:D.stat[st.rit];
@@ -288,12 +288,12 @@ function renderGiocate(){const G=D.giocate;const r=st.gr;
   $('gioProx').innerHTML='Per la prossima estrazione: <b>'+fmtData(G.prossima.data)+'</b>';
   const g=G.prossima.g[r];
   $('gioOut').innerHTML=Object.keys(MET).map(m=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${MET[m][0]} ${MET[m][1]}</b><div class="muted">${MET[m][2]} su ${D.nomi[r]}</div>${[1,2,3,4,5].map(k=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><span style="min-width:84px">${VINC[k]}</span><span class="balls" style="justify-content:flex-end">${g[m].slice(0,k).map(n=>ball(n,1)).join('')}</span></div>`).join('')}</div>`).join('')+
-  `<div class="muted" style="margin-top:8px">Giocando 5 numeri su una ruota: almeno l'ambo 1 volta su ${Math.round(1/(PK(2)+PK(3)+PK(4)+PK(5)))}, almeno il terno 1 su ${num(Math.round(1/(PK(3)+PK(4)+PK(5))))}. Sono statistiche, non previsioni: nessuno può sapere i numeri in anticipo.</div>`;
+  `<div class="muted" style="margin-top:8px">Con 5 numeri su una ruota: almeno l'ambo 1 volta su ${Math.round(1/(PK(2)+PK(3)+PK(4)+PK(5)))}, almeno il terno 1 su ${num(Math.round(1/(PK(3)+PK(4)+PK(5))))}. Sono statistiche, non previsioni: nessuno può sapere i numeri in anticipo.</div>`;
   const ver=G.verifiche.filter(v=>v.r[r]);
   $('verOut').innerHTML=ver.map((v,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${fmtData(v.data)}</b><span class="balls">${D.ultime.find(u=>u.data===v.data)?.r[r]?.map(n=>ball(n,1)).join('')||''}</span></div>`+
     Object.keys(MET).map(m=>{const [nums,h]=v.r[r][m];const uscita=new Set(D.ultime.find(u=>u.data===v.data)?.r[r]||[]);return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap"><span>${MET[m][0]} ${MET[m][1]}</span><span>${nums.map(n=>`<span class="ball sm" style="${uscita.has(n)?'':'opacity:.35'}">${n}</span>`).join(' ')} ${h>=2?'✅ <b>'+VINC[h]+'</b>':h==1?'· estratto':'❌'}</span></div>`}).join('')+`</div>`).slice(0,6).join('')||'<div class="muted">Nessuna estrazione ancora.</div>';
   const P=G.punti,N=G.prove;const att=k=>{let p=0;for(let j=k;j<=5;j++)p+=PK(j);return N*p};const cnt=(m,k)=>P[m].slice(k).reduce((a,b)=>a+b,0);
-  $('puntiOut').innerHTML=`<div style="overflow-x:auto"><table class="tight"><thead><tr><th>Vincita</th>${Object.keys(MET).map(m=>`<th class="r" title="${MET[m][1]}">${MET[m][0]}</th>`).join('')}<th class="r">Atteso</th></tr></thead><tbody>${[1,2,3,4,5].map(k=>`<tr><td>${VINC[k]}</td>${Object.keys(MET).map(m=>`<td class="r"><b>${num(cnt(m,k))}</b></td>`).join('')}<td class="r">${num(Math.round(att(k)))}</td></tr>`).join('')}</tbody></table></div><div class="muted" style="margin-top:6px">🐢 Ritardatari · 🔥 Frequenti · Atteso = quante volte capita per puro caso, giocando numeri qualsiasi. Su ${num(N)} giocate per tipo; si conta "almeno" quella vincita. Come vedi, ritardatari e frequenti vanno come il caso.</div>`;}
+  $('puntiOut').innerHTML=`<div style="overflow-x:auto"><table class="tight"><thead><tr><th>Sorte</th>${Object.keys(MET).map(m=>`<th class="r" title="${MET[m][1]}">${MET[m][0]}</th>`).join('')}<th class="r">Atteso</th></tr></thead><tbody>${[1,2,3,4,5].map(k=>`<tr><td>${VINC[k]}</td>${Object.keys(MET).map(m=>`<td class="r"><b>${num(cnt(m,k))}</b></td>`).join('')}<td class="r">${num(Math.round(att(k)))}</td></tr>`).join('')}</tbody></table></div><div class="muted" style="margin-top:6px">🐢 Ritardatari · 🔥 Frequenti · Atteso = quante volte capita per puro caso, con numeri qualsiasi. Su ${num(N)} prove per tipo; si conta "almeno" quella sorte. Come vedi, ritardatari e frequenti vanno come il caso.</div>`;}
 
 function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});
   chips($('sorteChips'),[['A','Ambi'],['T','Terni'],['Q','Quaterne'],['C','Cinquine']],st.sorte,k=>{st.sorte=k;renderAmbi()});
