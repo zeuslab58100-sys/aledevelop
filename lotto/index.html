@@ -65,6 +65,10 @@ table.tight{font-size:14px}table.tight td,table.tight th{padding:7px 3px}
 .selink img{width:52px;height:52px;border-radius:12px}
 nav button{font-size:11px}
 footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
+.amz{border:1px dashed rgba(200,150,40,.7);background:rgba(255,200,60,.08)}
+.amz .lbl{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.amz a.ab{display:block;text-align:center;background:#ffb400;color:#1d2421;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;margin-top:10px}
+.amz .disc{font-size:11px;color:var(--grey);margin-top:8px;text-align:center}
 </style>
 <style id="paypal-zfix">#paypal{position:relative;z-index:0;isolation:isolate}</style>
 </head>
@@ -92,6 +96,13 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
     <div class="drow"><span class="w">Roma</span><span class="balls" id="hRoma"></span></div>
     <div class="drow"><span class="w">Milano</span><span class="balls" id="hMilano"></span></div>
     <div class="qbtns"><button data-go="rit">⏳ Ritardi</button><button data-go="ambi">🔮 Analisi</button><button data-go="sogni">🌙 Sogni</button></div>
+  </div>
+  <div class="card amz" id="adOfferta">
+    <div class="lbl">Pubblicità</div>
+    <b>🎁 Idea regalo del giorno</b>
+    <div class="muted" id="adOffTxt">Ogni giorno un'occasione nuova scelta per te.</div>
+    <a class="ab" id="adOffLink" href="https://zeuslab58100-sys.github.io/aledevelop/shopping/" target="_blank" rel="sponsored noopener" data-follow="amazon-offerta">Guarda le offerte di oggi</a>
+    <div class="disc">In qualità di Affiliato Amazon ricevo un guadagno dagli acquisti idonei.</div>
   </div>
   <div class="card">
     <a class="selink" href="../superenalotto/" data-follow="superenalotto"><img src="../superenalotto.png" alt=""><div><b>Prova anche SuperEnalotto Statistiche</b><div class="muted">Jackpot, ritardatari, sistemi e sistemi ridotti. Gratis.</div></div></a>
@@ -185,6 +196,13 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
     <div style="margin-top:10px"><button class="btn" id="sognoBtn">Trova i numeri</button></div>
     <div id="sognoOut" style="margin-top:12px"></div>
   </div>
+  <div class="card amz">
+    <div class="lbl">Pubblicità</div>
+    <b>📖 Libri sulla Smorfia e sui sogni</b>
+    <div class="muted">Vuoi saperne di più? I libri sulla Smorfia napoletana e sul significato dei sogni.</div>
+    <a class="ab" href="https://www.amazon.it/s?k=smorfia+napoletana+libro+sogni&tag=shopping-ai-21" target="_blank" rel="sponsored noopener" data-follow="amazon-sogni">Vedi i libri su Amazon</a>
+    <div class="disc">In qualità di Affiliato Amazon ricevo un guadagno dagli acquisti idonei.</div>
+  </div>
   <div class="card">
     <h2>Tutta la Smorfia (1–90)</h2>
     <div id="smorfiaList"></div>
@@ -196,6 +214,15 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <h2>📣 Seguici</h2>
   <div class="muted" style="margin-bottom:12px">Statistiche e numeri di ogni estrazione</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a href="https://www.facebook.com/profile.php?id=61597004074125" target="_blank" rel="noopener" data-follow="facebook" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid rgba(140,150,160,.4);color:inherit;text-decoration:none;font-weight:600;font-size:14px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.4 19v-6.2h2.1l.3-2.4h-2.4V8.9c0-.7.2-1.2 1.2-1.2h1.3V5.6c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.7v2.4h2.1V19z" fill="#fff"/></svg>Segui la pagina Facebook</a></div>
+</div>
+
+<!-- PUBBLICITA 2 -->
+<div class="card amz">
+  <div class="lbl">Pubblicità</div>
+  <b>📕 La Smorfia napoletana sempre con te</b>
+  <div class="muted">Un libro con tutti i 90 numeri e i loro significati, da tenere in casa o da regalare.</div>
+  <a class="ab" href="https://www.amazon.it/s?k=libro+smorfia+napoletana&tag=shopping-ai-21" target="_blank" rel="sponsored noopener" data-follow="amazon-smorfia">Vedi su Amazon</a>
+  <div class="disc">In qualità di Affiliato Amazon ricevo un guadagno dagli acquisti idonei.</div>
 </div>
 
 <!-- CAFFE -->
@@ -368,5 +395,6 @@ init();
 </script>
 <script data-goatcounter="https://aledevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>document.addEventListener('click', e => { const f = e.target.closest('[data-follow]'); if (f) try{ window.goatcounter.count({path:'lotto-follow-' + f.dataset.follow, title:'Lotto: segui ' + f.dataset.follow, event:true}); }catch(_){} });</script>
+<script>(async()=>{try{const r=await fetch('../shopping/offerte.json?x='+Date.now(),{cache:'no-store'});const j=await r.json();const o=(j.offerte||[])[0];if(!o||!/^[A-Z0-9]{10}$/.test(o.a))return;const t=document.getElementById('adOffTxt'),l=document.getElementById('adOffLink');t.textContent=(o.n||'')+(o.d?' — '+o.d:'');l.href='https://www.amazon.it/dp/'+o.a+'?tag=shopping-ai-21';l.textContent='Vedi l\'offerta su Amazon'}catch(_){}})();</script>
 </body>
 </html>
