@@ -107,7 +107,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
     <div class="disc">In qualità di Affiliato Amazon ricevo un guadagno dagli acquisti idonei.</div>
   </div>
   <div class="card">
-    <a class="selink" href="../superenalotto/" data-follow="superenalotto"><img src="../superenalotto.png" alt=""><div><b>Prova anche SuperEnalotto Statistiche</b><div class="muted">Jackpot, ritardatari, sistemi e sistemi ridotti. Gratis.</div></div></a>
+    <a class="selink" href="../superenalotto/" data-follow="superenalotto"><img src="../superenalotto.png" alt=""><div><b>Prova anche SuperEnalotto Statistiche</b><div class="muted">Ritardatari, frequenze e statistiche del SuperEnalotto. Gratis.</div></div></a>
   </div>
 </section>
 
@@ -131,7 +131,7 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
   <div class="card" id="giocCard">
     <h2>🎯 I numeri dei ritardatari</h2>
     <div class="chips wrap" id="giocChips"></div>
-    <div class="muted" style="margin-bottom:6px">I numeri più in ritardo sulla ruota, raggruppati per estratto, ambo, terno, quaterna e cinquina, con la probabilità vera di uscita.</div>
+    <div class="muted" style="margin-bottom:6px">I numeri più in ritardo sulla ruota, raggruppati per estratto, ambo, terno, quaterna e cinquina, con la probabilità vera di estrazione.</div>
     <div id="giocOut"></div>
   </div>
   <div class="card">
@@ -148,8 +148,8 @@ footer{font-size:13px;color:var(--grey);text-align:center;margin-top:18px}
     <h2>Numeri più e meno frequenti</h2>
     <div class="chips wrap" id="freqChips"></div>
     <div class="chips" id="freqWin"></div>
-    <h2 style="font-size:16px">🔥 Usciti più spesso</h2><div id="freqTop"></div>
-    <h2 style="font-size:16px;margin-top:14px">❄️ Usciti meno spesso</h2><div id="freqLow"></div>
+    <h2 style="font-size:16px">🔥 Estratti più spesso</h2><div id="freqTop"></div>
+    <h2 style="font-size:16px;margin-top:14px">❄️ Estratti meno spesso</h2><div id="freqLow"></div>
   </div>
 </section>
 
@@ -290,7 +290,7 @@ function renderGioc(){chips($('giocChips'),ruoteChips(),st.gioc,k=>{st.gioc=k;re
   $('giocOut').innerHTML=SORTE.map((nome,k)=>{const p=1/PROB[k];const p10=1-Math.pow(1-p,10),p50=1-Math.pow(1-p,50);const att=h.prove*p;
     return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${nome}</b><span class="balls">${top.slice(0,k+1).map(n=>ball(n,1)).join('')}</span></div>
     <div style="margin-top:4px">Probabilità: <b>1 su ${num(PROB[k])}</b> a estrazione · ${pct(p10)} in 10 estrazioni · ${pct(p50)} in 50</div>
-    <div class="muted">Dal 2001, seguendo ogni volta ${k?'i '+(k+1)+' numeri più':'il numero più'} in ritardo: uscit${k?'o':'o'} <b>${h.vinte[k]} volte</b> su ${num(h.prove)} estrazioni (per puro caso ci si aspettava circa ${att>=1?Math.round(att).toLocaleString('it-IT'):att.toFixed(1).replace('.',',')}).</div></div>`}).join('')+
+    <div class="muted">Dal 2001, seguendo ogni volta ${k?'i '+(k+1)+' numeri più':'il numero più'} in ritardo: estratt${k?'o':'o'} <b>${h.vinte[k]} volte</b> su ${num(h.prove)} estrazioni (per puro caso ci si aspettava circa ${att>=1?Math.round(att).toLocaleString('it-IT'):att.toFixed(1).replace('.',',')}).</div></div>`}).join('')+
   `<div class="note" style="margin-top:10px">Le probabilità sono uguali per qualsiasi gruppo di numeri, in ritardo o no. Come vedi dalla storia, seguire i ritardatari dà gli stessi risultati del caso.</div>`;}
 
 function renderRit(){chips($('ritChips'),ruoteChips([['TT','Tutte']]),st.rit,k=>{st.rit=k;renderRit()});
@@ -308,7 +308,7 @@ const fd=x=>x.slice(8)+'/'+x.slice(5,7)+'/'+x.slice(0,4);
 const head=(t,sub)=>`<h2 style="font-size:16px;margin-top:16px">${t} ${sub?`<span class="muted">${sub}</span>`:''}</h2>`;
 const prob=k=>`<div class="muted">Probabilità a estrazione su una ruota: <b>1 su ${num(PROB[k])}</b></div>`;
 
-const MET={R:['🐢','Ritardatari','i 5 numeri più in ritardo'],F:['🔥','Frequenti','i 5 numeri usciti più spesso nelle ultime 100']};
+const MET={R:['🐢','Ritardatari','i 5 numeri più in ritardo'],F:['🔥','Frequenti','i 5 numeri estratti più spesso nelle ultime 100']};
 const VINC=['nessun numero','Estratto','Ambo','Terno','Quaterna','Cinquina'];
 const C=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r};
 const PK=k=>C(5,k)*C(85,5-k)/C(90,5);
@@ -327,22 +327,22 @@ function renderGiocate(){const G=D.giocate;const r=st.gr;
 function renderAmbi(){chips($('ambiChips'),ruoteChips(),st.ambi,k=>{st.ambi=k;renderAmbi()});
   chips($('sorteChips'),[['A','Ambi'],['T','Terni'],['Q','Quaterne'],['C','Cinquine']],st.sorte,k=>{st.sorte=k;renderAmbi()});
   const s=D.stat[st.ambi];const nome=D.nomi[st.ambi];let h='';
-  if(st.sorte==='A'){h=prob(1)+head('Ambi usciti più spesso','(ultime 1000 estrazioni)')+`<table><thead><tr><th>Ambo</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.ambiFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td><td class="r">${a[3]}</td></tr>`).join('')}</tbody></table>`
+  if(st.sorte==='A'){h=prob(1)+head('Ambi estratti più spesso','(ultime 1000 estrazioni)')+`<table><thead><tr><th>Ambo</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.ambiFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td><td class="r">${a[3]}</td></tr>`).join('')}</tbody></table>`
     +head('Ambi più in ritardo','(dal 2001)')+`<table><thead><tr><th>Ambo</th><th class="r">Ritardo</th></tr></thead><tbody>${s.ambiRit.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)}</td><td class="r"><b>${a[2]}</b></td></tr>`).join('')}</tbody></table>`;}
-  if(st.sorte==='T'){h=prob(2)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono usciti <b>${num(s.terniDiversi)}</b> terni diversi sui 117.480 possibili; solo <b>${num(s.terniRipetuti)}</b> sono usciti più di una volta.</div>`
-    +head('Terni usciti più spesso','(dal 2001)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.terniTop.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td><td class="r">${a[4]}</td></tr>`).join('')}</tbody></table>`
-    +head('Terni usciti più spesso','(ultime 1000)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th></tr></thead><tbody>${s.terniFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td></tr>`).join('')}</tbody></table>`;}
-  if(st.sorte==='Q'){h=prob(3)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono uscite ${num(s.quaterneDiverse)} quaterne diverse sulle 2.555.190 possibili. Solo <b>${s.quaterneRipTot}</b> sono uscite due volte, nessuna tre volte.</div>`
-    +head('Quaterne uscite due volte','(le più recenti)')+`<table><thead><tr><th>Quaterna</th><th class="r">Date</th></tr></thead><tbody>${s.quaterneRip.map(a=>`<tr><td><span class="balls">${a.slice(0,4).map(n=>ball(n,1)).join('')}</span></td><td class="r" style="font-size:13px;white-space:nowrap">${a[5].map(fd).join('<br>')}</td></tr>`).join('')}</tbody></table>`;}
-  if(st.sorte==='C'){const u=D.ultime[0].r[st.ambi];h=prob(4)+`<div class="note" style="margin-top:10px">Ogni estrazione su una ruota è una cinquina. Su ${nome}, in ${num(s.n)} estrazioni dal 2001, <b>${s.cinquineRip?s.cinquineRip+' cinquine si sono ripetute':'nessuna cinquina è mai uscita due volte'}</b>.</div>`
-    +head('Ultima cinquina uscita','')+(u?`<div class="balls">${u.map(n=>ball(n)).join('')}</div>`:'')
+  if(st.sorte==='T'){h=prob(2)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono stati estratti <b>${num(s.terniDiversi)}</b> terni diversi sui 117.480 possibili; solo <b>${num(s.terniRipetuti)}</b> sono stati estratti più di una volta.</div>`
+    +head('Terni estratti più spesso','(dal 2001)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th><th class="r">Ritardo</th></tr></thead><tbody>${s.terniTop.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td><td class="r">${a[4]}</td></tr>`).join('')}</tbody></table>`
+    +head('Terni estratti più spesso','(ultime 1000)')+`<table><thead><tr><th>Terno</th><th class="r">Volte</th></tr></thead><tbody>${s.terniFreq.map(a=>`<tr><td>${ball(a[0],1)} ${ball(a[1],1)} ${ball(a[2],1)}</td><td class="r"><b>${a[3]}</b></td></tr>`).join('')}</tbody></table>`;}
+  if(st.sorte==='Q'){h=prob(3)+`<div class="note" style="margin-top:10px">Su ${nome}, dal 2001, sono state estratte ${num(s.quaterneDiverse)} quaterne diverse sulle 2.555.190 possibili. Solo <b>${s.quaterneRipTot}</b> sono state estratte due volte, nessuna tre volte.</div>`
+    +head('Quaterne estratte due volte','(le più recenti)')+`<table><thead><tr><th>Quaterna</th><th class="r">Date</th></tr></thead><tbody>${s.quaterneRip.map(a=>`<tr><td><span class="balls">${a.slice(0,4).map(n=>ball(n,1)).join('')}</span></td><td class="r" style="font-size:13px;white-space:nowrap">${a[5].map(fd).join('<br>')}</td></tr>`).join('')}</tbody></table>`;}
+  if(st.sorte==='C'){const u=D.ultime[0].r[st.ambi];h=prob(4)+`<div class="note" style="margin-top:10px">Ogni estrazione su una ruota è una cinquina. Su ${nome}, in ${num(s.n)} estrazioni dal 2001, <b>${s.cinquineRip?s.cinquineRip+' cinquine si sono ripetute':'nessuna cinquina è mai stata estratta due volte'}</b>.</div>`
+    +head('Ultima cinquina estratta','')+(u?`<div class="balls">${u.map(n=>ball(n)).join('')}</div>`:'')
     +head('Cinquina dei ritardatari','(i 5 numeri più in ritardo)')+`<div class="balls">${[...Array(90).keys()].sort((a,b)=>s.rit[b]-s.rit[a]||a-b).slice(0,5).map(i=>ball(i+1)).join('')}</div><div class="muted" style="margin-top:6px">Stessa probabilità di qualsiasi altra cinquina: 1 su 43.949.268.</div>`;}
   $('sorteOut').innerHTML=h;}
 
 function renderNum(){const n=parseInt($('numIn').value,10);if(!(n>=1&&n<=90)){$('numOut').innerHTML='';return}const i=n-1;const sm=window.SMORFIA[n];
   $('numOut').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span class="ball" style="width:56px;height:56px;font-size:24px">${n}</span><div><b>${sm[0]}</b><div class="muted">Smorfia napoletana</div></div></div>
   <div class="grid2" style="margin-bottom:10px"><div class="stat"><div class="k">Ritardo su tutte le ruote</div><div class="v">${D.tutte.rit[i]}</div></div><div class="stat"><div class="k">Record su tutte</div><div class="v">${D.tutte.maxRit[i]}</div></div></div>
-  <table><thead><tr><th>Ruota</th><th class="r">Ritardo</th><th class="r">Record</th><th class="r">Uscite (100)</th></tr></thead><tbody>${D.ruote.map(r=>{const s=D.stat[r];return `<tr><td>${D.nomi[r]}</td><td class="r"><b>${s.rit[i]}</b></td><td class="r">${s.maxRit[i]}</td><td class="r">${s.f100[i]}</td></tr>`}).join('')}</tbody></table>`;}
+  <table><thead><tr><th>Ruota</th><th class="r">Ritardo</th><th class="r">Record</th><th class="r">Estratto (ultime 100)</th></tr></thead><tbody>${D.ruote.map(r=>{const s=D.stat[r];return `<tr><td>${D.nomi[r]}</td><td class="r"><b>${s.rit[i]}</b></td><td class="r">${s.maxRit[i]}</td><td class="r">${s.f100[i]}</td></tr>`}).join('')}</tbody></table>`;}
 
 // ---- Smorfia ----
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
