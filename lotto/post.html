@@ -77,15 +77,10 @@ Solo tradizione popolare, non previsioni. 18+`;
   });
   footer(1200);
   const na=G.prossima.g.NA.R;
-  document.getElementById('testo').value=`📊 I ritardatari di oggi – ${fmt(data)}
-
-Per ogni ruota i 5 numeri che mancano da più estrazioni.
-Esempio Napoli: ${na.join(' ')}
-
-Stasera, dopo l'estrazione, vediamo quanti di questi numeri sono stati estratti, ruota per ruota.
-Tutte le statistiche e la Smorfia dei sogni, gratis: ${URL_SITO}
-
-Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità di uscire. 18+`;
+  document.getElementById('testo').value=`📊 I ritardatari di oggi – ${fmt(data).replace(/ \d{4}$/,'')}
+Per ogni ruota, i 5 numeri assenti da più estrazioni. Li trovi tutti nell'immagine 👆
+Statistiche complete, gratis: ${URL_SITO}
+Solo statistiche, non previsioni. 18+`;
   document.getElementById('stato').textContent='Giocate per: '+data;
   document.getElementById('stato').dataset.data=data;
  } else {
