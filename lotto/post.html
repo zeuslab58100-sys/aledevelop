@@ -90,7 +90,7 @@ Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità d
   document.getElementById('stato').dataset.data=data;
  } else {
   const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
-  t("Com'è andata",540,118,64,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
+  t("Le estrazioni di stasera",540,118,60,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
   t('I 5 ritardatari di stamattina: verde = estratto',540,232,26,'#ffd600',700);
   const vinte=[0,0,0,0,0];
   R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
@@ -105,9 +105,9 @@ Solo statistiche, non previsioni: ogni numero ha sempre la stessa probabilità d
   footer(1240);
   const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
    return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
-  document.getElementById('testo').value=`✅ Com'è andata – ${fmt(data)}
+  document.getElementById('testo').value=`📊 Le estrazioni di stasera – ${fmt(data)}
 
-I numeri estratti e quanti dei 5 ritardatari di stamattina sono stati estratti, ruota per ruota:
+I numeri estratti stasera e quali dei 5 numeri in ritardo di stamattina sono stati estratti, ruota per ruota:
 ${righe}
 
 Almeno 1 ritardatario estratto su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
