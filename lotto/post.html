@@ -99,14 +99,9 @@ Solo statistiche, non previsioni. 18+`;
   footer(1240);
   const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
    return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
-  document.getElementById('testo').value=`📊 Le estrazioni di stasera – ${fmt(data)}
-
-I numeri estratti stasera e quali dei 5 numeri in ritardo di stamattina sono stati estratti, ruota per ruota:
-${righe}
-
-Almeno 1 ritardatario estratto su ${ru(vinte[0])} su 11, almeno 2 su ${ru(vinte[1])}, almeno 3 su ${ru(vinte[2])}.
-Lo diciamo sempre: sono statistiche, non previsioni. Tutto lo storico su ${URL_SITO}
-18+`;
+  document.getElementById('testo').value=`📊 Le estrazioni di stasera – ${fmt(data).replace(/ \d{4}$/,'')}
+I numeri estratti su ogni ruota e quali ritardatari di stamattina sono stati estratti. Tutto nell'immagine 👆
+Solo statistiche, non previsioni. 18+`;
   document.getElementById('stato').textContent='Risultati di: '+data;
   document.getElementById('stato').dataset.data=data;
  }
