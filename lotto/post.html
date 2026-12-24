@@ -30,16 +30,16 @@ function bg(){const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0a4a
 function t(s,X,Y,size,col,w=700,al='center'){x.font=w+' '+size+'px Montserrat';x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,X,Y)}
 function ball(X,Y,n,fill,txt,r=27){x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle=fill;x.fill();t(String(n),X,Y+1,Math.round(r*0.9),txt,900)}
 function rr(X,Y,W,H,R,f){x.beginPath();x.roundRect(X,Y,W,H,R);x.fillStyle=f;x.fill()}
-function footer(y){t("Dati dell'archivio ufficiale dal 2001. Ogni numero ha sempre 5 possibilità su 90.",540,y,23,'#dcefe1',600);
+function footer(y){t("Dati dell'archivio ufficiale dal 2001.",540,y,23,'#dcefe1',600);
  t('Solo statistiche, non previsioni. 18+',540,y+34,22,'#ffbebe',600);
- t('zeuslab58100-sys.github.io/aledevelop/lotto',540,y+74,28,'#ffd600',700)}
+ t('Statistiche ed Estrazioni',540,y+74,28,'#ffd600',700)}
 let nomeFile='lotto.png';
 const ru=n=>n+(n===1?' ruota':' ruote');
 async function main(){
  await document.fonts.load('900 40px Montserrat');await document.fonts.load('700 20px Montserrat');await document.fonts.load('600 20px Montserrat');
  const d=await (await fetch('data/lotto.json?v='+Date.now())).json();
  const R=d.ruote,N=d.nomi,G=d.giocate;bg();
- t('LOTTO STATISTICHE',540,58,40,'#ffd600',900);
+ t('STATISTICHE ED ESTRAZIONI',540,58,40,'#ffd600',900);
  if(tipo==='notizia'){
   const P=new URLSearchParams(location.search),tit=P.get('titolo')||'',ns=(P.get('n')||'').split(',').map(Number).filter(n=>n>=1&&n<=90),ws=(P.get('w')||'').split('|');
   const oggi=new Date(),data=oggi.getFullYear()+'/'+String(oggi.getMonth()+1).padStart(2,'0')+'/'+String(oggi.getDate()).padStart(2,'0');
