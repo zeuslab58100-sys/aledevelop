@@ -85,22 +85,14 @@ Solo statistiche, non previsioni. 18+`;
  } else {
   const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
   t("Le estrazioni di stasera",540,118,60,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
-  t('I 5 ritardatari di stamattina: verde = estratto',540,232,26,'#ffd600',700);
-  const vinte=[0,0,0,0,0];
-  R.forEach((r,i)=>{const y=262+i*84;rr(30,y,1020,76,18,'#173a29');const cy=y+38;t(N[r],60,cy,28,'#fff',700,'left');
-   const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);
-   nums.forEach((n,j)=>ball(300+j*66,cy,n,es.has(n)?'#3ddc84':'#55665d',es.has(n)?'#062':'#dde',26));
-   let k=nums.filter(n=>es.has(n)).length;for(let j=0;j<k;j++)vinte[j]++;
-   const h=nums.filter(n=>es.has(n)).length;
-   t(k?('✅ '+k+(k>1?' estratti':' estratto')):'—',650,cy,28,k?'#3ddc84':'#ffbebe',700,'left');
-   t(h+' su 5 estratti',1020,cy,22,'#cfe',600,'right');
+  t('I 5 numeri estratti su ogni ruota',540,232,26,'#ffd600',700);
+  t('Dati ufficiali delle estrazioni · solo statistiche, non previsioni',540,268,21,'#cfe',600);
+  R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
+   (usc.r[r]||[]).forEach((n,j)=>ball(420+j*120,cy,n,'#ffd600','#222'));
   });
-  t(`Ritardatari estratti: almeno 1 su ${ru(vinte[0])} · almeno 2 su ${ru(vinte[1])} · almeno 3 su ${ru(vinte[2])}`,540,1203,24,'#fff',700);
-  footer(1240);
-  const righe=R.map(r=>{const nums=v.r[r]?v.r[r].R[0]:[],es=new Set(usc.r[r]||[]);let k=nums.filter(n=>es.has(n)).length;
-   return `${N[r]}: ${(usc.r[r]||[]).join(' ')} → ${k?'✅ '+k+' su 5':'—'}`}).join('\n');
+  footer(1200);
   document.getElementById('testo').value=`📊 Le estrazioni di stasera – ${fmt(data).replace(/ \d{4}$/,'')}
-I numeri estratti su ogni ruota e quali ritardatari di stamattina sono stati estratti. Tutto nell'immagine 👆
+I 5 numeri estratti su ogni ruota. Li trovi tutti nell'immagine 👆
 Solo statistiche, non previsioni. 18+`;
   document.getElementById('stato').textContent='Risultati di: '+data;
   document.getElementById('stato').dataset.data=data;
