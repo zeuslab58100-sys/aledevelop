@@ -86,7 +86,6 @@ Solo statistiche, non previsioni. 18+`;
   const v=G.verifiche[0],data=v.data,usc=d.ultime[0];nomeFile='lotto_sera_'+data.replaceAll('/','-')+'.png';
   t("Le estrazioni di stasera",540,118,60,'#fff',900);t(fmt(data).replace(/^./,m=>m.toUpperCase()),540,180,36,'#dcefe1',600);
   t('I 5 numeri estratti su ogni ruota',540,232,26,'#ffd600',700);
-  t('In verde i numeri che erano tra i ritardatari di stamattina',540,268,21,'#cfe',600);
   R.forEach((r,i)=>{const y=300+i*80;rr(30,y,1020,70,18,'#173a29');const cy=y+35;t(N[r],60,cy,28,'#fff',700,'left');
    const rit=new Set(v.r[r]?v.r[r].R[0]:[]);
    (usc.r[r]||[]).forEach((n,j)=>ball(420+j*120,cy,n,rit.has(n)?'#3ddc84':'#ffd600','#222'));
