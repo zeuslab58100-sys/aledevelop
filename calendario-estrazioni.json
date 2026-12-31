@@ -1,5 +1,5 @@
 {
-  "nota": "Giorni senza estrazione (salta) ed estrazioni straordinarie o di recupero (extra), formato AAAA/MM/GG. Aggiornato il 28/12/2026: Natale e Santo Stefano senza estrazione, recuperi lunedi 28 e mercoledi 30 dicembre; Capodanno senza estrazione, recupero lunedi 4 gennaio (uguale per Lotto e SuperEnalotto).",
+  "nota": "Giorni senza estrazione (salta) ed estrazioni straordinarie o di recupero (extra), formato AAAA/MM/GG. Aggiornato il 28/12/2026: Natale e Santo Stefano senza estrazione, recuperi lunedi 28 e mercoledi 30 dicembre; Capodanno senza estrazione, recupero lunedi 4 gennaio (uguale per Lotto e SuperEnalotto). Corretto il 31/12/2026: il SuperEnalotto mercoledi 30 dicembre NON c'era (Santo Stefano recuperato solo lunedi 28).",
   "lotto": {"salta": ["2026/12/08", "2026/12/25", "2026/12/26", "2027/01/01"], "extra": ["2026/12/09", "2026/12/28", "2026/12/30", "2027/01/04"]},
-  "superenalotto": {"salta": ["2026/12/08", "2026/12/25", "2026/12/26", "2027/01/01"], "extra": ["2026/12/14", "2026/12/21", "2026/12/28", "2026/12/30", "2027/01/04"]}
+  "superenalotto": {"salta": ["2026/12/08", "2026/12/25", "2026/12/26", "2027/01/01"], "extra": ["2026/12/14", "2026/12/21", "2026/12/28", "2027/01/04"]}
 }
